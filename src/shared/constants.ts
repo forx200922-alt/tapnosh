@@ -22,6 +22,16 @@ export const MOST_LOVED_MIN_HEARTS = 5;
 export const MOST_LOVED_DISH_COUNT = 3;
 export const HEARTS_PER_MINUTE_LIMIT = 30;
 
+export const SPIN_LIMIT_PER_DEVICE_DAY = 2;
+export const SPIN_LOCATION_MAX_ACCURACY_METERS = 100;
+export const SPIN_VOUCHER_LIFETIME_MS = 48 * 60 * 60 * 1000;
+export const VOUCHER_DISPLAY_LIFETIME_MS = 10 * 60 * 1000;
+export const VOUCHER_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+export const WHEEL_SLOT_COUNT = 8;
+export const WHEEL_MAX_REAL_PRIZES = 4;
+export const STREAK_MAX_GAP_DAYS = 7;
+export const SPIN_LIMIT_ERROR_CODES = ["turnstile_failed", "unauthorized", "page_not_live", "server_features_disabled", "pack_required", "closed_now", "spin_limit_reached", "imprecise", "too_far"] as const;
+
 export const ADULT_GAME_KEYS = ["snake", "sky-shooter", "block-drop", "truth-dare"] as const;
 export const KIDS_GAME_KEYS = ["colouring", "memory-match", "sliding-puzzle", "doodle-pad"] as const;
 export type AdultGameKey = (typeof ADULT_GAME_KEYS)[number];
