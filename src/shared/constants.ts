@@ -15,8 +15,7 @@ export type DishTag = (typeof DISH_TAGS)[number];
 
 export const CARD_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-// These are the only nicknames listed in the specification's examples.
-export const TRIVIA_NICKNAMES = ["Spicy Falcon", "Lucky Biryani"] as const;
+export const TRIVIA_NICKNAMES = ["Spicy Falcon", "Lucky Biryani", "Sunny Samosa", "Curious Cheetah", "Mango Rocket", "Clever Koala", "Chilli Comet", "Happy Paratha"] as const;
 
 export const MOST_LOVED_MIN_HEARTS = 5;
 export const MOST_LOVED_DISH_COUNT = 3;

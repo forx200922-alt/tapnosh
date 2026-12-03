@@ -230,6 +230,35 @@ export const streaks = sqliteTable("streaks", {
   bestStreak: integer("best_streak").notNull().default(0), lastCountedDay: text("last_counted_day"),
 });
 
+export const triviaQuestions = sqliteTable("trivia_questions", {
+  id: integer("id").primaryKey(), category: text("category").notNull(), difficulty: text("difficulty", { enum: ["easy", "medium", "hard"] }).notNull(),
+  questionEn: text("question_en").notNull(), questionRu: text("question_ru").notNull(), optionsEn: jsonText().notNull(), optionsRu: jsonText().notNull(),
+  correctIndex: integer("correct_index").notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("trivia_questions_difficulty_idx").on(table.difficulty, table.id)]);
+export const triviaRooms = sqliteTable("trivia_rooms", {
+  id: text("id").primaryKey(), restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  tableNumber: integer("table_number").notNull(), status: text("status", { enum: ["lobby", "playing", "finished"] }).notNull(), questionIds: jsonText().notNull(),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }), expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(), updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("trivia_rooms_expiry_idx").on(table.expiresAt)]);
+export const triviaPlayers = sqliteTable("trivia_players", {
+  id: text("id").primaryKey(), roomId: text("room_id").notNull().references(() => triviaRooms.id, { onDelete: "cascade" }),
+  deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }), nickname: text("nickname").notNull(),
+  score: integer("score").notNull().default(0), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("trivia_players_room_device_unique").on(table.roomId, table.deviceId), uniqueIndex("trivia_players_room_nickname_unique").on(table.roomId, table.nickname)]);
+export const triviaAnswers = sqliteTable("trivia_answers", {
+  roomId: text("room_id").notNull().references(() => triviaRooms.id, { onDelete: "cascade" }), playerId: text("player_id").notNull().references(() => triviaPlayers.id, { onDelete: "cascade" }),
+  qIndex: integer("q_index").notNull(), choice: integer("choice").notNull(), answeredMs: integer("answered_ms").notNull(), correct: integer("correct", { mode: "boolean" }).notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("trivia_answers_player_question_unique").on(table.playerId, table.qIndex), index("trivia_answers_room_question_idx").on(table.roomId, table.qIndex)]);
+export const triviaSoloRuns = sqliteTable("trivia_solo_runs", {
+  id: text("id").primaryKey(), deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }), questionIds: jsonText().notNull(),
+  score: integer("score").notNull().default(0), submittedAt: integer("submitted_at", { mode: "timestamp_ms" }), expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("trivia_solo_runs_expiry_idx").on(table.expiresAt)]);
+export const triviaSoloAnswers = sqliteTable("trivia_solo_answers", {
+  runId: text("run_id").notNull().references(() => triviaSoloRuns.id, { onDelete: "cascade" }), qIndex: integer("q_index").notNull(),
+  choice: integer("choice").notNull(), correct: integer("correct", { mode: "boolean" }).notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("trivia_solo_answers_run_question_unique").on(table.runId, table.qIndex)]);
+
 export const auditLog = sqliteTable("audit_log", {
   id: text("id").primaryKey(),
   actorId: text("actor_id").references(() => authUser.id, { onDelete: "set null" }),
@@ -253,4 +282,4 @@ export const loginAttempts = sqliteTable("login_attempts", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
-export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, spinPrizes, vouchers, spinPlays, riddles, riddleAttempts, streaks, auditLog, settings, loginAttempts, user: authUser };
+export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, spinPrizes, vouchers, spinPlays, riddles, riddleAttempts, streaks, triviaQuestions, triviaRooms, triviaPlayers, triviaAnswers, triviaSoloRuns, triviaSoloAnswers, auditLog, settings, loginAttempts, user: authUser };

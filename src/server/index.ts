@@ -8,6 +8,7 @@ import { adminApi } from "./admin/authentication";
 import { publicRoutes, recordTap } from "./public/routes";
 import { publicImages } from "./public/images";
 import { panelApi } from "./panel/routes";
+import { cleanupTriviaRooms } from "./public/trivia";
 
 type WorkerEnvironment = { Bindings: Env };
 
@@ -92,6 +93,9 @@ export default {
   fetch: (request: Request, environment: Env, executionContext: ExecutionContext) =>
     app.fetch(request, environment, executionContext),
   scheduled: (controller: ScheduledController, environment: Env, executionContext: ExecutionContext) => {
-    executionContext.waitUntil(refreshAccountStatuses(environment.DB, dayKey(new Date(controller.scheduledTime))));
+    executionContext.waitUntil(Promise.all([
+      refreshAccountStatuses(environment.DB, dayKey(new Date(controller.scheduledTime))),
+      cleanupTriviaRooms(environment.DB, controller.scheduledTime),
+    ]));
   },
 };

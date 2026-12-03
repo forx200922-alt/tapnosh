@@ -210,3 +210,23 @@ button { color: inherit; }
 .daily-yesterday { margin-top: 16px; }
 @keyframes redeem-shift { to { background-position: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { .spin-wheel, .redeem-band { transition: none; animation: none; } }
+.trivia-content { gap: 14px; }
+.trivia-table-title { margin: 0; padding: 8px 12px; align-self: flex-start; border-radius: 999px; background: var(--diner-surface); color: var(--diner-text); font-weight: 600; }
+.trivia-card { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--diner-surface); color: var(--diner-text); }
+.trivia-card h2, .trivia-card h3 { margin: 0; }
+.trivia-nickname-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trivia-nickname, .trivia-player-chip { min-height: 44px; padding: 8px 12px; border: 1px solid var(--diner-accent); border-radius: 999px; background: transparent; color: var(--diner-text); }
+.trivia-nickname.selected, .trivia-option.trivia-selected { background: var(--diner-accent); }
+.trivia-player-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.trivia-solo-button { min-height: 52px; }
+.trivia-center { min-height: 220px; place-content: center; text-align: center; }
+.trivia-progress, .trivia-answer-count { margin: 0; color: var(--diner-muted); }
+.trivia-question { margin: 4px 0 8px !important; font-size: 20px; font-weight: 600; }
+.trivia-timer { height: 10px; overflow: hidden; border-radius: 999px; background: var(--diner-bg); }
+.trivia-timer span { display: block; height: 100%; border-radius: inherit; background: var(--diner-accent); transition: width 500ms linear; }
+.trivia-option { min-height: 56px; padding: 12px; border: 1px solid var(--diner-accent); border-radius: 12px; background: transparent; color: var(--diner-text); text-align: start; }
+.trivia-option.trivia-correct { border-color: #1F8A5B; background: #1F8A5B; color: #FFFFFF; }
+.trivia-scoreboard { display: grid; gap: 8px; margin: 0; padding-inline-start: 24px; }
+.trivia-scoreboard li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 44px; }
+.trivia-scoreboard li small { color: var(--diner-muted); }
+.trivia-scoreboard.compact { font-size: 14px; }
