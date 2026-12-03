@@ -6,6 +6,7 @@ import { deriveTheme, type RestaurantTheme } from "../shared/theme";
 import { PremiumView } from "./premium-views";
 import "../shared/styles.css";
 import "./page.css";
+import type { GamesEntry as GamesEntryType } from "./games/entry";
 
 type PublicBlock = { key: string; enabled: boolean };
 type PublicConfig = {
@@ -22,7 +23,7 @@ type PublicConfig = {
     wifi: { name: string; password: string | null } | null;
     picMenu: Array<{ id: string; url480: string; url960: string; sort: number }>;
     feedback: { channel: "whatsapp" | "instagram"; target: string } | null;
-    gamesEnabled: string[]; hasActiveDeals: boolean; tableNumber: number | null;
+    gamesEnabled: string[]; gamePhotos: string[]; puzzlePhoto: string | null; hasActiveDeals: boolean; tableNumber: number | null;
   };
 };
 
@@ -56,6 +57,7 @@ function App() {
   const [hash, setHash] = useState(location.hash.replace(/^#/u, ""));
   const [offline, setOffline] = useState(!navigator.onLine);
   const [showRipple, setShowRipple] = useState(false);
+  const [GamesEntry, setGamesEntry] = useState<typeof GamesEntryType | null>(null);
   const t = (key: string, replacements: Record<string, string> = {}) => {
     const dict = dictionaries[language] as Record<string, string>;
     let value = dict[key] ?? key;
@@ -98,6 +100,23 @@ function App() {
     return () => { removeEventListener("hashchange", onHash); removeEventListener("online", onOnline); removeEventListener("offline", onOffline); };
   }, []);
   useEffect(() => { if (config !== null) localStorage.setItem("tapnosh-diner-language", language); }, [language, config]);
+  useEffect(() => {
+    if (hash !== "games" && hash !== "kids") { setGamesEntry(null); return; }
+    let active = true;
+    void import("./games/entry").then((module) => { if (active) setGamesEntry(() => module.GamesEntry); });
+    return () => { active = false; };
+  }, [hash]);
+  useEffect(() => {
+    if (config === null || !("restaurant" in config) || !("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register(`/r/${encodeURIComponent(slug)}/service-worker.js`, { scope: `/r/${encodeURIComponent(slug)}`, type: "module" }).then(async (registration) => {
+      await navigator.serviceWorker.ready;
+      if (registration.active !== null) await new Promise<void>((resolve) => {
+        const channel = new MessageChannel(); channel.port1.onmessage = () => { channel.port1.close(); resolve(); };
+        registration.active?.postMessage({ type: "GAME_PHOTOS", urls: [...config.restaurant.gamePhotos, ...(config.restaurant.puzzlePhoto === null ? [] : [config.restaurant.puzzlePhoto])].slice(0, 12) }, [channel.port2]);
+        window.setTimeout(resolve, 5000);
+      });
+    }).catch(() => undefined);
+  }, [config, slug]);
 
   if (loading) return h("main", { class: "diner-loading", "aria-label": t("loading") }, h("div", { class: "ripple-loader" }, h("i", null), h("i", null), h("i", null)));
   if (error || config === null) return h("main", { class: "diner-error" }, h("p", null, t("pageLoadError")), h("button", { class: "diner-button", onClick: () => void load() }, t("retry")));
@@ -123,6 +142,7 @@ function App() {
     return `https://ig.me/m/${encodeURIComponent(feedback.target.replace(/^@/u, ""))}`;
   };
   const premiumView = (["menu", "taste", "deals", "reviews", "split", "pay"] as const).includes(hash as "menu" | "taste" | "deals" | "reviews" | "split" | "pay");
+  const gamesView = hash === "games" || hash === "kids";
   const recordPremiumEvent = async (type: "menu_open" | "quiz_done") => {
     const cardCode = params.get("c");
     const deviceToken = localStorage.getItem("tapnosh-device-token");
@@ -132,11 +152,16 @@ function App() {
   return h("main", { class: "diner-shell" },
     offline && h("div", { class: "offline-banner" }, t("offline")),
     premiumView && h(PremiumView, { view: hash as "menu" | "taste" | "deals" | "reviews" | "split" | "pay", slug, language, t, siteKey: page.turnstileSiteKey, onBack: () => history.back(), onQuizDone: () => void recordPremiumEvent("quiz_done") }),
+    gamesView && (GamesEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(GamesEntry, {
+      t, lang: language, enabled: page.restaurant.gamesEnabled.filter((key): key is "snake" | "sky-shooter" | "block-drop" | "truth-dare" => ["snake", "sky-shooter", "block-drop", "truth-dare"].includes(key)) as ("snake" | "sky-shooter" | "block-drop" | "truth-dare")[],
+      kids: hash === "kids" && page.restaurant.blocks.some((block) => block.key === "kids_corner"), theme: page.restaurant.theme.accent, photos: page.restaurant.gamePhotos, puzzlePhoto: page.restaurant.puzzlePhoto,
+      onHome: () => { location.hash = ""; }, onStart: (game) => { const cardCode = params.get("c"); const token = localStorage.getItem("tapnosh-device-token"); if (cardCode && token) void sendEvent(token, { restaurant_slug: slug, card_code: cardCode, type: "game_play", meta: { game } }); },
+    })),
     hash === "wifi" && h(WifiView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
     hash === "pic_menu" && h(PicMenuView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
     hash === "privacy" && h(PlaceholderView, { title: t("privacy"), body: t("privacyPlaceholder"), t, onBack: () => history.back() }),
     hash === "terms" && h(PlaceholderView, { title: t("terms"), body: t("termsPlaceholder"), t, onBack: () => history.back() }),
-    !premiumView && hash !== "wifi" && hash !== "pic_menu" && hash !== "privacy" && hash !== "terms" && h("div", { class: "diner-home" },
+    !premiumView && !gamesView && hash !== "wifi" && hash !== "pic_menu" && hash !== "privacy" && hash !== "terms" && h("div", { class: "diner-home" },
       h("section", { class: "diner-cover" },
         h("div", { class: "cover-skeleton" }),
         page.restaurant.coverUrl && h("img", { src: page.restaurant.coverUrl, srcSet: page.restaurant.coverUrl2x ? `${page.restaurant.coverUrl} 960w, ${page.restaurant.coverUrl2x} 1440w` : undefined, sizes: "100vw", alt: "", style: { objectPosition: `${page.restaurant.coverPosition.x * 100}% ${page.restaurant.coverPosition.y * 100}%` }, onLoad: (event: Event) => (event.currentTarget as HTMLImageElement).classList.add("loaded") }),
@@ -277,7 +302,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   return result as T;
 }
 
-async function sendEvent(token: string, event: { restaurant_slug: string; card_code: string; type: string }) {
+async function sendEvent(token: string, event: { restaurant_slug: string; card_code: string; type: string; meta?: { game: string } }) {
   await fetch("/api/public/events", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(event), keepalive: true }).catch(() => undefined);
 }
 

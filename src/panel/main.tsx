@@ -7,6 +7,7 @@ import "./panel.css";
 import { MenuPanel } from "./menu-panel";
 import { ContentPanel } from "./content-panel";
 import { SetupPanel } from "./setup-panel";
+import { GamesPanel } from "./games-panel";
 
 type Branch = { id: string; name: string; slug: string };
 type Account = { businessName: string; plan: string; paidUntil: string | null; packBasic: boolean; packPremium: boolean; packAdvanced: boolean };
@@ -41,7 +42,7 @@ function App() {
   }, [signedIn, restaurantId]);
   const toast = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(""), 3000); };
   if (!signedIn) return <Login t={t} onLogin={() => void load()} />;
-  const nav = [["home", "panelHome"], ["menu", "menu"], ["deals", "deals"], ["setup", "setup"], ["account", "account"]] as const;
+  const nav = [["home", "panelHome"], ["menu", "menu"], ["deals", "deals"], ["setup", "setup"], ...(account?.packPremium && !account.packAdvanced ? [["games", "gamesSettings"] as const] : []), ["account", "account"]] as const;
   return <main className="panel-shell">
     <header className="panel-topbar">
       <div><strong>{account?.businessName ?? t("panelTitle")}</strong><small>{t("panelTitle")}</small></div>
@@ -55,6 +56,7 @@ function App() {
       {tab === "menu" && <MenuPanel restaurantId={restaurantId} t={t} toast={toast} />}
       {tab === "deals" && <ContentPanel restaurantId={restaurantId} t={t} toast={toast} />}
       {tab === "setup" && <SetupPanel restaurantId={restaurantId} t={t} toast={toast} />}
+      {tab === "games" && account?.packPremium && !account.packAdvanced && <GamesPanel restaurantId={restaurantId} t={t} toast={toast} api={api} />}
       {tab === "account" && <AccountPanel account={account} t={t} toast={toast} onSignOut={async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => undefined); setSignedIn(false); }} />}
     </section>
     <nav className="panel-tabbar" aria-label={t("panelTitle")}>{nav.map(([key, label]) => <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => setTab(key)}>{t(label)}</button>)}</nav>

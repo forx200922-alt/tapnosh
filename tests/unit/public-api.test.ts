@@ -139,6 +139,22 @@ describe("Phase 2 public API", () => {
     expect(sql.prepare("SELECT meta FROM events WHERE type='page_open'").get()).toEqual({ meta: null });
   });
 
+  it("records only an allowed game name and rejects a game outside the selected Premium pair", async () => {
+    const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
+    sql.prepare("UPDATE accounts SET pack_premium = 1 WHERE id = 'account-1'").run();
+    sql.prepare("UPDATE restaurants SET blocks = ?, games_enabled = ? WHERE id = '01HF0000000000000000000001'").run(
+      JSON.stringify([{ key: "games", enabled: true }, { key: "kids_corner", enabled: true }]), JSON.stringify(["sky-shooter", "block-drop"]),
+    );
+    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, { ...ENV, DB: harness.database });
+    const { data } = await bootstrap.json() as { data: { token: string } };
+    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${data.token}` };
+    const allowed = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "sky-shooter" } }) }, { ...ENV, DB: harness.database });
+    expect(allowed.status).toBe(201);
+    expect(sql.prepare("SELECT meta FROM events WHERE type='game_play'").get()).toEqual({ meta: '{"game":"sky-shooter"}' });
+    const rejected = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "snake" } }) }, { ...ENV, DB: harness.database });
+    expect(rejected.status).toBe(403);
+  });
+
   it("verifies Turnstile once per browser session before toggling hearts", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
     const now = Date.now();

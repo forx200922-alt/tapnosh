@@ -11,6 +11,7 @@ import { en } from "../../shared/i18n/en";
 import { accounts, phaseOneSchema, picMenuImages, restaurants } from "../lib/schema";
 import { createR2Storage } from "../lib/storage";
 import type { AdminActor } from "./authentication";
+import { publicGames } from "../../shared/game-access";
 
 type WebsiteEnvironment = { Bindings: Env; Variables: { actor: AdminActor } };
 export const websiteRoutes = new Hono<WebsiteEnvironment>();
@@ -49,6 +50,8 @@ websiteRoutes.get("/restaurants/:id/page", async (context) => {
     feedback_target: restaurant.feedbackTarget,
     blocks: originalBlocks,
     block_available: Object.fromEntries(originalBlocks.map(({ key }) => [key, blockAllowedByPacks(key, packs)])),
+    games_enabled: publicGames(packs, parseJson(restaurant.gamesEnabled), true)
+      .filter((key) => ["snake", "sky-shooter", "block-drop", "truth-dare"].includes(key)),
   } });
 });
 

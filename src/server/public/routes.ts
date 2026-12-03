@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -9,12 +9,14 @@ import { openingStatus } from "../../shared/opening-hours";
 import { DEFAULT_RESTAURANT_THEME } from "../../shared/theme";
 import { dayKey } from "../../shared/time";
 import { computeStatus } from "../admin/accounts/status";
-import { accounts, cards, deals, payments, phaseOneSchema, picMenuImages, restaurants, testimonials } from "../lib/schema";
+import { accounts, cards, deals, dishes, payments, phaseOneSchema, picMenuImages, restaurants, testimonials } from "../lib/schema";
 import { deviceCookie, findDevice, issueOrResolveDevice } from "./device";
 import { en } from "../../shared/i18n/en";
 import { qrSvg } from "../admin/cards/qr";
 import { isDealLive } from "../../shared/deals";
 import { publicPremiumRoutes } from "./premium";
+import { publicGames } from "../../shared/game-access";
+import { ADULT_GAME_KEYS, KIDS_GAME_KEYS } from "../../shared/constants";
 
 type PublicEnvironment = { Bindings: Env };
 export const publicRoutes = new Hono<PublicEnvironment>();
@@ -26,6 +28,13 @@ const PublicEventSchema = z.strictObject({
   card_code: z.string().regex(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{8}$/u),
   type: z.enum(["tap", "page_open", "menu_open", "heart", "quiz_done", "deal_view", "spin", "riddle", "trivia_start", "game_play"]),
   meta: z.record(z.string(), z.unknown()).nullable().optional(),
+}).superRefine((event, context) => {
+  if (event.type === "game_play") {
+    const meta = event.meta ?? {};
+    const keys = Object.keys(meta);
+    const games: readonly string[] = [...ADULT_GAME_KEYS, ...KIDS_GAME_KEYS];
+    if (keys.length !== 1 || keys[0] !== "game" || typeof meta.game !== "string" || !games.includes(meta.game)) context.addIssue({ code: "custom", message: "invalid game event" });
+  }
 });
 
 const ThemeSchema = z.strictObject({ background: z.string().regex(/^#[\da-f]{6}$/iu), button: z.string().regex(/^#[\da-f]{6}$/iu), accent: z.string().regex(/^#[\da-f]{6}$/iu) });
@@ -95,6 +104,10 @@ publicRoutes.get("/restaurants/:slug", async (context) => {
   const picMenu = allowed.has("pic_menu")
     ? await db.select().from(picMenuImages).where(eq(picMenuImages.restaurantId, restaurant.id)).orderBy(asc(picMenuImages.sort)).all()
     : [];
+  const gamePhotoRows = allowed.has("kids_corner") || allowed.has("games")
+    ? await db.select({ photo: dishes.photoKey480 }).from(dishes).where(and(eq(dishes.restaurantId, restaurant.id), eq(dishes.available, true), isNotNull(dishes.photoKey480))).orderBy(asc(dishes.sort)).limit(6).all()
+    : [];
+  const gamePhotos = gamePhotoRows.flatMap((item) => item.photo === null ? [] : [storedImageUrl(context.env.BASE_URL, item.photo)]).slice(0, 6);
   const feedback = allowed.has("feedback") && restaurant.feedbackChannel !== null && restaurant.feedbackTarget !== null
     ? { channel: restaurant.feedbackChannel, target: restaurant.feedbackTarget }
     : null;
@@ -133,7 +146,9 @@ publicRoutes.get("/restaurants/:slug", async (context) => {
           sort: image.sort,
         })),
         feedback,
-        gamesEnabled: packs.advanced ? ["snake", "sky_shooter", "block_drop", "truth_dare"] : [],
+        gamesEnabled: publicGames(packs, parseJsonValue(restaurant.gamesEnabled), allowed.has("games"), allowed.has("kids_corner")),
+        gamePhotos,
+        puzzlePhoto: restaurant.coverKey === null ? (gamePhotos[0] ?? null) : imageVariantUrl(context.env.BASE_URL, restaurant.coverKey, 960),
         hasActiveDeals,
         tableNumber,
       },
@@ -157,10 +172,18 @@ publicRoutes.post("/events", async (context) => {
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return apiError("unauthorized", 401);
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
-  const joined = await db.select({ restaurant: restaurants, card: cards }).from(restaurants)
+  const joined = await db.select({ restaurant: restaurants, card: cards, account: accounts }).from(restaurants)
     .innerJoin(cards, eq(cards.restaurantId, restaurants.id))
+    .innerJoin(accounts, eq(accounts.id, restaurants.accountId))
     .where(and(eq(restaurants.slug, parsed.data.restaurant_slug), eq(cards.code, parsed.data.card_code), eq(cards.status, "active"))).get();
   if (joined === undefined) return apiError("invalid_card", 404);
+  if (parsed.data.type === "game_play") {
+    const packs: AccountPacks = { basic: joined.account.packBasic, premium: joined.account.packPremium, advanced: joined.account.packAdvanced };
+    const blocks = filterBlocks(normaliseBlocks(parseJsonValue(joined.restaurant.blocks)), packs);
+    const allowedGames = publicGames(packs, parseJsonValue(joined.restaurant.gamesEnabled), blocks.some((block) => block.key === "games"), blocks.some((block) => block.key === "kids_corner"));
+    const gameName = parsed.data.meta?.game;
+    if (typeof gameName !== "string" || !allowedGames.includes(gameName)) return apiError("pack_required", 403);
+  }
 
   const now = Date.now();
   const recentCount = await context.env.DB.prepare("SELECT COUNT(*) AS event_count FROM events WHERE device_id = ? AND created_at >= ?")
@@ -172,8 +195,8 @@ publicRoutes.post("/events", async (context) => {
     if (recent !== null) return context.json({ data: { recorded: false } });
   }
 
-  await context.env.DB.prepare("INSERT INTO events (id, restaurant_id, card_id, device_id, type, meta, created_at) VALUES (?, ?, ?, ?, ?, NULL, ?)")
-    .bind(createUlid(now), joined.restaurant.id, joined.card.id, device.id, parsed.data.type, now).run();
+  await context.env.DB.prepare("INSERT INTO events (id, restaurant_id, card_id, device_id, type, meta, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(createUlid(now), joined.restaurant.id, joined.card.id, device.id, parsed.data.type, parsed.data.type === "game_play" ? JSON.stringify(parsed.data.meta) : null, now).run();
   return context.json({ data: { recorded: true } }, 201);
 });
 
@@ -215,7 +238,8 @@ const PublicConfigResponseSchema = z.object({
         wifi: z.object({ name: z.string(), password: z.string().nullable() }).nullable(),
         picMenu: z.array(z.object({ id: z.string(), url480: z.string().url(), url960: z.string().url(), sort: z.number() })),
         feedback: z.object({ channel: z.enum(["whatsapp", "instagram"]), target: z.string() }).nullable(),
-        gamesEnabled: z.array(z.string()), hasActiveDeals: z.boolean(), tableNumber: z.number().nullable(),
+        gamesEnabled: z.array(z.enum(["snake", "sky-shooter", "block-drop", "truth-dare", "colouring", "memory-match", "sliding-puzzle", "doodle-pad"])), hasActiveDeals: z.boolean(), tableNumber: z.number().nullable(),
+        gamePhotos: z.array(z.string().url()).max(6), puzzlePhoto: z.string().url().nullable(),
       }),
     }),
   ]),

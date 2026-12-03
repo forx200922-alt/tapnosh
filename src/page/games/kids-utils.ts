@@ -1,0 +1,2 @@
+export const GAME_PALETTE = ["#0E1A2B", "#D99A2B", "#F0B54A", "#FFFFFF", "#FAF7F0", "#5B6573", "#E4E0D6", "#E8C280", "#F7EBD5", "#17794E", "#E3F3EA", "#263140"] as const;
+export function touchXY(event: PointerEvent, canvas: HTMLCanvasElement): { x: number; y: number } { const rect = canvas.getBoundingClientRect(); return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height }; }

@@ -4,6 +4,7 @@ import { WEEKDAY_KEYS, type ParsedOpeningHours } from "../shared/opening-hours-s
 import { deriveTheme, themeContrast, type RestaurantTheme } from "../shared/theme";
 import { prepareImage, type ImageKind } from "./prepare-image";
 import type { TranslationKey } from "../shared/i18n";
+import type { AdultGameKey } from "../shared/constants";
 
 type WebsiteBlock = { key: FeatureBlock; enabled: boolean };
 type SocialPlatform = "instagram" | "facebook" | "tiktok" | "whatsapp" | "youtube" | "website";
@@ -16,7 +17,7 @@ type WebsiteData = {
   contact: { phone?: string; whatsapp?: string; email?: string; map_url?: string };
   wifi_name: string | null; wifi_password: string | null; hours: ParsedOpeningHours | null;
   feedback_channel: "whatsapp" | "instagram" | null; feedback_target: string | null;
-  blocks: WebsiteBlock[]; block_available: Partial<Record<FeatureBlock, boolean>>;
+  blocks: WebsiteBlock[]; block_available: Partial<Record<FeatureBlock, boolean>>; games_enabled: AdultGameKey[];
 };
 
 const PLATFORM_NAMES: Record<SocialPlatform, string> = {
@@ -151,6 +152,9 @@ export function WebsiteEditor({ restaurantId, t, setMessage }: {
             h("button", { type: "button", className: "admin-secondary", disabled: index === 0, "aria-label": t("moveUp"), onClick: () => moveBlock(index, -1) }, "↑"),
             h("button", { type: "button", className: "admin-secondary", disabled: index === data.blocks.length - 1, "aria-label": t("moveDown"), onClick: () => moveBlock(index, 1) }, "↓"),
           )),
+        ),
+        h("section", { className: "admin-card" }, h("h3", { className: "text-lg font-bold mb-4" }, t("gamesEnabledSetting")),
+          data.games_enabled.length === 0 ? h("p", null, t("gameNoGames")) : h("ul", null, ...data.games_enabled.map((key) => h("li", { key }, t(key === "sky-shooter" ? "gameSkyShooter" : key === "block-drop" ? "gameBlockDrop" : key === "truth-dare" ? "gameTruthDare" : "gameSnake")))),
         ),
         h("section", { className: "admin-card" }, h("h3", { className: "text-lg font-bold mb-4" }, t("logoImage")), imagePicker(t("logoImage"), (file) => void upload("logo", file)),
           h("h3", { className: "text-lg font-bold mt-6 mb-4" }, t("coverImage")), imagePicker(t("coverImage"), (file) => void upload("cover", file)),

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "t01",
+    "type": "truth",
+    "text_en": "What food always makes you smile?",
+    "text_ru": "Kaunsa khana aap ko hamesha muskura deta hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t02",
+    "type": "truth",
+    "text_en": "What is the funniest name for a sandwich?",
+    "text_ru": "Sandwich ke liye sab se mazedaar naam kya ho sakta hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t03",
+    "type": "truth",
+    "text_en": "If you could invent a dessert, what would it be?",
+    "text_ru": "Agar aap nayi mithai bana sakte, to woh kya hoti?",
+    "placeholder": true
+  },
+  {
+    "id": "t04",
+    "type": "truth",
+    "text_en": "Which fruit would make the best superhero?",
+    "text_ru": "Kaunsa phal sab se acha superhero ban sakta hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t05",
+    "type": "truth",
+    "text_en": "What silly word makes you laugh?",
+    "text_ru": "Kaunsa ajeeb sa lafz aap ko hansa deta hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t06",
+    "type": "truth",
+    "text_en": "Would you rather eat a tiny meal or a giant snack?",
+    "text_ru": "Aap chhota khana pasand karein ge ya bohat bara snack?",
+    "placeholder": true
+  },
+  {
+    "id": "t07",
+    "type": "truth",
+    "text_en": "What would you name a friendly robot chef?",
+    "text_ru": "Dostana robot bawarchi ka naam kya rakhein ge?",
+    "placeholder": true
+  },
+  {
+    "id": "t08",
+    "type": "truth",
+    "text_en": "Which food has the best shape?",
+    "text_ru": "Kis khane ki shakal sab se achi lagti hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t09",
+    "type": "truth",
+    "text_en": "What is your funniest made-up food combination?",
+    "text_ru": "Aap ka banaya hua sab se mazedaar food combination kya hai?",
+    "placeholder": true
+  },
+  {
+    "id": "t10",
+    "type": "truth",
+    "text_en": "If your plate could talk, what would it say?",
+    "text_ru": "Agar aap ki plate bol sakti, to kya kehti?",
+    "placeholder": true
+  },
+  {
+    "id": "d01",
+    "type": "dare",
+    "text_en": "Name five foods in ten seconds.",
+    "text_ru": "Das second mein paanch khanon ke naam batayein.",
+    "placeholder": true
+  },
+  {
+    "id": "d02",
+    "type": "dare",
+    "text_en": "Describe a banana like a sports commentator.",
+    "text_ru": "Kelay ko sports commentator ki tarah bayan karein.",
+    "placeholder": true
+  },
+  {
+    "id": "d03",
+    "type": "dare",
+    "text_en": "Make up a two-line song about soup.",
+    "text_ru": "Soup ke bare mein do misron ka gana banayein.",
+    "placeholder": true
+  },
+  {
+    "id": "d04",
+    "type": "dare",
+    "text_en": "Say your favourite snack in a robot voice.",
+    "text_ru": "Apne pasandeeda snack ka naam robot ki awaz mein kahein.",
+    "placeholder": true
+  },
+  {
+    "id": "d05",
+    "type": "dare",
+    "text_en": "Pretend to host a one-sentence cooking show.",
+    "text_ru": "Aik jumlay ka cooking show host karne ki acting karein.",
+    "placeholder": true
+  },
+  {
+    "id": "d06",
+    "type": "dare",
+    "text_en": "Give an imaginary pizza a royal title.",
+    "text_ru": "Tasawwurati pizza ko shahi laqab dein.",
+    "placeholder": true
+  },
+  {
+    "id": "d07",
+    "type": "dare",
+    "text_en": "Name three crunchy foods with a dramatic voice.",
+    "text_ru": "Purjosh awaz mein teen kurkuray khanon ke naam batayein.",
+    "placeholder": true
+  },
+  {
+    "id": "d08",
+    "type": "dare",
+    "text_en": "Invent a silly new name for a spoon.",
+    "text_ru": "Chamach ke liye aik naya mazedaar naam banayein.",
+    "placeholder": true
+  },
+  {
+    "id": "d09",
+    "type": "dare",
+    "text_en": "Give a ten-second weather report for your plate.",
+    "text_ru": "Apni plate ke liye das second ki mausam report dein.",
+    "placeholder": true
+  },
+  {
+    "id": "d10",
+    "type": "dare",
+    "text_en": "Describe your drink using only three words.",
+    "text_ru": "Apne mashroob ko sirf teen alfaaz mein bayan karein.",
+    "placeholder": true
+  }
+]

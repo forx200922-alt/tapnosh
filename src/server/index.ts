@@ -52,6 +52,18 @@ app.get("/t/:code", async (context) => {
   return context.redirect(result.location, 302);
 });
 
+app.get("/r/:slug/service-worker.js", async (context) => {
+  const slug = context.req.param("slug");
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug)) return context.notFound();
+  const asset = await context.env.ASSETS.fetch(new URL("/page/service-worker.js", context.req.url));
+  if (!asset.ok) return context.notFound();
+  const headers = new Headers(asset.headers);
+  headers.set("Content-Type", "text/javascript; charset=utf-8");
+  headers.set("Service-Worker-Allowed", `/r/${slug}`);
+  headers.set("Cache-Control", "no-cache");
+  return new Response(asset.body, { status: asset.status, headers });
+});
+
 app.on(["GET", "POST"], "/api/auth/*", (context) => {
   const auth = createAuth(context.env);
   return auth.handler(context.req.raw);
