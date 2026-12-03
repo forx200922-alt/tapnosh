@@ -38,6 +38,14 @@ export type AdultGameKey = (typeof ADULT_GAME_KEYS)[number];
 export type KidsGameKey = (typeof KIDS_GAME_KEYS)[number];
 export type GameKey = AdultGameKey | KidsGameKey;
 export const DEFAULT_PREMIUM_GAMES: readonly AdultGameKey[] = ["snake", "truth-dare"];
+export const TRIVIA_QUESTION_SECONDS = 20;
+export const TRIVIA_REVEAL_SECONDS = 4;
+export const TRIVIA_QUESTIONS_PER_GAME = 10;
+export const TRIVIA_MAX_PLAYERS = 8;
+export const TRIVIA_ROOM_TTL_MS = 2 * 60 * 60 * 1000;
+export const TRIVIA_ROOM_RETENTION_MS = 24 * 60 * 60 * 1000;
+export const TRIVIA_POLL_MS = 1500;
+export const TRIVIA_START_DELAY_MS = 3000;
 export const GAME_CONSTANTS = {
   snakeGrid: 20, snakeStartLength: 3, snakeMovesPerSecond: 8, snakeSpeedEveryFood: 5, snakeMaxMovesPerSecond: 16, snakeFoodPoints: 10,
   shooterFireMs: 300, shooterFrameCap: 60, shooterLives: 3, shooterEnemiesBase: 5, shooterEnemiesPerWave: 2, shooterEnemyPoints: 10,
