@@ -1,0 +1,4202 @@
+[
+  {
+    "id": 1,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which ingredient is made by grinding wheat into a fine powder?",
+    "question_ru": "Gandum ko pees kar kaunsa bareek ingredient banta hai?",
+    "options_en": [
+      "Flour",
+      "Salt",
+      "Rice",
+      "Yogurt"
+    ],
+    "options_ru": [
+      "Aata",
+      "Namak",
+      "Chawal",
+      "Dahi"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 2,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which dairy food is made by letting helpful cultures ferment milk?",
+    "question_ru": "Doodh mein mufeed culture jama karne se kaunsi dairy cheez banti hai?",
+    "options_en": [
+      "Yogurt",
+      "Butter",
+      "Cream",
+      "Cheese"
+    ],
+    "options_ru": [
+      "Dahi",
+      "Makhan",
+      "Balai",
+      "Paneer"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 3,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which grain is commonly cooked by boiling its small dry grains in water?",
+    "question_ru": "Kaunsa anaaj chhotay khushk danay pani mein ubaal kar pakaya jata hai?",
+    "options_en": [
+      "Rice",
+      "Flour",
+      "Cocoa",
+      "Cornstarch"
+    ],
+    "options_ru": [
+      "Chawal",
+      "Aata",
+      "Cocoa",
+      "Cornflour"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 4,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "What gives plain table salt its salty taste?",
+    "question_ru": "Saada khanay ke namak ka zaiqa namkeen kis wajah se hota hai?",
+    "options_en": [
+      "Sodium chloride",
+      "Sugar",
+      "Cinnamon",
+      "Lemon juice"
+    ],
+    "options_ru": [
+      "Sodium chloride",
+      "Cheeni",
+      "Darchini",
+      "Lemon ka ras"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 5,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which part of a plant is cocoa powder made from?",
+    "question_ru": "Cocoa powder poday ke kis hissay se banta hai?",
+    "options_en": [
+      "Cacao beans",
+      "Leaves",
+      "Roots",
+      "Flowers"
+    ],
+    "options_ru": [
+      "Cacao ke beej",
+      "Pattay",
+      "Jarein",
+      "Phool"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 6,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which fruit is dried to make a raisin?",
+    "question_ru": "Kishmish banane ke liye kis phal ko sukhaya jata hai?",
+    "options_en": [
+      "Grape",
+      "Apple",
+      "Pear",
+      "Peach"
+    ],
+    "options_ru": [
+      "Angoor",
+      "Seb",
+      "Nashpati",
+      "Aaru"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 7,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which ingredient makes bread dough rise when it produces gas?",
+    "question_ru": "Gas paida karke bread ke dough ko kaunsa ingredient phulata hai?",
+    "options_en": [
+      "Yeast",
+      "Salt",
+      "Oil",
+      "Pepper"
+    ],
+    "options_ru": [
+      "Khameer",
+      "Namak",
+      "Tail",
+      "Kali mirch"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 8,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "What is the main ingredient in traditional hummus?",
+    "question_ru": "Riwayati hummus ka bunyadi ingredient kya hota hai?",
+    "options_en": [
+      "Chickpeas",
+      "Potatoes",
+      "Apples",
+      "Oats"
+    ],
+    "options_ru": [
+      "Cholay",
+      "Aloo",
+      "Seb",
+      "Jayi"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 9,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which spice comes from the dried bark of a tree?",
+    "question_ru": "Kaunsa masala darakht ki sukhai hui chaal se milta hai?",
+    "options_en": [
+      "Cinnamon",
+      "Black pepper",
+      "Cumin",
+      "Paprika"
+    ],
+    "options_ru": [
+      "Darchini",
+      "Kali mirch",
+      "Zeera",
+      "Paprika"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 10,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which fruit has its tiny seeds visible on the outside?",
+    "question_ru": "Kis phal ke chhotay beej bahar ki taraf nazar aate hain?",
+    "options_en": [
+      "Strawberry",
+      "Banana",
+      "Orange",
+      "Plum"
+    ],
+    "options_ru": [
+      "Strawberry",
+      "Kela",
+      "Malta",
+      "Aloo bukhara"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 11,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which cooking method uses hot water bubbles to cook food?",
+    "question_ru": "Garam pani ke bulbulo se khana pakane ka tareeqa kya hai?",
+    "options_en": [
+      "Boiling",
+      "Freezing",
+      "Drying",
+      "Chilling"
+    ],
+    "options_ru": [
+      "Ubalna",
+      "Jamana",
+      "Sukhana",
+      "Thanda karna"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 12,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "What does a sieve separate from flour?",
+    "question_ru": "Chhalni aatay se kya alag karti hai?",
+    "options_en": [
+      "Lumps",
+      "Water",
+      "Heat",
+      "Smell"
+    ],
+    "options_ru": [
+      "Dhelay",
+      "Pani",
+      "Garmi",
+      "Khushboo"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 13,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which ingredient is whipped to make plain cream fluffy?",
+    "question_ru": "Saadi cream ko phent kar phoola hua banaya jata hai?",
+    "options_en": [
+      "Cream",
+      "Rice",
+      "Vinegar",
+      "Lentils"
+    ],
+    "options_ru": [
+      "Cream",
+      "Chawal",
+      "Sirka",
+      "Daal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 14,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which pantry food is made by drying and grinding coffee beans?",
+    "question_ru": "Coffee ke danay sukhakar peesne se kaunsi cheez banti hai?",
+    "options_en": [
+      "Ground coffee",
+      "Cocoa butter",
+      "Cornmeal",
+      "Tea leaves"
+    ],
+    "options_ru": [
+      "Pisi hui coffee",
+      "Cocoa butter",
+      "Makai ka aata",
+      "Chai ki patti"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 15,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "What is tofu mainly made from?",
+    "question_ru": "Tofu bunyadi tor par kis cheez se banta hai?",
+    "options_en": [
+      "Soybeans",
+      "Wheat",
+      "Apples",
+      "Rice"
+    ],
+    "options_ru": [
+      "Soyabean",
+      "Gandum",
+      "Seb",
+      "Chawal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 16,
+    "category": "food",
+    "difficulty": "easy",
+    "question_en": "Which part of an egg is usually yellow?",
+    "question_ru": "Anday ka kaunsa hissa aam tor par peela hota hai?",
+    "options_en": [
+      "Yolk",
+      "Shell",
+      "White",
+      "Air cell"
+    ],
+    "options_ru": [
+      "Zardi",
+      "Chilka",
+      "Safedi",
+      "Hawa ka khana"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 17,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which sweetener is made by bees from flower nectar?",
+    "question_ru": "Phoolon ke ras se makhiyan kaunsa meetha maddah banati hain?",
+    "options_en": [
+      "Honey",
+      "Maple syrup",
+      "Molasses",
+      "Jam"
+    ],
+    "options_ru": [
+      "Shehad",
+      "Maple syrup",
+      "Sheera",
+      "Jam"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 18,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which citrus fruit is often used to make lemonade?",
+    "question_ru": "Lemonade banane ke liye aksar kaunsa citrus phal istemal hota hai?",
+    "options_en": [
+      "Lemon",
+      "Grape",
+      "Peach",
+      "Banana"
+    ],
+    "options_ru": [
+      "Lemon",
+      "Angoor",
+      "Aaru",
+      "Kela"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 19,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which ingredient is the main base of guacamole?",
+    "question_ru": "Guacamole ka bunyadi base kaunsa ingredient hai?",
+    "options_en": [
+      "Avocado",
+      "Carrot",
+      "Cucumber",
+      "Pear"
+    ],
+    "options_ru": [
+      "Avocado",
+      "Gajar",
+      "Kheera",
+      "Nashpati"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 20,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "What is the edible part of broccoli called?",
+    "question_ru": "Broccoli ka khanay wala hara hissa kis tarah ka hota hai?",
+    "options_en": [
+      "Flower buds",
+      "Tree bark",
+      "Fruit seeds",
+      "Root hairs"
+    ],
+    "options_ru": [
+      "Phool ki kaliyan",
+      "Darakht ki chaal",
+      "Phal ke beej",
+      "Jar ke baal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 21,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which food is made by curdling milk and pressing the solids?",
+    "question_ru": "Doodh phaar kar us ke thos hissay dabane se kaunsi cheez banti hai?",
+    "options_en": [
+      "Cheese",
+      "Juice",
+      "Jam",
+      "Bread"
+    ],
+    "options_ru": [
+      "Paneer",
+      "Juice",
+      "Jam",
+      "Double roti"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 22,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which legume is also called a garbanzo bean?",
+    "question_ru": "Kis daal ko garbanzo bean bhi kaha jata hai?",
+    "options_en": [
+      "Chickpea",
+      "Almond",
+      "Walnut",
+      "Pistachio"
+    ],
+    "options_ru": [
+      "Chana",
+      "Badam",
+      "Akhrot",
+      "Pista"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 23,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "What is the crunchy outer layer of a loaf called?",
+    "question_ru": "Loaf ke bahar ki kurkuri teh ko kya kehte hain?",
+    "options_en": [
+      "Crust",
+      "Crumb",
+      "Dough",
+      "Filling"
+    ],
+    "options_ru": [
+      "Crust",
+      "Andar ka naram hissa",
+      "Dough",
+      "Bharawan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 24,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which herb is commonly used to make pesto green?",
+    "question_ru": "Pesto ko hara banane ke liye aam tor par kaunsi herb hoti hai?",
+    "options_en": [
+      "Basil",
+      "Mint",
+      "Dill",
+      "Rosemary"
+    ],
+    "options_ru": [
+      "Basil",
+      "Podina",
+      "Soya",
+      "Rosemary"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 25,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which cooking fat is pressed from olives?",
+    "question_ru": "Zaitoon se daba kar kaunsa cooking fat nikala jata hai?",
+    "options_en": [
+      "Olive oil",
+      "Coconut milk",
+      "Butter",
+      "Ghee"
+    ],
+    "options_ru": [
+      "Zaitoon ka tail",
+      "Nariyal ka doodh",
+      "Makhan",
+      "Ghee"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 26,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "What does kneading do to bread dough?",
+    "question_ru": "Bread ke dough ko goondhne se kya hota hai?",
+    "options_en": [
+      "It develops a stretchy structure",
+      "It freezes it",
+      "It removes all water",
+      "It turns it into flour"
+    ],
+    "options_ru": [
+      "Dough lachila banta hai",
+      "Woh jam jata hai",
+      "Sara pani nikal jata hai",
+      "Woh aata ban jata hai"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 27,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which grain is popped to make a light crunchy snack?",
+    "question_ru": "Halka kurkura snack banane ke liye kaunsa dana pop hota hai?",
+    "options_en": [
+      "Corn",
+      "Rice",
+      "Barley",
+      "Oats"
+    ],
+    "options_ru": [
+      "Makai",
+      "Chawal",
+      "Jau",
+      "Jayi"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 28,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which ingredient helps oil and water stay mixed in mayonnaise?",
+    "question_ru": "Mayonnaise mein oil aur pani ko milaye rakhne mein kya madad deta hai?",
+    "options_en": [
+      "Egg yolk",
+      "Sugar cube",
+      "Rice grain",
+      "Lemon peel"
+    ],
+    "options_ru": [
+      "Anday ki zardi",
+      "Cheeni ka tukra",
+      "Chawal ka dana",
+      "Lemon ka chilka"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 29,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which fruit is dried to make a prune?",
+    "question_ru": "Prune banane ke liye kis phal ko sukhaya jata hai?",
+    "options_en": [
+      "Plum",
+      "Pear",
+      "Apricot",
+      "Fig"
+    ],
+    "options_ru": [
+      "Aloo bukhara",
+      "Nashpati",
+      "Khubani",
+      "Anjeer"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 30,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "What does zest usually mean in a recipe?",
+    "question_ru": "Recipe mein zest ka aam matlab kya hota hai?",
+    "options_en": [
+      "Finely grated citrus peel",
+      "A whole fruit",
+      "A spoon of salt",
+      "A type of flour"
+    ],
+    "options_ru": [
+      "Citrus ka bareek ghisa chilka",
+      "Poora phal",
+      "Aik chamach namak",
+      "Aik qisam ka aata"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 31,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "Which ingredient gives chocolate much of its characteristic flavor?",
+    "question_ru": "Chocolate ke khaas zaiqay ka bara hissa kis ingredient se aata hai?",
+    "options_en": [
+      "Cocoa solids",
+      "Cucumber",
+      "Rice starch",
+      "Lemon seeds"
+    ],
+    "options_ru": [
+      "Cocoa ke thos ansar",
+      "Kheera",
+      "Chawal ka starch",
+      "Lemon ke beej"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 32,
+    "category": "food",
+    "difficulty": "medium",
+    "question_en": "What is the liquid left after butter is churned called?",
+    "question_ru": "Makhan mathne ke baad bachne wale liquid ko kya kehte hain?",
+    "options_en": [
+      "Buttermilk",
+      "Soy sauce",
+      "Olive oil",
+      "Lemonade"
+    ],
+    "options_ru": [
+      "Chhaach",
+      "Soy sauce",
+      "Zaitoon ka tail",
+      "Lemonade"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 33,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "Which ingredient makes a basic vinaigrette taste sharp and tangy?",
+    "question_ru": "Saadi vinaigrette ko khatta tez zaiqa kaunsa ingredient deta hai?",
+    "options_en": [
+      "Vinegar",
+      "Honey",
+      "Cream",
+      "Rice"
+    ],
+    "options_ru": [
+      "Sirka",
+      "Shehad",
+      "Cream",
+      "Chawal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 34,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "Which part of wheat is removed to make refined white flour?",
+    "question_ru": "Refined safed aatay ke liye gandum ka kaunsa hissa alag kiya jata hai?",
+    "options_en": [
+      "Bran and germ",
+      "Water and salt",
+      "Flower and fruit",
+      "Oil and milk"
+    ],
+    "options_ru": [
+      "Chokar aur germ",
+      "Pani aur namak",
+      "Phool aur phal",
+      "Tail aur doodh"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 35,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "Which spice is the dried stigma of a crocus flower?",
+    "question_ru": "Crocus ke phool ka sukhaya stigma kaunsa masala hai?",
+    "options_en": [
+      "Saffron",
+      "Turmeric",
+      "Ginger",
+      "Nutmeg"
+    ],
+    "options_ru": [
+      "Zafran",
+      "Haldi",
+      "Adrak",
+      "Jaifal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 36,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "What makes sparkling water fizz?",
+    "question_ru": "Sparkling water mein jhaag kis gas se banti hai?",
+    "options_en": [
+      "Dissolved carbon dioxide",
+      "Dissolved oxygen only",
+      "Ground sugar",
+      "Salt crystals"
+    ],
+    "options_ru": [
+      "Ghuli hui carbon dioxide",
+      "Sirf ghuli oxygen",
+      "Pisi cheeni",
+      "Namak ke zarraat"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 37,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "Which seed is ground to make tahini?",
+    "question_ru": "Tahini banane ke liye kaunsa beej peesa jata hai?",
+    "options_en": [
+      "Sesame",
+      "Pumpkin",
+      "Sunflower",
+      "Mustard"
+    ],
+    "options_ru": [
+      "Til",
+      "Kaddu ke beej",
+      "Suraj mukhi ke beej",
+      "Sarson"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 38,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "What is the main grain in traditional risotto?",
+    "question_ru": "Riwayati risotto mein bunyadi anaaj kya hota hai?",
+    "options_en": [
+      "Rice",
+      "Wheat",
+      "Corn",
+      "Rye"
+    ],
+    "options_ru": [
+      "Chawal",
+      "Gandum",
+      "Makai",
+      "Rye"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 39,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "Which dairy product is made by churning cream?",
+    "question_ru": "Cream math kar kaunsi dairy cheez banti hai?",
+    "options_en": [
+      "Butter",
+      "Yogurt",
+      "Whey",
+      "Cheese rind"
+    ],
+    "options_ru": [
+      "Makhan",
+      "Dahi",
+      "Whey",
+      "Paneer ka chilka"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 40,
+    "category": "food",
+    "difficulty": "hard",
+    "question_en": "What do you call flour and liquid mixed together before cooking pancakes?",
+    "question_ru": "Pancake pakane se pehle aatay aur liquid ke milay hue mix ko kya kehte hain?",
+    "options_en": [
+      "Batter",
+      "Stock",
+      "Glaze",
+      "Crust"
+    ],
+    "options_ru": [
+      "Batter",
+      "Yakhni",
+      "Glaze",
+      "Crust"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 41,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which ocean lies between Africa and Australia?",
+    "question_ru": "Africa aur Australia ke darmiyan kaunsa samandar hai?",
+    "options_en": [
+      "Indian Ocean",
+      "Arctic Ocean",
+      "Atlantic Ocean",
+      "Southern Ocean"
+    ],
+    "options_ru": [
+      "Hind Mahasagar",
+      "Arctic Ocean",
+      "Atlantic Ocean",
+      "Southern Ocean"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 42,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "On which continent is the country of Brazil?",
+    "question_ru": "Brazil kis bar-e-azam par waqay hai?",
+    "options_en": [
+      "South America",
+      "Europe",
+      "Asia",
+      "Africa"
+    ],
+    "options_ru": [
+      "South America",
+      "Europe",
+      "Asia",
+      "Africa"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 43,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which is the largest continent by land area?",
+    "question_ru": "Raqbay ke lihaz se sab se bara bar-e-azam kaunsa hai?",
+    "options_en": [
+      "Asia",
+      "Europe",
+      "Australia",
+      "South America"
+    ],
+    "options_ru": [
+      "Asia",
+      "Europe",
+      "Australia",
+      "South America"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 44,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which imaginary line divides Earth into northern and southern halves?",
+    "question_ru": "Zameen ko shumaali aur junoobi hisson mein kaunsi khayali lakeer baantti hai?",
+    "options_en": [
+      "Equator",
+      "Prime Meridian",
+      "Tropic of Cancer",
+      "International Date Line"
+    ],
+    "options_ru": [
+      "Equator",
+      "Prime Meridian",
+      "Tropic of Cancer",
+      "International Date Line"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 45,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which continent contains the Sahara Desert?",
+    "question_ru": "Sahara registan kis bar-e-azam mein hai?",
+    "options_en": [
+      "Africa",
+      "Europe",
+      "North America",
+      "Antarctica"
+    ],
+    "options_ru": [
+      "Africa",
+      "Europe",
+      "North America",
+      "Antarctica"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 46,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "What is the capital city of Japan?",
+    "question_ru": "Japan ka dar-ul-hukumat kaunsa shehar hai?",
+    "options_en": [
+      "Tokyo",
+      "Osaka",
+      "Kyoto",
+      "Sapporo"
+    ],
+    "options_ru": [
+      "Tokyo",
+      "Osaka",
+      "Kyoto",
+      "Sapporo"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 47,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which ocean is the largest on Earth?",
+    "question_ru": "Zameen ka sab se bara samandar kaunsa hai?",
+    "options_en": [
+      "Pacific Ocean",
+      "Indian Ocean",
+      "Atlantic Ocean",
+      "Arctic Ocean"
+    ],
+    "options_ru": [
+      "Pacific Ocean",
+      "Hind Mahasagar",
+      "Atlantic Ocean",
+      "Arctic Ocean"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 48,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which country is shaped like a boot on many maps?",
+    "question_ru": "Kai naqshon mein boot jaisi shakal wala mulk kaunsa hai?",
+    "options_en": [
+      "Italy",
+      "Norway",
+      "Greece",
+      "Portugal"
+    ],
+    "options_ru": [
+      "Italy",
+      "Norway",
+      "Greece",
+      "Portugal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 49,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "What is the capital of Australia?",
+    "question_ru": "Australia ka dar-ul-hukumat kya hai?",
+    "options_en": [
+      "Canberra",
+      "Sydney",
+      "Melbourne",
+      "Perth"
+    ],
+    "options_ru": [
+      "Canberra",
+      "Sydney",
+      "Melbourne",
+      "Perth"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 50,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which mountain range includes Mount Everest?",
+    "question_ru": "Mount Everest kis pahari silsilay mein hai?",
+    "options_en": [
+      "The Himalayas",
+      "The Andes",
+      "The Alps",
+      "The Rockies"
+    ],
+    "options_ru": [
+      "Himalaya",
+      "Andes",
+      "Alps",
+      "Rockies"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 51,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which sea separates Europe from Africa near Spain?",
+    "question_ru": "Spain ke qareeb Europe aur Africa ko kaunsa samandar alag karta hai?",
+    "options_en": [
+      "Mediterranean Sea",
+      "Baltic Sea",
+      "Black Sea",
+      "North Sea"
+    ],
+    "options_ru": [
+      "Mediterranean Sea",
+      "Baltic Sea",
+      "Black Sea",
+      "North Sea"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 52,
+    "category": "world",
+    "difficulty": "easy",
+    "question_en": "Which island country is made up of a mainland and the island of Tasmania?",
+    "question_ru": "Kaunsa jazira mulk mainland aur Tasmania jaziray par mushtamil hai?",
+    "options_en": [
+      "Australia",
+      "Iceland",
+      "Madagascar",
+      "Cuba"
+    ],
+    "options_ru": [
+      "Australia",
+      "Iceland",
+      "Madagascar",
+      "Cuba"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 53,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "The Nile River flows mainly through which continent?",
+    "question_ru": "Darya-e-Neel zyada tar kis bar-e-azam mein behta hai?",
+    "options_en": [
+      "Africa",
+      "Asia",
+      "Europe",
+      "South America"
+    ],
+    "options_ru": [
+      "Africa",
+      "Asia",
+      "Europe",
+      "South America"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 54,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which country has the city of Kyoto?",
+    "question_ru": "Kyoto shehar kis mulk mein hai?",
+    "options_en": [
+      "Japan",
+      "China",
+      "Thailand",
+      "Vietnam"
+    ],
+    "options_ru": [
+      "Japan",
+      "China",
+      "Thailand",
+      "Vietnam"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 55,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which is the smallest continent by land area?",
+    "question_ru": "Raqbay ke lihaz se sab se chhota bar-e-azam kaunsa hai?",
+    "options_en": [
+      "Australia",
+      "Europe",
+      "Antarctica",
+      "South America"
+    ],
+    "options_ru": [
+      "Australia",
+      "Europe",
+      "Antarctica",
+      "South America"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 56,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which ocean borders the west coast of the United States?",
+    "question_ru": "United States ke maghribi sahil ke sath kaunsa samandar hai?",
+    "options_en": [
+      "Pacific Ocean",
+      "Atlantic Ocean",
+      "Indian Ocean",
+      "Arctic Ocean"
+    ],
+    "options_ru": [
+      "Pacific Ocean",
+      "Atlantic Ocean",
+      "Hind Mahasagar",
+      "Arctic Ocean"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 57,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "What is the capital city of Egypt?",
+    "question_ru": "Misr ka dar-ul-hukumat kaunsa shehar hai?",
+    "options_en": [
+      "Cairo",
+      "Alexandria",
+      "Giza",
+      "Luxor"
+    ],
+    "options_ru": [
+      "Cairo",
+      "Alexandria",
+      "Giza",
+      "Luxor"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 58,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which continent contains the country of Argentina?",
+    "question_ru": "Argentina kis bar-e-azam mein waqay hai?",
+    "options_en": [
+      "South America",
+      "Africa",
+      "Asia",
+      "Europe"
+    ],
+    "options_ru": [
+      "South America",
+      "Africa",
+      "Asia",
+      "Europe"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 59,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which river runs through London?",
+    "question_ru": "London ke darmiyan se kaunsa darya guzarta hai?",
+    "options_en": [
+      "River Thames",
+      "River Seine",
+      "River Danube",
+      "River Rhine"
+    ],
+    "options_ru": [
+      "Darya Thames",
+      "Darya Seine",
+      "Darya Danube",
+      "Darya Rhine"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 60,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which country is home to the city of Marrakech?",
+    "question_ru": "Marrakech shehar kis mulk mein hai?",
+    "options_en": [
+      "Morocco",
+      "Tunisia",
+      "Algeria",
+      "Egypt"
+    ],
+    "options_ru": [
+      "Morocco",
+      "Tunisia",
+      "Algeria",
+      "Misr"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 61,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which line of longitude is set at zero degrees?",
+    "question_ru": "Zehar darjay longitude wali lakeer ko kya kehte hain?",
+    "options_en": [
+      "Prime Meridian",
+      "Equator",
+      "Tropic of Capricorn",
+      "Arctic Circle"
+    ],
+    "options_ru": [
+      "Prime Meridian",
+      "Equator",
+      "Tropic of Capricorn",
+      "Arctic Circle"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 62,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which country has the city of Istanbul?",
+    "question_ru": "Istanbul shehar kis mulk mein hai?",
+    "options_en": [
+      "Turkey",
+      "Greece",
+      "Bulgaria",
+      "Romania"
+    ],
+    "options_ru": [
+      "Turkey",
+      "Greece",
+      "Bulgaria",
+      "Romania"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 63,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Nairobi is the capital city of which country?",
+    "question_ru": "Nairobi kis mulk ka dar-ul-hukumat hai?",
+    "options_en": [
+      "Kenya",
+      "Uganda",
+      "Tanzania",
+      "Ethiopia"
+    ],
+    "options_ru": [
+      "Kenya",
+      "Uganda",
+      "Tanzania",
+      "Ethiopia"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 64,
+    "category": "world",
+    "difficulty": "medium",
+    "question_en": "Which large island country lies southeast of India?",
+    "question_ru": "India ke junoob mashriq mein kaunsa bara jazira mulk hai?",
+    "options_en": [
+      "Sri Lanka",
+      "Iceland",
+      "Cuba",
+      "Madagascar"
+    ],
+    "options_ru": [
+      "Sri Lanka",
+      "Iceland",
+      "Cuba",
+      "Madagascar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 65,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which desert covers much of northern Africa?",
+    "question_ru": "Shumali Africa ke baray hissay mein kaunsa registan hai?",
+    "options_en": [
+      "Sahara",
+      "Gobi",
+      "Atacama",
+      "Kalahari"
+    ],
+    "options_ru": [
+      "Sahara",
+      "Gobi",
+      "Atacama",
+      "Kalahari"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 66,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which European city is built around canals and is known for gondolas?",
+    "question_ru": "Europe ka kaunsa shehar nahron aur gondola kashtiyon ke liye mashhoor hai?",
+    "options_en": [
+      "Venice",
+      "Madrid",
+      "Vienna",
+      "Prague"
+    ],
+    "options_ru": [
+      "Venice",
+      "Madrid",
+      "Vienna",
+      "Prague"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 67,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which country contains the ancient city of Petra?",
+    "question_ru": "Qadeem shehar Petra kis mulk mein hai?",
+    "options_en": [
+      "Jordan",
+      "Lebanon",
+      "Oman",
+      "Qatar"
+    ],
+    "options_ru": [
+      "Jordan",
+      "Lebanon",
+      "Oman",
+      "Qatar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 68,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which strait connects the Mediterranean Sea to the Atlantic Ocean?",
+    "question_ru": "Kaunsi tang samandari raah Mediterranean ko Atlantic se milati hai?",
+    "options_en": [
+      "Strait of Gibraltar",
+      "Bering Strait",
+      "Strait of Malacca",
+      "Dover Strait"
+    ],
+    "options_ru": [
+      "Strait of Gibraltar",
+      "Bering Strait",
+      "Strait of Malacca",
+      "Dover Strait"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 69,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which country has the capital city of Reykjavik?",
+    "question_ru": "Reykjavik kis mulk ka dar-ul-hukumat hai?",
+    "options_en": [
+      "Iceland",
+      "Ireland",
+      "Finland",
+      "Denmark"
+    ],
+    "options_ru": [
+      "Iceland",
+      "Ireland",
+      "Finland",
+      "Denmark"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 70,
+    "category": "world",
+    "difficulty": "hard",
+    "question_en": "Which mountain range forms a natural border between France and Spain?",
+    "question_ru": "France aur Spain ke darmiyan kaunsa pahari silsila hai?",
+    "options_en": [
+      "The Pyrenees",
+      "The Alps",
+      "The Carpathians",
+      "The Apennines"
+    ],
+    "options_ru": [
+      "Pyrenees",
+      "Alps",
+      "Carpathians",
+      "Apennines"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 71,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which planet is known for its prominent rings?",
+    "question_ru": "Numayan halqon ke liye kaunsa sayyara mashhoor hai?",
+    "options_en": [
+      "Saturn",
+      "Mars",
+      "Mercury",
+      "Venus"
+    ],
+    "options_ru": [
+      "Saturn",
+      "Mars",
+      "Mercury",
+      "Venus"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 72,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "What gas do plants take in from the air for photosynthesis?",
+    "question_ru": "Photosynthesis ke liye poday hawa se kaunsi gas lete hain?",
+    "options_en": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Helium",
+      "Hydrogen"
+    ],
+    "options_ru": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Helium",
+      "Hydrogen"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 73,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "What is the chemical formula for water?",
+    "question_ru": "Pani ka chemical formula kya hai?",
+    "options_en": [
+      "H2O",
+      "CO2",
+      "O2",
+      "NaCl"
+    ],
+    "options_ru": [
+      "H2O",
+      "CO2",
+      "O2",
+      "NaCl"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 74,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which part of a plant usually absorbs water from soil?",
+    "question_ru": "Poday ka kaunsa hissa aam tor par mitti se pani leta hai?",
+    "options_en": [
+      "Roots",
+      "Petals",
+      "Fruit",
+      "Seeds"
+    ],
+    "options_ru": [
+      "Jarein",
+      "Phool ki pankhriyan",
+      "Phal",
+      "Beej"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 75,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "What force pulls objects toward Earth?",
+    "question_ru": "Kaunsi quwwat cheezon ko Zameen ki taraf kheenchti hai?",
+    "options_en": [
+      "Gravity",
+      "Magnetism",
+      "Friction",
+      "Buoyancy"
+    ],
+    "options_ru": [
+      "Gravity",
+      "Magnetism",
+      "Ragar",
+      "Uthaan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 76,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which organ pumps blood around the human body?",
+    "question_ru": "Insani jism mein khoon kaun sa azaa pump karta hai?",
+    "options_en": [
+      "Heart",
+      "Lung",
+      "Stomach",
+      "Kidney"
+    ],
+    "options_ru": [
+      "Dil",
+      "Phephra",
+      "Meda",
+      "Gurda"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 77,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "At what temperature does pure water freeze on the Celsius scale?",
+    "question_ru": "Celsius paimanay par saaf pani kis darja hararat par jamta hai?",
+    "options_en": [
+      "0 degrees",
+      "10 degrees",
+      "32 degrees",
+      "100 degrees"
+    ],
+    "options_ru": [
+      "0 degree",
+      "10 degree",
+      "32 degree",
+      "100 degree"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 78,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which star is closest to Earth?",
+    "question_ru": "Zameen ke sab se qareeb sitara kaunsa hai?",
+    "options_en": [
+      "The Sun",
+      "Polaris",
+      "Sirius",
+      "Vega"
+    ],
+    "options_ru": [
+      "Sooraj",
+      "Polaris",
+      "Sirius",
+      "Vega"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 79,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "What is the hard outer layer of a tooth called?",
+    "question_ru": "Daant ki sakht bahari teh ko kya kehte hain?",
+    "options_en": [
+      "Enamel",
+      "Marrow",
+      "Cartilage",
+      "Pulp"
+    ],
+    "options_ru": [
+      "Enamel",
+      "Gudhda",
+      "Cartilage",
+      "Andar ka naram hissa"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 80,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which sense organ detects sound?",
+    "question_ru": "Awaz mehsoos karne wala hissi azaa kaunsa hai?",
+    "options_en": [
+      "Ear",
+      "Eye",
+      "Nose",
+      "Tongue"
+    ],
+    "options_ru": [
+      "Kaan",
+      "Aankh",
+      "Naak",
+      "Zaban"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 81,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "What do we call animals that eat only plants?",
+    "question_ru": "Sirf poday khanay walay janwaron ko kya kehte hain?",
+    "options_en": [
+      "Herbivores",
+      "Carnivores",
+      "Omnivores",
+      "Decomposers"
+    ],
+    "options_ru": [
+      "Nabatat khor",
+      "Gosht khor",
+      "Har qisam khor",
+      "Galane walay"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 82,
+    "category": "science",
+    "difficulty": "easy",
+    "question_en": "Which material is attracted to an ordinary magnet?",
+    "question_ru": "Aam magnet kis madday ko apni taraf kheenchta hai?",
+    "options_en": [
+      "Iron",
+      "Wood",
+      "Glass",
+      "Paper"
+    ],
+    "options_ru": [
+      "Loha",
+      "Lakri",
+      "Sheesha",
+      "Kaghaz"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 83,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What is the center of an atom called?",
+    "question_ru": "Atom ke markazi hissay ko kya kehte hain?",
+    "options_en": [
+      "Nucleus",
+      "Shell",
+      "Cell wall",
+      "Orbit"
+    ],
+    "options_ru": [
+      "Nucleus",
+      "Shell",
+      "Cell ki deewar",
+      "Orbit"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 84,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which blood cells help carry oxygen through the body?",
+    "question_ru": "Kaun se khoon ke cells jism mein oxygen le jate hain?",
+    "options_en": [
+      "Red blood cells",
+      "Platelets",
+      "White blood cells",
+      "Nerve cells"
+    ],
+    "options_ru": [
+      "Laal khoon ke cells",
+      "Platelets",
+      "Safed khoon ke cells",
+      "Asabi cells"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 85,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What is the change from liquid water to water vapor called?",
+    "question_ru": "Pani ke liquid se bhaap banne ke amal ko kya kehte hain?",
+    "options_en": [
+      "Evaporation",
+      "Freezing",
+      "Condensation",
+      "Melting"
+    ],
+    "options_ru": [
+      "Bhaap banna",
+      "Jamna",
+      "Bhaap ka pani banna",
+      "Pighalna"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 86,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which planet is the largest in our solar system?",
+    "question_ru": "Hamare solar system ka sab se bara sayyara kaunsa hai?",
+    "options_en": [
+      "Jupiter",
+      "Earth",
+      "Mars",
+      "Neptune"
+    ],
+    "options_ru": [
+      "Jupiter",
+      "Zameen",
+      "Mars",
+      "Neptune"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 87,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What do bees collect from flowers to make honey?",
+    "question_ru": "Shehad banane ke liye makhiyan phoolon se kya jama karti hain?",
+    "options_en": [
+      "Nectar",
+      "Soil",
+      "Pollen only",
+      "Tree bark"
+    ],
+    "options_ru": [
+      "Phoolon ka ras",
+      "Mitti",
+      "Sirf pollen",
+      "Darakht ki chaal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 88,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which gas makes up most of Earth's atmosphere?",
+    "question_ru": "Zameen ki fiza ka sab se bara hissa kaunsi gas hai?",
+    "options_en": [
+      "Nitrogen",
+      "Oxygen",
+      "Carbon dioxide",
+      "Argon"
+    ],
+    "options_ru": [
+      "Nitrogen",
+      "Oxygen",
+      "Carbon dioxide",
+      "Argon"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 89,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What is the closest natural object in space to Earth?",
+    "question_ru": "Fiza mein Zameen ka sab se qareebi qudrati jism kaunsa hai?",
+    "options_en": [
+      "The Moon",
+      "The Sun",
+      "Mars",
+      "Venus"
+    ],
+    "options_ru": [
+      "Chand",
+      "Sooraj",
+      "Mars",
+      "Venus"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 90,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which part of the eye controls how much light enters?",
+    "question_ru": "Aankh ka kaunsa hissa roshni ke andar jane ki miqdaar qabu karta hai?",
+    "options_en": [
+      "Iris",
+      "Retina",
+      "Lens",
+      "Optic nerve"
+    ],
+    "options_ru": [
+      "Iris",
+      "Retina",
+      "Lens",
+      "Nazar ki rag"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 91,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What is the process by which a caterpillar becomes a butterfly called?",
+    "question_ru": "Caterpillar ke titli banne ke tabdeeli ke amal ko kya kehte hain?",
+    "options_en": [
+      "Metamorphosis",
+      "Pollination",
+      "Germination",
+      "Digestion"
+    ],
+    "options_ru": [
+      "Metamorphosis",
+      "Zar gardani",
+      "Ankur phootna",
+      "Hazm"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 92,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which simple machine uses a wheel and a rope to lift a load?",
+    "question_ru": "Pahiye aur rassi wali kaunsi saada machine bojh uthati hai?",
+    "options_en": [
+      "Pulley",
+      "Wedge",
+      "Screw",
+      "Lever"
+    ],
+    "options_ru": [
+      "Pulley",
+      "Keel",
+      "Pech",
+      "Lever"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 93,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "Which layer of Earth lies between the crust and the core?",
+    "question_ru": "Zameen ki crust aur core ke darmiyan kaunsi teh hoti hai?",
+    "options_en": [
+      "Mantle",
+      "Atmosphere",
+      "Ocean",
+      "Inner core"
+    ],
+    "options_ru": [
+      "Mantle",
+      "Fiza",
+      "Samandar",
+      "Andarooni core"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 94,
+    "category": "science",
+    "difficulty": "medium",
+    "question_en": "What is the name for a substance made of only one kind of atom?",
+    "question_ru": "Sirf aik qisam ke atom se banay madday ko kya kehte hain?",
+    "options_en": [
+      "Element",
+      "Mixture",
+      "Solution",
+      "Compound"
+    ],
+    "options_ru": [
+      "Element",
+      "Mixture",
+      "Solution",
+      "Compound"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 95,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "Which instrument measures air temperature?",
+    "question_ru": "Hawa ka darja hararat napne ka aala kaunsa hai?",
+    "options_en": [
+      "Thermometer",
+      "Barometer",
+      "Compass",
+      "Ruler"
+    ],
+    "options_ru": [
+      "Thermometer",
+      "Barometer",
+      "Compass",
+      "Scale"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 96,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "Which kind of energy travels from the Sun as electromagnetic waves?",
+    "question_ru": "Sooraj se electromagnetic lehron ki surat mein kaunsi energy aati hai?",
+    "options_en": [
+      "Radiant energy",
+      "Sound energy",
+      "Chemical energy",
+      "Elastic energy"
+    ],
+    "options_ru": [
+      "Roshni ki energy",
+      "Awaz ki energy",
+      "Chemical energy",
+      "Lachak ki energy"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 97,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "What do we call the tiny openings on many leaves that exchange gases?",
+    "question_ru": "Kai pattoun ke chhotay surakh jo gas ka tabadla karte hain kya kehlate hain?",
+    "options_en": [
+      "Stomata",
+      "Roots",
+      "Veins",
+      "Petals"
+    ],
+    "options_ru": [
+      "Stomata",
+      "Jarein",
+      "Ragein",
+      "Pankhriyan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 98,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "Which particle has a negative electric charge?",
+    "question_ru": "Kis zaray par manfi barqi charge hota hai?",
+    "options_en": [
+      "Electron",
+      "Proton",
+      "Neutron",
+      "Photon"
+    ],
+    "options_ru": [
+      "Electron",
+      "Proton",
+      "Neutron",
+      "Photon"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 99,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "What is the name of the path a planet follows around a star?",
+    "question_ru": "Sitare ke gird sayyaray ke rastay ko kya kehte hain?",
+    "options_en": [
+      "Orbit",
+      "Axis",
+      "Equator",
+      "Horizon"
+    ],
+    "options_ru": [
+      "Orbit",
+      "Mehwar",
+      "Equator",
+      "Ufuq"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 100,
+    "category": "science",
+    "difficulty": "hard",
+    "question_en": "What is the smallest unit that can carry out life processes?",
+    "question_ru": "Zindagi ke amal karne wali sab se chhoti unit kya hai?",
+    "options_en": [
+      "Cell",
+      "Organ",
+      "Tissue",
+      "System"
+    ],
+    "options_ru": [
+      "Cell",
+      "Azaa",
+      "Tissue",
+      "Nizam"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 101,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many legal balls are in a standard over?",
+    "question_ru": "Aik aam over mein kitni durust balls hoti hain?",
+    "options_en": [
+      "Six",
+      "Four",
+      "Five",
+      "Eight"
+    ],
+    "options_ru": [
+      "Chhay",
+      "Chaar",
+      "Paanch",
+      "Aath"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 102,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many wickets can fall before a team with eleven batters is all out?",
+    "question_ru": "Gyarah batters wali team all out honay se pehle kitni wickets kho sakti hai?",
+    "options_en": [
+      "Ten",
+      "Six",
+      "Eight",
+      "Eleven"
+    ],
+    "options_ru": [
+      "Das",
+      "Chhay",
+      "Aath",
+      "Gyarah"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 103,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many runs are scored when a hit crosses the boundary without bouncing?",
+    "question_ru": "Ball bina tapay boundary paar kare to kitne runs milte hain?",
+    "options_en": [
+      "Six",
+      "Four",
+      "Two",
+      "One"
+    ],
+    "options_ru": [
+      "Chhay",
+      "Chaar",
+      "Do",
+      "Aik"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 104,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many runs are awarded when the ball reaches the boundary after bouncing?",
+    "question_ru": "Ball tapay ke baad boundary tak pohanchay to kitne runs milte hain?",
+    "options_en": [
+      "Four",
+      "Six",
+      "Three",
+      "Two"
+    ],
+    "options_ru": [
+      "Chaar",
+      "Chhay",
+      "Teen",
+      "Do"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 105,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "Which player stands behind the stumps to catch or collect the ball?",
+    "question_ru": "Stumps ke peechay ball pakarne wala khilari kaun hota hai?",
+    "options_en": [
+      "Wicketkeeper",
+      "Bowler",
+      "Non-striker",
+      "Umpire"
+    ],
+    "options_ru": [
+      "Wicketkeeper",
+      "Bowler",
+      "Non-striker",
+      "Umpire"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 106,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "Who delivers the ball toward the batter?",
+    "question_ru": "Batter ki taraf ball kaun phenkta hai?",
+    "options_en": [
+      "Bowler",
+      "Wicketkeeper",
+      "Scorer",
+      "Captain only"
+    ],
+    "options_ru": [
+      "Bowler",
+      "Wicketkeeper",
+      "Scorer",
+      "Sirf captain"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 107,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "What is the strip between the two sets of stumps called?",
+    "question_ru": "Stumps ke dono sets ke darmiyan strip ko kya kehte hain?",
+    "options_en": [
+      "Pitch",
+      "Boundary",
+      "Crease rope",
+      "Dugout"
+    ],
+    "options_ru": [
+      "Pitch",
+      "Boundary",
+      "Crease ki rassi",
+      "Dugout"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 108,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many batters are on the pitch together during normal play?",
+    "question_ru": "Aam khel ke dauran kitne batters aik sath pitch par hote hain?",
+    "options_en": [
+      "Two",
+      "One",
+      "Three",
+      "Four"
+    ],
+    "options_ru": [
+      "Do",
+      "Aik",
+      "Teen",
+      "Chaar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 109,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "What is a delivery called when it is too high or wide under the rules?",
+    "question_ru": "Qawaid ke mutabiq hadd se buland ya door delivery ko kya kehte hain?",
+    "options_en": [
+      "Wide",
+      "Bye",
+      "Leg bye",
+      "Overthrow"
+    ],
+    "options_ru": [
+      "Wide",
+      "Bye",
+      "Leg bye",
+      "Overthrow"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 110,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "Which official signals whether a batter is out?",
+    "question_ru": "Batter out hai ya nahin, is ka ishara kaunsa official deta hai?",
+    "options_en": [
+      "Umpire",
+      "Scorer",
+      "Groundskeeper",
+      "Commentator"
+    ],
+    "options_ru": [
+      "Umpire",
+      "Scorer",
+      "Maidan ka dekh bhaal karne wala",
+      "Commentator"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 111,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "What does LBW stand for in cricket?",
+    "question_ru": "Cricket mein LBW ka poora naam kya hai?",
+    "options_en": [
+      "Leg before wicket",
+      "Long ball wide",
+      "Left bat waiting",
+      "Last bowler wins"
+    ],
+    "options_ru": [
+      "Leg before wicket",
+      "Long ball wide",
+      "Left bat waiting",
+      "Last bowler wins"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 112,
+    "category": "cricket",
+    "difficulty": "easy",
+    "question_en": "How many stumps form one wicket?",
+    "question_ru": "Aik wicket mein kitne stumps hotay hain?",
+    "options_en": [
+      "Three",
+      "Two",
+      "Four",
+      "Five"
+    ],
+    "options_ru": [
+      "Teen",
+      "Do",
+      "Chaar",
+      "Paanch"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 113,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What is the area inside the boundary where fielders play called?",
+    "question_ru": "Boundary ke andar jahan fielders khelte hain usay kya kehte hain?",
+    "options_en": [
+      "The field",
+      "The pavilion",
+      "The pitch only",
+      "The crease"
+    ],
+    "options_ru": [
+      "Maidan",
+      "Pavilion",
+      "Sirf pitch",
+      "Crease"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 114,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What is the batter at the opposite end from the striker called?",
+    "question_ru": "Striker ke doosray siray par kharay batter ko kya kehte hain?",
+    "options_en": [
+      "Non-striker",
+      "Bowler",
+      "Wicketkeeper",
+      "Substitute umpire"
+    ],
+    "options_ru": [
+      "Non-striker",
+      "Bowler",
+      "Wicketkeeper",
+      "Badli umpire"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 115,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "Which action changes ends after batters score an odd number of runs?",
+    "question_ru": "Batter odd runs banayen to woh kya badalte hain?",
+    "options_en": [
+      "They change ends",
+      "They change bats",
+      "They leave the field",
+      "They swap teams"
+    ],
+    "options_ru": [
+      "Woh siray badalte hain",
+      "Woh bat badalte hain",
+      "Woh maidan chhor dete hain",
+      "Woh team badalte hain"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 116,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What is the term for a bowler taking three wickets with consecutive deliveries?",
+    "question_ru": "Lagatar teen deliveries par teen wickets lene ko kya kehte hain?",
+    "options_en": [
+      "Hat-trick",
+      "Maiden",
+      "Century",
+      "Follow-on"
+    ],
+    "options_ru": [
+      "Hat-trick",
+      "Maiden",
+      "Century",
+      "Follow-on"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 117,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "How many runs does a batter score for a century?",
+    "question_ru": "Century banane ke liye batter kitne runs banata hai?",
+    "options_en": [
+      "One hundred",
+      "Fifty",
+      "Seventy-five",
+      "One hundred and fifty"
+    ],
+    "options_ru": [
+      "Aik sau",
+      "Pachaas",
+      "Pachattar",
+      "Aik sau pachaas"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 118,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What is a maiden over?",
+    "question_ru": "Maiden over kya hota hai?",
+    "options_en": [
+      "An over with no runs charged to the bowler",
+      "An over with six wickets",
+      "A first over of a match",
+      "An over with six wides"
+    ],
+    "options_ru": [
+      "Aisa over jis mein bowler ko runs na milen",
+      "Chhay wickets wala over",
+      "Match ka pehla over",
+      "Chhay wides wala over"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 119,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What does a no-ball usually give the batting side in limited-overs cricket?",
+    "question_ru": "Limited-overs cricket mein no-ball se batting team ko aam tor par kya milta hai?",
+    "options_en": [
+      "An extra run and a free hit",
+      "Two wickets",
+      "A new ball",
+      "An automatic boundary"
+    ],
+    "options_ru": [
+      "Aik extra run aur free hit",
+      "Do wickets",
+      "Nayi ball",
+      "Khud-ba-khud boundary"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 120,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "Which crease must a batter reach to make their ground safely?",
+    "question_ru": "Batter ko safe ground ke liye kis crease tak pohanchna hota hai?",
+    "options_en": [
+      "Popping crease",
+      "Return crease only",
+      "Boundary line",
+      "Bowling crease"
+    ],
+    "options_ru": [
+      "Popping crease",
+      "Sirf return crease",
+      "Boundary line",
+      "Bowling crease"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 121,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "How many fielders may be outside the 30-yard circle in the first one-day powerplay?",
+    "question_ru": "One-day ke pehle powerplay mein 30-yard circle se bahar kitne fielders ho sakte hain?",
+    "options_en": [
+      "Two",
+      "Three",
+      "Four",
+      "Five"
+    ],
+    "options_ru": [
+      "Do",
+      "Teen",
+      "Chaar",
+      "Paanch"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 122,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "How many runs are added for a bye if the batters run twice and the ball reaches no boundary?",
+    "question_ru": "Bye par batter do runs bhaagein aur ball boundary na jaye to kitne byes milte hain?",
+    "options_en": [
+      "Two",
+      "One",
+      "Four",
+      "Six"
+    ],
+    "options_ru": [
+      "Do",
+      "Aik",
+      "Chaar",
+      "Chhay"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 123,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "What is the name for the bowler's run-up and delivery action?",
+    "question_ru": "Bowler ke run-up aur delivery ke amal ko kya kehte hain?",
+    "options_en": [
+      "Bowling",
+      "Batting",
+      "Fielding",
+      "Scoring"
+    ],
+    "options_ru": [
+      "Bowling",
+      "Batting",
+      "Fielding",
+      "Scoring"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 124,
+    "category": "cricket",
+    "difficulty": "medium",
+    "question_en": "Which player can be run out while backing up before the ball is released?",
+    "question_ru": "Ball chhorne se pehle crease se aagay niklay runner ko kaun out kar sakta hai?",
+    "options_en": [
+      "Non-striker",
+      "Wicketkeeper",
+      "Bowler",
+      "Umpire"
+    ],
+    "options_ru": [
+      "Non-striker",
+      "Wicketkeeper",
+      "Bowler",
+      "Umpire"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 125,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "What is the score of 50 runs by one batter called?",
+    "question_ru": "Aik batter ke 50 runs ko kya kehte hain?",
+    "options_en": [
+      "Half-century",
+      "Century",
+      "Hat-trick",
+      "Maiden"
+    ],
+    "options_ru": [
+      "Half-century",
+      "Century",
+      "Hat-trick",
+      "Maiden"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 126,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "Which piece of equipment protects a batter's lower legs?",
+    "question_ru": "Batter ki pindliyon ko kaunsa samaan bachata hai?",
+    "options_en": [
+      "Pads",
+      "Gloves",
+      "Helmet grille",
+      "Stumps"
+    ],
+    "options_ru": [
+      "Pads",
+      "Dastanay",
+      "Helmet ki jaali",
+      "Stumps"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 127,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "What does a scorer record during a cricket match?",
+    "question_ru": "Cricket match mein scorer kya likhta hai?",
+    "options_en": [
+      "Runs, wickets and other match events",
+      "Only the weather",
+      "Only the crowd size",
+      "The shape of the ball"
+    ],
+    "options_ru": [
+      "Runs, wickets aur match ke waqiat",
+      "Sirf mausam",
+      "Sirf tamashaiyon ki tadaad",
+      "Ball ki shakal"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 128,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "How many legal balls are bowled in a 20-over innings if there are no extras?",
+    "question_ru": "Agar extras na hon to 20-over innings mein kitni durust balls hoti hain?",
+    "options_en": [
+      "120",
+      "100",
+      "110",
+      "140"
+    ],
+    "options_ru": [
+      "120",
+      "100",
+      "110",
+      "140"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 129,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "What is the term for a batter scoring zero runs before getting out?",
+    "question_ru": "Out hone se pehle zero run banana kya kehlata hai?",
+    "options_en": [
+      "Duck",
+      "Maiden",
+      "Bye",
+      "Yorker"
+    ],
+    "options_ru": [
+      "Duck",
+      "Maiden",
+      "Bye",
+      "Yorker"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 130,
+    "category": "cricket",
+    "difficulty": "hard",
+    "question_en": "Which delivery is aimed to bounce close to the batter's feet?",
+    "question_ru": "Batter ke paon ke qareeb tapay aisi delivery ko kya kehte hain?",
+    "options_en": [
+      "Yorker",
+      "Bouncer",
+      "Full toss",
+      "Googly"
+    ],
+    "options_ru": [
+      "Yorker",
+      "Bouncer",
+      "Full toss",
+      "Googly"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 131,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which sea lies along Pakistan's southern coast?",
+    "question_ru": "Pakistan ke junoobi sahil ke sath kaunsa samandar hai?",
+    "options_en": [
+      "Arabian Sea",
+      "Red Sea",
+      "Caspian Sea",
+      "Black Sea"
+    ],
+    "options_ru": [
+      "Bahr-e-Arab",
+      "Surkh Samandar",
+      "Caspian Sea",
+      "Black Sea"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 132,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which major river flows through Pakistan and reaches the Arabian Sea?",
+    "question_ru": "Pakistan ka kaunsa bara darya Bahr-e-Arab mein ja girta hai?",
+    "options_en": [
+      "Indus River",
+      "Nile River",
+      "Danube River",
+      "Amazon River"
+    ],
+    "options_ru": [
+      "Darya-e-Sindh",
+      "Darya-e-Neel",
+      "Darya Danube",
+      "Darya Amazon"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 133,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "What is the highest mountain in Pakistan?",
+    "question_ru": "Pakistan ka sab se ooncha pahaar kaunsa hai?",
+    "options_en": [
+      "K2",
+      "Nanga Parbat",
+      "Rakaposhi",
+      "Tirich Mir"
+    ],
+    "options_ru": [
+      "K2",
+      "Nanga Parbat",
+      "Rakaposhi",
+      "Tirich Mir"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 134,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which city is Pakistan's capital?",
+    "question_ru": "Pakistan ka dar-ul-hukumat kaunsa shehar hai?",
+    "options_en": [
+      "Islamabad",
+      "Karachi",
+      "Lahore",
+      "Quetta"
+    ],
+    "options_ru": [
+      "Islamabad",
+      "Karachi",
+      "Lahore",
+      "Quetta"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 135,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which large desert is found in southeastern Pakistan?",
+    "question_ru": "Pakistan ke junoob mashriq mein kaunsa bara registan hai?",
+    "options_en": [
+      "Thar Desert",
+      "Gobi Desert",
+      "Sahara Desert",
+      "Atacama Desert"
+    ],
+    "options_ru": [
+      "Thar ka registan",
+      "Gobi ka registan",
+      "Sahara ka registan",
+      "Atacama ka registan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 136,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which Pakistani city is known for its historic Badshahi Mosque?",
+    "question_ru": "Badshahi Masjid kis Pakistani shehar mein hai?",
+    "options_en": [
+      "Lahore",
+      "Peshawar",
+      "Hyderabad",
+      "Gwadar"
+    ],
+    "options_ru": [
+      "Lahore",
+      "Peshawar",
+      "Hyderabad",
+      "Gwadar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 137,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which mountain range is found in northern Pakistan?",
+    "question_ru": "Shumali Pakistan mein kaunsa pahari silsila hai?",
+    "options_en": [
+      "Karakoram",
+      "Atlas",
+      "Appalachian",
+      "Ural"
+    ],
+    "options_ru": [
+      "Karakoram",
+      "Atlas",
+      "Appalachian",
+      "Ural"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 138,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which port city is located on Pakistan's Arabian Sea coast?",
+    "question_ru": "Pakistan ke Bahr-e-Arab ke sahil par kaunsa bandar-gah shehar hai?",
+    "options_en": [
+      "Karachi",
+      "Sialkot",
+      "Abbottabad",
+      "Mardan"
+    ],
+    "options_ru": [
+      "Karachi",
+      "Sialkot",
+      "Abbottabad",
+      "Mardan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 139,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "The Makran Coast is part of which province of Pakistan?",
+    "question_ru": "Makran ka sahil Pakistan ke kis soobay ka hissa hai?",
+    "options_en": [
+      "Balochistan",
+      "Punjab",
+      "Sindh",
+      "Khyber Pakhtunkhwa"
+    ],
+    "options_ru": [
+      "Balochistan",
+      "Punjab",
+      "Sindh",
+      "Khyber Pakhtunkhwa"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 140,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which river gives its name to the province of Punjab?",
+    "question_ru": "Punjab soobay ka naam kis darya ke naam par hai?",
+    "options_en": [
+      "The five rivers",
+      "The Nile",
+      "The Thames",
+      "The Jordan"
+    ],
+    "options_ru": [
+      "Paanch darya",
+      "Neel",
+      "Thames",
+      "Jordan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 141,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which northern area is famous for the Hunza Valley?",
+    "question_ru": "Hunza Valley ke liye mashhoor ilaqa kis taraf hai?",
+    "options_en": [
+      "Gilgit-Baltistan",
+      "Sindh coast",
+      "Thar plains",
+      "Makran coast"
+    ],
+    "options_ru": [
+      "Gilgit-Baltistan",
+      "Sindh ka sahil",
+      "Thar ke maidan",
+      "Makran ka sahil"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 142,
+    "category": "Pakistan",
+    "difficulty": "easy",
+    "question_en": "Which city is famous for the Faisal Mosque?",
+    "question_ru": "Faisal Masjid kis shehar mein hai?",
+    "options_en": [
+      "Islamabad",
+      "Multan",
+      "Sukkur",
+      "Larkana"
+    ],
+    "options_ru": [
+      "Islamabad",
+      "Multan",
+      "Sukkur",
+      "Larkana"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 143,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which province has Quetta as its capital city?",
+    "question_ru": "Quetta kis soobay ka dar-ul-hukumat hai?",
+    "options_en": [
+      "Balochistan",
+      "Punjab",
+      "Sindh",
+      "Khyber Pakhtunkhwa"
+    ],
+    "options_ru": [
+      "Balochistan",
+      "Punjab",
+      "Sindh",
+      "Khyber Pakhtunkhwa"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 144,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which province has Peshawar as its capital city?",
+    "question_ru": "Peshawar kis soobay ka dar-ul-hukumat hai?",
+    "options_en": [
+      "Khyber Pakhtunkhwa",
+      "Sindh",
+      "Punjab",
+      "Balochistan"
+    ],
+    "options_ru": [
+      "Khyber Pakhtunkhwa",
+      "Sindh",
+      "Punjab",
+      "Balochistan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 145,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which large salt range is located in Punjab?",
+    "question_ru": "Punjab mein kaunsa bara namak ka pahari silsila hai?",
+    "options_en": [
+      "Salt Range",
+      "Kirthar Range",
+      "Hindu Kush",
+      "Sulaiman Range"
+    ],
+    "options_ru": [
+      "Salt Range",
+      "Kirthar Range",
+      "Hindu Kush",
+      "Sulaiman Range"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 146,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which city is known for blue pottery and many Sufi shrines?",
+    "question_ru": "Neeli pottery aur kai mazaron ke liye kaunsa shehar mashhoor hai?",
+    "options_en": [
+      "Multan",
+      "Murree",
+      "Skardu",
+      "Thatta"
+    ],
+    "options_ru": [
+      "Multan",
+      "Murree",
+      "Skardu",
+      "Thatta"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 147,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which pass connects Peshawar's region with Afghanistan?",
+    "question_ru": "Peshawar ke ilaqay ko Afghanistan se kaunsa dara milata hai?",
+    "options_en": [
+      "Khyber Pass",
+      "Bolan Pass",
+      "Lowari Pass",
+      "Shandur Pass"
+    ],
+    "options_ru": [
+      "Khyber Pass",
+      "Bolan Pass",
+      "Lowari Pass",
+      "Shandur Pass"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 148,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which lake in Sindh is one of the country's large freshwater lakes?",
+    "question_ru": "Sindh ki kaunsi jheel mulk ki bari meethay pani ki jheelon mein hai?",
+    "options_en": [
+      "Manchar Lake",
+      "Saif-ul-Malook",
+      "Attabad Lake",
+      "Hanna Lake"
+    ],
+    "options_ru": [
+      "Manchar Jheel",
+      "Saif-ul-Malook",
+      "Attabad Jheel",
+      "Hanna Jheel"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 149,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which tree is a common symbol of the northern areas and grows at high elevations?",
+    "question_ru": "Buland shumali ilaqon mein aam kaunsa darakht ugta hai?",
+    "options_en": [
+      "Deodar cedar",
+      "Baobab",
+      "Olive",
+      "Mangrove"
+    ],
+    "options_ru": [
+      "Deodar",
+      "Baobab",
+      "Zaitoon",
+      "Mangrove"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 150,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which Pakistani city is known for sports-goods manufacturing?",
+    "question_ru": "Sports ka samaan banane ke liye Pakistan ka kaunsa shehar mashhoor hai?",
+    "options_en": [
+      "Sialkot",
+      "Gwadar",
+      "Khuzdar",
+      "Jacobabad"
+    ],
+    "options_ru": [
+      "Sialkot",
+      "Gwadar",
+      "Khuzdar",
+      "Jacobabad"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 151,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which river passes by the city of Sukkur?",
+    "question_ru": "Sukkur shehar ke paas se kaunsa darya guzarta hai?",
+    "options_en": [
+      "Indus River",
+      "Ravi River",
+      "Chenab River",
+      "Jhelum River"
+    ],
+    "options_ru": [
+      "Darya-e-Sindh",
+      "Darya Ravi",
+      "Darya Chenab",
+      "Darya Jhelum"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 152,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which coastal region in Balochistan includes the port of Gwadar?",
+    "question_ru": "Balochistan ke kis sahili ilaqay mein Gwadar bandar-gah hai?",
+    "options_en": [
+      "Makran Coast",
+      "Thar Coast",
+      "Potohar Plateau",
+      "Salt Range"
+    ],
+    "options_ru": [
+      "Makran ka sahil",
+      "Thar ka sahil",
+      "Potohar ka pathar",
+      "Salt Range"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 153,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which plateau lies northwest of the Salt Range?",
+    "question_ru": "Salt Range ke shumal maghrib mein kaunsa plateau hai?",
+    "options_en": [
+      "Potohar Plateau",
+      "Deccan Plateau",
+      "Tibetan Plateau",
+      "Colorado Plateau"
+    ],
+    "options_ru": [
+      "Potohar ka pathar",
+      "Deccan Plateau",
+      "Tibetan Plateau",
+      "Colorado Plateau"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 154,
+    "category": "Pakistan",
+    "difficulty": "medium",
+    "question_en": "Which city is near the archaeological site of Mohenjo-daro?",
+    "question_ru": "Mohenjo-daro ke pur-asar maqam ke qareeb kaunsa shehar hai?",
+    "options_en": [
+      "Larkana",
+      "Murree",
+      "Gujrat",
+      "Chitral"
+    ],
+    "options_ru": [
+      "Larkana",
+      "Murree",
+      "Gujrat",
+      "Chitral"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 155,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which mountain range is home to Nanga Parbat?",
+    "question_ru": "Nanga Parbat kis pahari silsilay mein hai?",
+    "options_en": [
+      "Himalayas",
+      "Kirthar Range",
+      "Salt Range",
+      "Margalla Hills"
+    ],
+    "options_ru": [
+      "Himalaya",
+      "Kirthar Range",
+      "Salt Range",
+      "Margalla Hills"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 156,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which of Pakistan's major rivers flows through the city of Jhelum?",
+    "question_ru": "Pakistan ka kaunsa bara darya Jhelum shehar se guzarta hai?",
+    "options_en": [
+      "Jhelum River",
+      "Kabul River",
+      "Sutlej River",
+      "Swat River"
+    ],
+    "options_ru": [
+      "Darya Jhelum",
+      "Darya Kabul",
+      "Darya Sutlej",
+      "Darya Swat"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 157,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which region contains the Deosai high-altitude plains?",
+    "question_ru": "Deosai ke buland maidan kis ilaqay mein hain?",
+    "options_en": [
+      "Gilgit-Baltistan",
+      "Southern Punjab",
+      "Karachi Division",
+      "Central Sindh"
+    ],
+    "options_ru": [
+      "Gilgit-Baltistan",
+      "Junoobi Punjab",
+      "Karachi Division",
+      "Markazi Sindh"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 158,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which city is famous for the Shalimar Gardens?",
+    "question_ru": "Shalimar Gardens kis shehar mein hain?",
+    "options_en": [
+      "Lahore",
+      "Quetta",
+      "Hyderabad",
+      "Peshawar"
+    ],
+    "options_ru": [
+      "Lahore",
+      "Quetta",
+      "Hyderabad",
+      "Peshawar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 159,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which sea is south of the Makran coastal highway?",
+    "question_ru": "Makran coastal highway ke junoob mein kaunsa samandar hai?",
+    "options_en": [
+      "Arabian Sea",
+      "Baltic Sea",
+      "Aegean Sea",
+      "Caribbean Sea"
+    ],
+    "options_ru": [
+      "Bahr-e-Arab",
+      "Baltic Sea",
+      "Aegean Sea",
+      "Caribbean Sea"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 160,
+    "category": "Pakistan",
+    "difficulty": "hard",
+    "question_en": "Which Pakistani city sits near the confluence of the Indus and Chenab rivers?",
+    "question_ru": "Darya-e-Sindh aur Chenab ke milap ke qareeb kaunsa shehar hai?",
+    "options_en": [
+      "Mithankot",
+      "Murree",
+      "Chitral",
+      "Gwadar"
+    ],
+    "options_ru": [
+      "Mithankot",
+      "Murree",
+      "Chitral",
+      "Gwadar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 161,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "What is the written story and dialogue for a film called?",
+    "question_ru": "Film ki likhi hui kahani aur mukalmon ko kya kehte hain?",
+    "options_en": [
+      "Screenplay",
+      "Soundtrack",
+      "Poster",
+      "Credits"
+    ],
+    "options_ru": [
+      "Screenplay",
+      "Soundtrack",
+      "Poster",
+      "Credits"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 162,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "Who leads the actors and creative work on a film set?",
+    "question_ru": "Film ke set par actors aur creative kaam ki rehnumai kaun karta hai?",
+    "options_en": [
+      "Director",
+      "Ticket seller",
+      "Projectionist",
+      "Audience member"
+    ],
+    "options_ru": [
+      "Director",
+      "Ticket bechnay wala",
+      "Projectionist",
+      "Tamashai"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 163,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "What do we call the music heard during a film?",
+    "question_ru": "Film ke dauran sunai dene wali music ko kya kehte hain?",
+    "options_en": [
+      "Soundtrack",
+      "Storyboard",
+      "Subtitle",
+      "Costume"
+    ],
+    "options_ru": [
+      "Soundtrack",
+      "Storyboard",
+      "Subtitle",
+      "Libas"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 164,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "Which instrument has black and white keys and is played with both hands?",
+    "question_ru": "Kaunsa saaz siyah safed keys wala hai aur dono hathon se bajta hai?",
+    "options_en": [
+      "Piano",
+      "Flute",
+      "Drum",
+      "Trumpet"
+    ],
+    "options_ru": [
+      "Piano",
+      "Bansuri",
+      "Dhol",
+      "Trumpet"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 165,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "What is a group of singers performing together called?",
+    "question_ru": "Mil kar gana ganay walay group ko kya kehte hain?",
+    "options_en": [
+      "Choir",
+      "Solo",
+      "Audience",
+      "Orchestra pit"
+    ],
+    "options_ru": [
+      "Choir",
+      "Aik fankaar",
+      "Tamashai",
+      "Orchestra pit"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 166,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "What is a single picture in a film or animation called?",
+    "question_ru": "Film ya animation ki aik tasveer ko kya kehte hain?",
+    "options_en": [
+      "Frame",
+      "Verse",
+      "Ticket",
+      "Chapter"
+    ],
+    "options_ru": [
+      "Frame",
+      "Band",
+      "Ticket",
+      "Baab"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 167,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "Which instrument is played by blowing across a small opening?",
+    "question_ru": "Chhotay surakh par phoonk mar kar kaunsa saaz bajaya jata hai?",
+    "options_en": [
+      "Flute",
+      "Violin",
+      "Drum",
+      "Harp"
+    ],
+    "options_ru": [
+      "Bansuri",
+      "Violin",
+      "Dhol",
+      "Harp"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 168,
+    "category": "movies and music",
+    "difficulty": "easy",
+    "question_en": "What is the repeated part of a song that returns between verses?",
+    "question_ru": "Gaanay ka dohraya jane wala hissa jo band ke darmiyan aaye kya hai?",
+    "options_en": [
+      "Chorus",
+      "Bridge set",
+      "Scene",
+      "Opening credits"
+    ],
+    "options_ru": [
+      "Chorus",
+      "Bridge set",
+      "Manzar",
+      "Shuru ke credits"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 169,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "What does an editor do to recorded film footage?",
+    "question_ru": "Editor record ki hui film footage ke sath kya karta hai?",
+    "options_en": [
+      "Selects and arranges shots",
+      "Sells cinema snacks",
+      "Tunes a guitar",
+      "Builds the theater"
+    ],
+    "options_ru": [
+      "Shots chunta aur tarteeb deta hai",
+      "Cinema ke snacks bechta hai",
+      "Guitar tune karta hai",
+      "Theater banata hai"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 170,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "Which instrument is commonly played with a bow across strings?",
+    "question_ru": "Kaunsa saaz aam tor par taaron par bow chala kar bajta hai?",
+    "options_en": [
+      "Violin",
+      "Drum",
+      "Flute",
+      "Piano"
+    ],
+    "options_ru": [
+      "Violin",
+      "Dhol",
+      "Bansuri",
+      "Piano"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 171,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "What are the words of a song called?",
+    "question_ru": "Gaanay ke alfaaz ko kya kehte hain?",
+    "options_en": [
+      "Lyrics",
+      "Scenery",
+      "Credits",
+      "Props"
+    ],
+    "options_ru": [
+      "Lyrics",
+      "Manzar",
+      "Credits",
+      "Samaan"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 172,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "What is a short preview that introduces an upcoming film called?",
+    "question_ru": "Aanay wali film ka chhota ta'arufi clip kya kehlata hai?",
+    "options_en": [
+      "Trailer",
+      "Finale",
+      "Encore",
+      "Subtitle"
+    ],
+    "options_ru": [
+      "Trailer",
+      "Aakhri hissa",
+      "Dobara peshkash",
+      "Subtitle"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 173,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "Which instrument has six strings and is often strummed?",
+    "question_ru": "Kaunsa saaz chhay taar wala hai aur aksar jhankara jata hai?",
+    "options_en": [
+      "Guitar",
+      "Oboe",
+      "Timpani",
+      "Clarinet"
+    ],
+    "options_ru": [
+      "Guitar",
+      "Oboe",
+      "Timpani",
+      "Clarinet"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 174,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "What do subtitles show on screen?",
+    "question_ru": "Subtitles screen par kya dikhate hain?",
+    "options_en": [
+      "Written dialogue",
+      "Camera settings",
+      "Ticket prices",
+      "Lighting cables"
+    ],
+    "options_ru": [
+      "Likha hua mukalma",
+      "Camera ki settings",
+      "Ticket ki qeemat",
+      "Roshni ki taarain"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 175,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "Who creates the music for a film score?",
+    "question_ru": "Film score ke liye music kaun banata hai?",
+    "options_en": [
+      "Composer",
+      "Set painter",
+      "Costume maker",
+      "Ticket usher"
+    ],
+    "options_ru": [
+      "Composer",
+      "Set painter",
+      "Libas bananay wala",
+      "Ticket dikhane wala"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 176,
+    "category": "movies and music",
+    "difficulty": "medium",
+    "question_en": "What is a person who performs a role on screen called?",
+    "question_ru": "Screen par kirdar ada karne walay fankaar ko kya kehte hain?",
+    "options_en": [
+      "Actor",
+      "Composer",
+      "Editor",
+      "Producer's assistant"
+    ],
+    "options_ru": [
+      "Actor",
+      "Composer",
+      "Editor",
+      "Producer ka madadgar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 177,
+    "category": "movies and music",
+    "difficulty": "hard",
+    "question_en": "Which instrument is a percussion instrument with stretched skin or a drumhead?",
+    "question_ru": "Tanay hue drumhead wala percussion saaz kaunsa hai?",
+    "options_en": [
+      "Drum",
+      "Harp",
+      "Flute",
+      "Cello"
+    ],
+    "options_ru": [
+      "Dhol",
+      "Harp",
+      "Bansuri",
+      "Cello"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 178,
+    "category": "movies and music",
+    "difficulty": "hard",
+    "question_en": "What do opening credits usually list?",
+    "question_ru": "Opening credits mein aam tor par kya likha hota hai?",
+    "options_en": [
+      "People and roles involved in making the film",
+      "The next day's weather",
+      "A recipe",
+      "A map of the theater"
+    ],
+    "options_ru": [
+      "Film bananay walay log aur un ke kaam",
+      "Agley din ka mausam",
+      "Aik recipe",
+      "Theater ka naqsha"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 179,
+    "category": "movies and music",
+    "difficulty": "hard",
+    "question_en": "What is a live performance by musicians before an audience called?",
+    "question_ru": "Tamashaiyon ke samne musicians ki live peshkash kya kehlati hai?",
+    "options_en": [
+      "Concert",
+      "Rehearsal room",
+      "Storyboard",
+      "Casting call"
+    ],
+    "options_ru": [
+      "Concert",
+      "Mashq ka kamra",
+      "Storyboard",
+      "Casting call"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 180,
+    "category": "movies and music",
+    "difficulty": "hard",
+    "question_en": "What is the name for a made-up moving image created frame by frame?",
+    "question_ru": "Frame ba frame banai gayi tasawwurati harkati tasveer kya kehlati hai?",
+    "options_en": [
+      "Animation",
+      "Documentary",
+      "Weather report",
+      "Sound check"
+    ],
+    "options_ru": [
+      "Animation",
+      "Documentary",
+      "Mausam ki khabar",
+      "Awaz ka test"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 181,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "How many minutes are in one hour?",
+    "question_ru": "Aik ghantay mein kitne minute hotay hain?",
+    "options_en": [
+      "60",
+      "30",
+      "90",
+      "100"
+    ],
+    "options_ru": [
+      "60",
+      "30",
+      "90",
+      "100"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 182,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "Which tool is used to tell the direction of north?",
+    "question_ru": "Shumal ki simt maloom karne ke liye kaunsa aala hai?",
+    "options_en": [
+      "Compass",
+      "Thermometer",
+      "Ruler",
+      "Hourglass"
+    ],
+    "options_ru": [
+      "Compass",
+      "Thermometer",
+      "Scale",
+      "Rait ki ghari"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 183,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "What should you use to dry your hands after washing them?",
+    "question_ru": "Haath dhonay ke baad unhein sukhane ke liye kya istemal karein?",
+    "options_en": [
+      "A clean towel",
+      "A cooking pan",
+      "A book",
+      "A shoe"
+    ],
+    "options_ru": [
+      "Saaf toliya",
+      "Pakane ka pan",
+      "Kitab",
+      "Joota"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 184,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "Which appliance keeps food cold?",
+    "question_ru": "Khanay ko thanda rakhne wala ghar ka aala kaunsa hai?",
+    "options_en": [
+      "Refrigerator",
+      "Toaster",
+      "Kettle",
+      "Fan"
+    ],
+    "options_ru": [
+      "Fridge",
+      "Toaster",
+      "Ketli",
+      "Pankha"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 185,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "What do you use to unlock a door with a traditional lock?",
+    "question_ru": "Riwayati taala kholne ke liye kya istemal karte hain?",
+    "options_en": [
+      "Key",
+      "Spoon",
+      "Comb",
+      "Plate"
+    ],
+    "options_ru": [
+      "Chabi",
+      "Chamach",
+      "Kanghi",
+      "Plate"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 186,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "Which household device can show the time?",
+    "question_ru": "Ghar ka kaunsa aala waqt dikha sakta hai?",
+    "options_en": [
+      "Clock",
+      "Bowl",
+      "Curtain",
+      "Broom"
+    ],
+    "options_ru": [
+      "Ghari",
+      "Katora",
+      "Pardah",
+      "Jharoo"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 187,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "What do traffic lights use to tell road users to stop?",
+    "question_ru": "Traffic light road par chalnay walon ko rukne ke liye kya dikhati hai?",
+    "options_en": [
+      "Red light",
+      "Blue light",
+      "White light",
+      "Purple light"
+    ],
+    "options_ru": [
+      "Laal batti",
+      "Neeli batti",
+      "Safed batti",
+      "Jamni batti"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 188,
+    "category": "everyday life",
+    "difficulty": "easy",
+    "question_en": "Which container is designed for carrying water while traveling?",
+    "question_ru": "Safar mein pani le jane ke liye kaunsa bartan bana hota hai?",
+    "options_en": [
+      "Bottle",
+      "Pillow",
+      "Notebook",
+      "Candle"
+    ],
+    "options_ru": [
+      "Bottle",
+      "Takiya",
+      "Copy",
+      "Mom batti"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 189,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "Which unit is commonly used to measure the length of a room?",
+    "question_ru": "Kamray ki lambai napne ke liye aam tor par kaunsi unit hai?",
+    "options_en": [
+      "Metres",
+      "Litres",
+      "Grams",
+      "Degrees"
+    ],
+    "options_ru": [
+      "Metres",
+      "Litres",
+      "Grams",
+      "Degrees"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 190,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "What should you check before using an electrical appliance near water?",
+    "question_ru": "Pani ke qareeb bijli ka aala istemal karne se pehle kya check karna chahiye?",
+    "options_en": [
+      "That hands and the area are dry",
+      "That the cord is wet",
+      "That the plug is loose",
+      "That the floor is slippery"
+    ],
+    "options_ru": [
+      "Haath aur jagah khushk hon",
+      "Taar geeli ho",
+      "Plug dheela ho",
+      "Farsh phislan wala ho"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 191,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "How many days are in a standard non-leap year?",
+    "question_ru": "Aam ghair-leap saal mein kitne din hotay hain?",
+    "options_en": [
+      "365",
+      "364",
+      "366",
+      "360"
+    ],
+    "options_ru": [
+      "365",
+      "364",
+      "366",
+      "360"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 192,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "Which object helps protect your head while riding a bicycle?",
+    "question_ru": "Cycle chalate waqt sar ko bachane ke liye kya pehna jata hai?",
+    "options_en": [
+      "Helmet",
+      "Scarf",
+      "Apron",
+      "Glove"
+    ],
+    "options_ru": [
+      "Helmet",
+      "Scarf",
+      "Apron",
+      "Dastana"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 193,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "Which household tool is best for tightening a screw with a slot?",
+    "question_ru": "Slot walay screw ko kasne ke liye kaunsa tool behtar hai?",
+    "options_en": [
+      "Screwdriver",
+      "Whisk",
+      "Ladle",
+      "Sieve"
+    ],
+    "options_ru": [
+      "Screwdriver",
+      "Phentni",
+      "Karchi",
+      "Chhalni"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 194,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "What does a calendar help you keep track of?",
+    "question_ru": "Calendar kis cheez ka hisaab rakhne mein madad deta hai?",
+    "options_en": [
+      "Dates and days",
+      "Water temperature",
+      "Room height",
+      "Food flavor"
+    ],
+    "options_ru": [
+      "Tareekhon aur dinon",
+      "Pani ke darja hararat",
+      "Kamray ki oonchai",
+      "Khanay ke zaiqay"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 195,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "Which direction is opposite east on a compass?",
+    "question_ru": "Compass par mashriq ke bilkul ulat kaunsi simt hai?",
+    "options_en": [
+      "West",
+      "North",
+      "South",
+      "Up"
+    ],
+    "options_ru": [
+      "Maghrib",
+      "Shumal",
+      "Junoob",
+      "Upar"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 196,
+    "category": "everyday life",
+    "difficulty": "medium",
+    "question_en": "What is the safest way to cross a street at a marked crossing?",
+    "question_ru": "Nishan-zada crossing par sark paar karne ka mehfooz tareeqa kya hai?",
+    "options_en": [
+      "Look both ways and follow signals",
+      "Run without looking",
+      "Walk between parked cars",
+      "Close your eyes"
+    ],
+    "options_ru": [
+      "Dono taraf dekh kar signal maanain",
+      "Baghair dekhe bhaagein",
+      "Khari gariyon ke darmiyan se guzrein",
+      "Aankhein band karein"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 197,
+    "category": "everyday life",
+    "difficulty": "hard",
+    "question_en": "Which household item is used to sweep dust from a floor?",
+    "question_ru": "Farsh se gard saaf karne ke liye kaunsi ghar ki cheez hai?",
+    "options_en": [
+      "Broom",
+      "Pillow",
+      "Cup",
+      "Spoon"
+    ],
+    "options_ru": [
+      "Jharoo",
+      "Takiya",
+      "Pyala",
+      "Chamach"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 198,
+    "category": "everyday life",
+    "difficulty": "hard",
+    "question_en": "What does a smoke alarm warn people about?",
+    "question_ru": "Smoke alarm logon ko kis cheez se khabardar karta hai?",
+    "options_en": [
+      "Smoke or possible fire",
+      "Cold food",
+      "A full mailbox",
+      "Rain outside"
+    ],
+    "options_ru": [
+      "Dhuen ya mumkin aag se",
+      "Thanday khanay se",
+      "Bharay dak dabay se",
+      "Bahar barish se"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 199,
+    "category": "everyday life",
+    "difficulty": "hard",
+    "question_en": "Which item is used to write on a whiteboard?",
+    "question_ru": "Whiteboard par likhne ke liye kya istemal hota hai?",
+    "options_en": [
+      "Dry-erase marker",
+      "Crayon for fabric",
+      "Fork",
+      "Measuring cup"
+    ],
+    "options_ru": [
+      "Dry-erase marker",
+      "Kapray ka crayon",
+      "Kanta",
+      "Napnay ka cup"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  },
+  {
+    "id": 200,
+    "category": "everyday life",
+    "difficulty": "hard",
+    "question_en": "Which action helps reduce food spoilage after opening a perishable item?",
+    "question_ru": "Jaldi kharab honay wali cheez kholne ke baad usay kharab honay se kya bachata hai?",
+    "options_en": [
+      "Store it as directed and keep it chilled when needed",
+      "Leave it in sunlight",
+      "Keep it uncovered outdoors",
+      "Mix it with soap"
+    ],
+    "options_ru": [
+      "Hidayat ke mutabiq rakh kar zarurat par thanda karein",
+      "Dhoop mein rakhein",
+      "Bahar khula chhor dein",
+      "Sabun milayein"
+    ],
+    "correct_index": 0,
+    "needs_review": false
+  }
+]
