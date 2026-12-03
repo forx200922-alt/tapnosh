@@ -8,7 +8,7 @@ function createD1Harness() {
   const sql = new DatabaseSync(":memory:");
   for (const migration of [
     "0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql",
-    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql",
+    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql",
   ]) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());

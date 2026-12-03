@@ -55,7 +55,7 @@ function App() {
       {tab === "home" && <Home stats={stats} t={t} />}
       {tab === "menu" && <MenuPanel restaurantId={restaurantId} t={t} toast={toast} />}
       {tab === "deals" && <ContentPanel restaurantId={restaurantId} t={t} toast={toast} />}
-      {tab === "setup" && <SetupPanel restaurantId={restaurantId} t={t} toast={toast} />}
+      {tab === "setup" && <SetupPanel restaurantId={restaurantId} t={t} toast={toast} advanced={account?.packAdvanced ?? false} />}
       {tab === "games" && account?.packPremium && !account.packAdvanced && <GamesPanel restaurantId={restaurantId} t={t} toast={toast} api={api} />}
       {tab === "account" && <AccountPanel account={account} t={t} toast={toast} onSignOut={async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => undefined); setSignedIn(false); }} />}
     </section>

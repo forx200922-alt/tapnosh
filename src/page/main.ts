@@ -7,6 +7,7 @@ import { PremiumView } from "./premium-views";
 import "../shared/styles.css";
 import "./page.css";
 import type { GamesEntry as GamesEntryType } from "./games/entry";
+import type { DailyView as DailyViewType } from "./daily-views";
 
 type PublicBlock = { key: string; enabled: boolean };
 type PublicConfig = {
@@ -58,6 +59,7 @@ function App() {
   const [offline, setOffline] = useState(!navigator.onLine);
   const [showRipple, setShowRipple] = useState(false);
   const [GamesEntry, setGamesEntry] = useState<typeof GamesEntryType | null>(null);
+  const [DailyEntry, setDailyEntry] = useState<typeof DailyViewType | null>(null);
   const t = (key: string, replacements: Record<string, string> = {}) => {
     const dict = dictionaries[language] as Record<string, string>;
     let value = dict[key] ?? key;
@@ -107,6 +109,12 @@ function App() {
     return () => { active = false; };
   }, [hash]);
   useEffect(() => {
+    if (hash !== "spin" && hash !== "riddle") { setDailyEntry(null); return; }
+    let active = true;
+    void import("./daily-views").then((module) => { if (active) setDailyEntry(() => module.DailyView); });
+    return () => { active = false; };
+  }, [hash]);
+  useEffect(() => {
     if (config === null || !("restaurant" in config) || !("serviceWorker" in navigator)) return;
     void navigator.serviceWorker.register(`/r/${encodeURIComponent(slug)}/service-worker.js`, { scope: `/r/${encodeURIComponent(slug)}`, type: "module" }).then(async (registration) => {
       await navigator.serviceWorker.ready;
@@ -143,6 +151,7 @@ function App() {
   };
   const premiumView = (["menu", "taste", "deals", "reviews", "split", "pay"] as const).includes(hash as "menu" | "taste" | "deals" | "reviews" | "split" | "pay");
   const gamesView = hash === "games" || hash === "kids";
+  const dailyView = hash === "spin" || hash === "riddle";
   const recordPremiumEvent = async (type: "menu_open" | "quiz_done") => {
     const cardCode = params.get("c");
     const deviceToken = localStorage.getItem("tapnosh-device-token");
@@ -157,11 +166,12 @@ function App() {
       kids: hash === "kids" && page.restaurant.blocks.some((block) => block.key === "kids_corner"), theme: page.restaurant.theme.accent, photos: page.restaurant.gamePhotos, puzzlePhoto: page.restaurant.puzzlePhoto,
       onHome: () => { location.hash = ""; }, onStart: (game) => { const cardCode = params.get("c"); const token = localStorage.getItem("tapnosh-device-token"); if (cardCode && token) void sendEvent(token, { restaurant_slug: slug, card_code: cardCode, type: "game_play", meta: { game } }); },
     })),
+    dailyView && (DailyEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(DailyEntry, { view: hash as "spin" | "riddle", slug, language, t, siteKey: page.turnstileSiteKey, onBack: () => history.back() })),
     hash === "wifi" && h(WifiView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
     hash === "pic_menu" && h(PicMenuView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
     hash === "privacy" && h(PlaceholderView, { title: t("privacy"), body: t("privacyPlaceholder"), t, onBack: () => history.back() }),
     hash === "terms" && h(PlaceholderView, { title: t("terms"), body: t("termsPlaceholder"), t, onBack: () => history.back() }),
-    !premiumView && !gamesView && hash !== "wifi" && hash !== "pic_menu" && hash !== "privacy" && hash !== "terms" && h("div", { class: "diner-home" },
+    !premiumView && !gamesView && !dailyView && hash !== "wifi" && hash !== "pic_menu" && hash !== "privacy" && hash !== "terms" && h("div", { class: "diner-home" },
       h("section", { class: "diner-cover" },
         h("div", { class: "cover-skeleton" }),
         page.restaurant.coverUrl && h("img", { src: page.restaurant.coverUrl, srcSet: page.restaurant.coverUrl2x ? `${page.restaurant.coverUrl} 960w, ${page.restaurant.coverUrl2x} 1440w` : undefined, sizes: "100vw", alt: "", style: { objectPosition: `${page.restaurant.coverPosition.x * 100}% ${page.restaurant.coverPosition.y * 100}%` }, onLoad: (event: Event) => (event.currentTarget as HTMLImageElement).classList.add("loaded") }),

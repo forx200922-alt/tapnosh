@@ -12,6 +12,7 @@ import { panelMenuRoutes } from "./menu-routes";
 import { panelContentRoutes } from "./content-routes";
 import { panelUploadRoutes } from "./upload-routes";
 import { panelGameRoutes } from "./game-routes";
+import { panelSpinPrizeRoutes } from "./spin-prizes";
 
 type PanelEnvironment = { Bindings: Env; Variables: { actor: PanelActor } };
 export const panelApi = new Hono<PanelEnvironment>();
@@ -40,6 +41,7 @@ panelApi.use("*", sameOriginMutation);
 panelApi.route("/restaurants", panelMenuRoutes);
 panelApi.route("/restaurants", panelContentRoutes);
 panelApi.route("/uploads", panelUploadRoutes);
+panelApi.route("/restaurants", panelSpinPrizeRoutes);
 panelApi.route("/", panelGameRoutes);
 
 panelApi.get("/session", async (context) => {

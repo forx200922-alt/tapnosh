@@ -17,6 +17,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply tapnosh-local --local",
     "db:seed:local": "wrangler d1 execute tapnosh-local --local --file content/seed/demo-accounts.sql",
+    "db:seed:riddles:sql": "node scripts/import-riddles.mjs",
+    "db:seed:riddles:local": "pnpm db:seed:riddles:sql && wrangler d1 execute tapnosh-local --local --file content/seed/riddles.sql",
     "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
     "db:migrate:staging": "wrangler d1 migrations apply tapnosh-staging --remote --env staging",
     "deploy:staging": "node scripts/configure-cloudflare.mjs staging && pnpm db:migrate:staging && pnpm build && wrangler deploy --env staging"

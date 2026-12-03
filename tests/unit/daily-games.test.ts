@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advanceStreak, buildWheel, checkLocation, voucherStatus } from "../../src/shared/daily-games";
+import { dictionaries } from "../../src/shared/i18n";
+import { errorKey } from "../../src/page/daily-views";
 
 describe("Phase 5 daily game rules", () => {
   it("checks accuracy before distance and never persists location input", () => {
@@ -30,5 +32,16 @@ describe("Phase 5 daily game rules", () => {
     expect(voucherStatus(1000, null, 999)).toBe("valid");
     expect(voucherStatus(1000, null, 1000)).toBe("expired");
     expect(voucherStatus(1000, 900, 1100)).toBe("redeemed");
+  });
+
+  it("maps public spin and riddle errors to clear English and Roman Urdu messages", () => {
+    const codes = ["turnstile_failed", "unauthorized", "page_not_live", "server_features_disabled", "pack_required", "closed_now", "spin_limit_reached", "imprecise", "too_far", "already_answered", "voucher_used", "voucher_expired", "invalid_state", "not_found", "location_denied", "rate_limited", "invalid_request", "server_error", "try_again_required", "prize_has_vouchers", "prize_limit_reached"];
+    for (const code of codes) {
+      const key = errorKey(code);
+      expect(dictionaries.en[key as keyof typeof dictionaries.en], `${code} English`).not.toBeUndefined();
+      expect(dictionaries.ur[key as keyof typeof dictionaries.ur], `${code} Roman Urdu`).not.toBeUndefined();
+      expect(dictionaries.en[key as keyof typeof dictionaries.en]).not.toBe(key);
+      expect(dictionaries.ur[key as keyof typeof dictionaries.ur]).not.toBe(key);
+    }
   });
 });

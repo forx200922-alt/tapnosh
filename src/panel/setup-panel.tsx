@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "./main";
 import { prepareImage } from "../admin/prepare-image";
+import { SpinPrizesPanel } from "./spin-prizes-panel";
 
 type DayHours = { closed: boolean; open: string; close: string };
 type PicImage = { id: string; key480: string; key960: string; sort: number };
@@ -9,8 +10,8 @@ const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "satur
 const DEFAULT_HOURS = Object.fromEntries(WEEKDAYS.map((day) => [day, { closed: false, open: "09:00", close: "17:00" }])) as Record<(typeof WEEKDAYS)[number], DayHours>;
 const PAYMENT_FIELDS = ["bankName", "accountTitle", "accountNumber", "iban", "easypaisaNumber", "jazzcashNumber"] as const;
 
-export function SetupPanel({ restaurantId, t, toast }: { restaurantId: string; t: (key: string) => string; toast: (message: string) => void }) {
-  const [section, setSection] = useState<"hours" | "pic" | "payment">("hours");
+export function SetupPanel({ restaurantId, t, toast, advanced = false }: { restaurantId: string; t: (key: string) => string; toast: (message: string) => void; advanced?: boolean }) {
+  const [section, setSection] = useState<"hours" | "pic" | "payment" | "spin">("hours");
   const [hours, setHours] = useState<Record<string, DayHours>>(DEFAULT_HOURS);
   const [wifiName, setWifiName] = useState(""); const [wifiPassword, setWifiPassword] = useState(""); const [wifiLocked, setWifiLocked] = useState(false);
   const [pictures, setPictures] = useState<PicImage[]>([]);
@@ -82,13 +83,14 @@ export function SetupPanel({ restaurantId, t, toast }: { restaurantId: string; t
   };
   return <>
     <h1>{t("setup")}</h1>
-    <div className="panel-subtabs">{(["hours", "pic", "payment"] as const).map((key) => <button key={key} aria-pressed={section === key} onClick={() => setSection(key)}>{t(key === "hours" ? "hoursAndWifi" : key === "pic" ? "picMenu" : "paymentDetails")}</button>)}</div>
+    <div className="panel-subtabs">{(["hours", "pic", "payment", ...(advanced ? ["spin" as const] : [])] as const).map((key) => <button key={key} aria-pressed={section === key} onClick={() => setSection(key)}>{t(key === "hours" ? "hoursAndWifi" : key === "pic" ? "picMenu" : key === "payment" ? "paymentDetails" : "spinPrizes")}</button>)}</div>
     {section === "hours" && <form className="panel-card panel-form" onSubmit={(event) => void saveEssentials(event)}><h2>{t("hoursAndWifi")}</h2>
       {WEEKDAYS.map((day) => <div className="panel-hours-row" key={day}><strong>{t(day)}</strong><label><input type="checkbox" checked={hours[day]?.closed ?? false} onChange={(event) => setHours((current) => ({ ...current, [day]: { ...(current[day] ?? DEFAULT_HOURS[day]), closed: event.target.checked } }))} />{t("closed")}</label><input type="time" aria-label={t("openTime")} value={hours[day]?.open ?? "09:00"} onChange={(event) => setHours((current) => ({ ...current, [day]: { ...(current[day] ?? DEFAULT_HOURS[day]), open: event.target.value } }))} /><input type="time" aria-label={t("closeTime")} value={hours[day]?.close ?? "17:00"} onChange={(event) => setHours((current) => ({ ...current, [day]: { ...(current[day] ?? DEFAULT_HOURS[day]), close: event.target.value } }))} /></div>)}
       <h3>{t("wifiName")}</h3>{wifiLocked && <p>{t("wifiBasicRequired")}</p>}<label className="panel-field">{t("wifiName")}<input value={wifiName} disabled={wifiLocked} maxLength={32} onChange={(event) => setWifiName(event.target.value)} /></label><label className="panel-field">{t("wifiPassword")}<input value={wifiPassword} disabled={wifiLocked} maxLength={63} onChange={(event) => setWifiPassword(event.target.value)} /></label><button className="panel-primary" disabled={busy}>{t("saveChanges")}</button>
     </form>}
     {section === "pic" && <section className="panel-card"><h2>{t("picMenu")}</h2><label className="panel-primary panel-upload">{t("addPicMenu")}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || pictures.length >= 12} onChange={(event) => void uploadPic(event.currentTarget.files?.[0])} /></label><div className="panel-pic-list">{pictures.map((item, index) => <article key={item.id}><img src={imageUrl(item.key480, 480)} alt="" /><div className="panel-form-actions"><button className="panel-secondary" disabled={index === 0} onClick={() => void movePicture(index, -1)}>{t("moveUp")}</button><button className="panel-secondary" disabled={index === pictures.length - 1} onClick={() => void movePicture(index, 1)}>{t("moveDown")}</button><button className="panel-danger" onClick={() => void api("/api/panel/restaurants/" + restaurantId + "/pic-menu/" + item.id, { method: "DELETE" }).then(loadPictures)}>{t("removePicMenu")}</button></div></article>)}</div></section>}
     {section === "payment" && <form className="panel-card panel-form" onSubmit={(event) => void savePayment(event)}><h2>{t("paymentDetails")}</h2>{PAYMENT_FIELDS.map((key) => <label className="panel-field" key={key}>{t(key)}<input value={payment[key] ?? ""} onChange={(event) => setPayment((current) => ({ ...current, [key]: event.target.value }))} /></label>)}<label className="panel-field">{t("paymentQr")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadQr(event.currentTarget.files?.[0])} /></label>{lastChangedAt && <p>{t("lastChanged")}: {new Date(lastChangedAt).toLocaleString()}</p>}<button className="panel-primary" disabled={busy}>{t("saveChanges")}</button></form>}
+    {section === "spin" && advanced && <SpinPrizesPanel restaurantId={restaurantId} t={t} toast={toast} api={api} />}
   </>;
 }
 

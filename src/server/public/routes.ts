@@ -17,10 +17,12 @@ import { isDealLive } from "../../shared/deals";
 import { publicPremiumRoutes } from "./premium";
 import { publicGames } from "../../shared/game-access";
 import { ADULT_GAME_KEYS, KIDS_GAME_KEYS } from "../../shared/constants";
+import { publicDailyRoutes } from "./daily";
 
 type PublicEnvironment = { Bindings: Env };
 export const publicRoutes = new Hono<PublicEnvironment>();
 publicRoutes.route("/", publicPremiumRoutes);
+publicRoutes.route("/", publicDailyRoutes);
 
 const DeviceBodySchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{22}$/u).optional() });
 const PublicEventSchema = z.strictObject({

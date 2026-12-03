@@ -180,6 +180,56 @@ export const paymentDetails = sqliteTable("payment_details", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+export const spinPrizes = sqliteTable("spin_prizes", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  weight: integer("weight").notNull(),
+  dailyCap: integer("daily_cap"),
+  isTryAgain: integer("is_try_again", { mode: "boolean" }).notNull().default(false),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("spin_prizes_restaurant_active_idx").on(table.restaurantId, table.active, table.sort)]);
+
+export const vouchers = sqliteTable("vouchers", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }),
+  prizeId: text("prize_id").notNull().references(() => spinPrizes.id, { onDelete: "restrict" }),
+  code: text("code").notNull().unique(),
+  wonAt: integer("won_at", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  redeemedAt: integer("redeemed_at", { mode: "timestamp_ms" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("vouchers_device_restaurant_idx").on(table.deviceId, table.restaurantId, table.wonAt)]);
+
+export const spinPlays = sqliteTable("spin_plays", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }),
+  dayKey: text("day_key").notNull(),
+  prizeId: text("prize_id").notNull().references(() => spinPrizes.id, { onDelete: "restrict" }),
+  voucherId: text("voucher_id"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("spin_plays_restaurant_device_day_idx").on(table.restaurantId, table.deviceId, table.dayKey), index("spin_plays_prize_day_idx").on(table.prizeId, table.dayKey)]);
+
+export const riddles = sqliteTable("riddles", {
+  id: integer("id").primaryKey(), questionEn: text("question_en").notNull(), questionRu: text("question_ru").notNull(),
+  optionsEn: jsonText().notNull(), optionsRu: jsonText().notNull(), correctIndex: integer("correct_index").notNull(),
+  hintEn: text("hint_en").notNull(), hintRu: text("hint_ru").notNull(), explanationEn: text("explanation_en").notNull(), explanationRu: text("explanation_ru").notNull(),
+});
+export const riddleAttempts = sqliteTable("riddle_attempts", {
+  deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }), dayKey: text("day_key").notNull(),
+  riddleId: integer("riddle_id").notNull().references(() => riddles.id, { onDelete: "restrict" }), chosenIndex: integer("chosen_index").notNull(),
+  correct: integer("correct", { mode: "boolean" }).notNull(), atRestaurant: integer("at_restaurant", { mode: "boolean" }).notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("riddle_attempts_device_day_unique").on(table.deviceId, table.dayKey), index("riddle_attempts_day_idx").on(table.dayKey)]);
+export const streaks = sqliteTable("streaks", {
+  deviceId: text("device_id").primaryKey().references(() => devices.id, { onDelete: "cascade" }), currentStreak: integer("current_streak").notNull().default(0),
+  bestStreak: integer("best_streak").notNull().default(0), lastCountedDay: text("last_counted_day"),
+});
+
 export const auditLog = sqliteTable("audit_log", {
   id: text("id").primaryKey(),
   actorId: text("actor_id").references(() => authUser.id, { onDelete: "set null" }),
@@ -203,4 +253,4 @@ export const loginAttempts = sqliteTable("login_attempts", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
-export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, auditLog, settings, loginAttempts, user: authUser };
+export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, spinPrizes, vouchers, spinPlays, riddles, riddleAttempts, streaks, auditLog, settings, loginAttempts, user: authUser };
