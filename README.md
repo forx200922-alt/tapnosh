@@ -1,13 +1,17 @@
 # Tapnosh
 
-Tapnosh supplies NFC cards for restaurant tables. A tap or QR scan opens a mobile page with the restaurant's branding, menu, games and rewards.
+Tapnosh supplies NFC cards for restaurant tables. This repository contains one Hono Worker, three Vite apps, shared TypeScript helpers, Drizzle migrations, and the deployment workflow.
 
-Read the documents in this order:
+## Local commands
 
-1. docs/SPEC.md — product rules, architecture, data model and phases.
-2. docs/DESIGN.md — visual design and its reasons.
-3. docs/COLOURS.md — brand colours, logo use and contrast.
-4. docs/UX-RULES.md — interaction and wording rules.
-5. docs/SECURITY.md — security requirements.
+- `pnpm dev` — run the Worker on Cloudflare's local runtime.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e` — checks.
+- `pnpm build` — build Admin, Restaurant Panel, and Diner Page into `dist/`.
+- `pnpm db:generate`, `pnpm db:migrate:local`, `pnpm db:migrate:staging` — database commands.
+- `pnpm db:seed:local` — insert two demo accounts in the local D1 database.
+- `pnpm admin:bootstrap` — create the first admin one time. Set `TAPNOSH_BOOTSTRAP_ENV` (`local`, `staging`, or `production`), `TAPNOSH_ADMIN_USERNAME`, and `TAPNOSH_ADMIN_PASSWORD` in the environment first. The script refuses to run if an admin already exists and removes its temporary SQL file after use.
+- `pnpm deploy:staging` — build and deploy the staging Worker.
 
-Start every AI session with AGENTS.md.
+The Worker expects per-environment Wrangler secrets for `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, and `CHIP_KEY`. GitHub Actions also needs `CLOUDFLARE_API_TOKEN` as an environment secret and `CLOUDFLARE_ACCOUNT_ID`, `STAGING_D1_ID`, `STAGING_BASE_URL`, `PRODUCTION_D1_ID`, and `PRODUCTION_BASE_URL` as environment variables. The staging workflow applies migrations and verifies `/api/health`; production deploys only from `main`.
+
+Read `AGENTS.md` and `docs/SPEC.md` before making changes.

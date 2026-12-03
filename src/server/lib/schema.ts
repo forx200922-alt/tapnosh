@@ -1,0 +1,206 @@
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { user as authUser } from "./auth-schema";
+
+const jsonText = () => text().$type<unknown>();
+
+export const accounts = sqliteTable("accounts", {
+  id: text("id").primaryKey(),
+  businessName: text("business_name").notNull(),
+  ownerName: text("owner_name").notNull(),
+  ownerPhone: text("owner_phone").notNull(),
+  plan: text("plan", { enum: ["monthly", "yearly", "onetime"] }).notNull(),
+  status: text("status", { enum: ["trial", "active", "unpaid", "paused", "cancelled"] }).notNull().default("trial"),
+  trialEndsAt: text("trial_ends_at").notNull(),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+  paidUntil: text("paid_until"),
+  graceDays: integer("grace_days").notNull().default(7),
+  packBasic: integer("pack_basic", { mode: "boolean" }).notNull().default(false),
+  packPremium: integer("pack_premium", { mode: "boolean" }).notNull().default(false),
+  packAdvanced: integer("pack_advanced", { mode: "boolean" }).notNull().default(false),
+  notes: text("notes"),
+  leaveReason: text("leave_reason"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("accounts_status_idx").on(table.status), index("accounts_business_name_idx").on(table.businessName)]);
+
+export const payments = sqliteTable("payments", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["first", "renewal", "pack", "onetime", "change_fee", "complimentary"] }).notNull(),
+  packKey: text("pack_key", { enum: ["basic", "premium", "advanced"] }),
+  planAtPayment: text("plan_at_payment", { enum: ["monthly", "yearly", "onetime"] }).notNull(),
+  amountRs: integer("amount_rs").notNull(),
+  paidOn: text("paid_on").notNull(),
+  coversFrom: text("covers_from"),
+  coversTo: text("covers_to"),
+  note: text("note"),
+  voidedAt: integer("voided_at", { mode: "timestamp_ms" }),
+  voidReason: text("void_reason"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("payments_account_paid_on_idx").on(table.accountId, table.paidOn)]);
+
+export const restaurants = sqliteTable("restaurants", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  slug: text("slug").notNull(),
+  tagline: text("tagline"),
+  welcomeMessage: text("welcome_message"),
+  address: text("address"),
+  lat: real("lat"),
+  lng: real("lng"),
+  radiusM: integer("radius_m").notNull().default(100),
+  logoKey: text("logo_key"),
+  coverKey: text("cover_key"),
+  coverPosition: text("cover_position").$type<unknown>(),
+  theme: jsonText(),
+  defaultLanguage: text("default_language", { enum: ["en", "ru"] }).notNull().default("en"),
+  googleReviewUrl: text("google_review_url"),
+  social: jsonText(),
+  contact: jsonText(),
+  wifiName: text("wifi_name"),
+  wifiPassword: text("wifi_password"),
+  hours: jsonText(),
+  feedbackChannel: text("feedback_channel", { enum: ["whatsapp", "instagram"] }),
+  feedbackTarget: text("feedback_target"),
+  gamesEnabled: text("games_enabled").$type<unknown>(),
+  blocks: jsonText(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("restaurants_slug_unique").on(table.slug), index("restaurants_account_name_idx").on(table.accountId, table.name)]);
+
+export const cards = sqliteTable("cards", {
+  id: text("id").primaryKey(),
+  code: text("code").notNull(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  tableNumber: integer("table_number").notNull(),
+  chipType: text("chip_type").notNull().default("NTAG213"),
+  writeProtected: integer("write_protected", { mode: "boolean" }).notNull().default(true),
+  chipPasswordEnc: text("chip_password_enc"),
+  status: text("status", { enum: ["active", "retired"] }).notNull().default("active"),
+  notes: text("notes"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("cards_code_unique").on(table.code), index("cards_restaurant_status_table_idx").on(table.restaurantId, table.status, table.tableNumber)]);
+
+export const events = sqliteTable("events", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  cardId: text("card_id").references(() => cards.id, { onDelete: "set null" }),
+  deviceId: text("device_id"),
+  type: text("type", { enum: ["tap", "page_open", "menu_open", "heart", "quiz_done", "deal_view", "spin", "riddle", "trivia_start", "game_play"] }).notNull(),
+  meta: jsonText(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("events_restaurant_created_idx").on(table.restaurantId, table.createdAt)]);
+
+export const devices = sqliteTable("devices", {
+  id: text("id").primaryKey(),
+  tokenHash: text("token_hash").notNull().unique(),
+  firstSeen: integer("first_seen", { mode: "timestamp_ms" }).notNull(),
+  lastSeen: integer("last_seen", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("devices_last_seen_idx").on(table.lastSeen)]);
+
+export const picMenuImages = sqliteTable("pic_menu_images", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  key480: text("key_480").notNull(),
+  key960: text("key_960").notNull(),
+  sort: integer("sort").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("pic_menu_restaurant_sort_idx").on(table.restaurantId, table.sort)]);
+
+export const menuCategories = sqliteTable("menu_categories", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  nameEn: text("name_en").notNull(),
+  nameRu: text("name_ru").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("menu_categories_restaurant_sort_idx").on(table.restaurantId, table.sort)]);
+
+export const dishes = sqliteTable("dishes", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  categoryId: text("category_id").notNull().references(() => menuCategories.id, { onDelete: "restrict" }),
+  nameEn: text("name_en").notNull(),
+  nameRu: text("name_ru").notNull().default(""),
+  descriptionEn: text("description_en").notNull().default(""),
+  descriptionRu: text("description_ru").notNull().default(""),
+  priceRs: integer("price_rs").notNull(),
+  photoKey480: text("photo_key_480"),
+  photoKey960: text("photo_key_960"),
+  tags: jsonText().notNull().default("[]"),
+  bestSeller: integer("best_seller", { mode: "boolean" }).notNull().default(false),
+  available: integer("available", { mode: "boolean" }).notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("dishes_restaurant_category_sort_idx").on(table.restaurantId, table.categoryId, table.sort), index("dishes_restaurant_available_idx").on(table.restaurantId, table.available)]);
+
+export const dishHearts = sqliteTable("dish_hearts", {
+  dishId: text("dish_id").notNull().references(() => dishes.id, { onDelete: "cascade" }),
+  deviceId: text("device_id").notNull().references(() => devices.id, { onDelete: "cascade" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [uniqueIndex("dish_hearts_dish_device_unique").on(table.dishId, table.deviceId), index("dish_hearts_device_idx").on(table.deviceId, table.dishId)]);
+
+export const testimonials = sqliteTable("testimonials", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  authorName: text("author_name").notNull(),
+  text: text("text").notNull(),
+  rating: integer("rating"),
+  visible: integer("visible", { mode: "boolean" }).notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("testimonials_restaurant_visible_sort_idx").on(table.restaurantId, table.visible, table.sort)]);
+
+export const deals = sqliteTable("deals", {
+  id: text("id").primaryKey(),
+  restaurantId: text("restaurant_id").notNull().references(() => restaurants.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  text: text("text").notNull(),
+  photoKey: text("photo_key"),
+  startsOn: text("starts_on").notNull(),
+  endsOn: text("ends_on").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("deals_restaurant_active_window_idx").on(table.restaurantId, table.active, table.startsOn, table.endsOn)]);
+
+export const paymentDetails = sqliteTable("payment_details", {
+  restaurantId: text("restaurant_id").primaryKey().references(() => restaurants.id, { onDelete: "cascade" }),
+  bankName: text("bank_name"),
+  accountTitle: text("account_title"),
+  accountNumber: text("account_number"),
+  iban: text("iban"),
+  easypaisaNumber: text("easypaisa_number"),
+  jazzcashNumber: text("jazzcash_number"),
+  qrKey: text("qr_key"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const auditLog = sqliteTable("audit_log", {
+  id: text("id").primaryKey(),
+  actorId: text("actor_id").references(() => authUser.id, { onDelete: "set null" }),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  details: jsonText(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+}, (table) => [index("audit_log_actor_created_idx").on(table.actorId, table.createdAt)]);
+
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonText().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const loginAttempts = sqliteTable("login_attempts", {
+  username: text("username").primaryKey(),
+  failureCount: integer("failure_count").notNull().default(0),
+  windowStartedAt: integer("window_started_at", { mode: "timestamp_ms" }).notNull(),
+  lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, auditLog, settings, loginAttempts, user: authUser };

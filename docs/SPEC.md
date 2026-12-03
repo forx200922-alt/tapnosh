@@ -213,7 +213,7 @@ All ids are text (ULID). All tables have created\_at (UTC). Columns marked json 
 
 **accounts** (the paying customer): id, business\_name, owner\_name, owner\_phone, plan (monthly, yearly, onetime), status (trial, active, unpaid, paused, cancelled), trial\_ends\_at, started\_at, paid\_until (date or null), grace\_days (default 7), pack\_basic, pack\_premium, pack\_advanced (0 or 1), notes, leave\_reason.
 
-**payments**: id, account\_id, kind (first, renewal, pack, onetime, change\_fee), amount\_rs, paid\_on, covers\_from, covers\_to, note.
+**payments**: id, account\_id, kind (first, renewal, pack, onetime, change\_fee, complimentary), pack\_key, plan\_at\_payment, amount\_rs, paid\_on, covers\_from, covers\_to, note, voided\_at, void\_reason, created\_at, updated\_at. Payment rows are never deleted.
 
 **users** (Better Auth tables plus): role (admin or owner), account\_id (null for admin), username (unique).
 
@@ -382,17 +382,19 @@ Rules, in order:
 
 1. cancelled stays cancelled.
 2. If the plan is monthly or yearly and paid\_until is set: today <= paid\_until gives active; today <= paid\_until + grace\_days gives unpaid (page still live); otherwise paused.
-3. If there is no payment yet: today <= trial\_ends\_at gives trial; otherwise paused.
-4. If the plan is onetime: active, with server features disabled.
+3. If the plan is onetime and a non-voided onetime payment exists: active, with server features disabled (check before the rules below).
+4. If there is no payment yet: today <= trial\_ends\_at gives trial; otherwise paused. A one-time plan with no non-voided onetime payment follows this rule.
 
 It returns { status, pageLive (trial, active or unpaid), serverFeaturesEnabled (pageLive and the plan is not onetime) }. A cron job at 00:05 Asia/Karachi stores the status for every account, and the public page endpoint also calls the function on every read, so a stale cron never keeps a page live wrongly.
 
 ### 6.4 Admin: accounts and payments
 
-- **createAccount** { business\_name, owner\_name, owner\_phone, plan, packs, notes }: starts a trial (trial\_ends\_at = today + 7) unless start\_active is true, and creates the owner user with a username generated from the business name and a temporary password.
-- **updateAccount**, **setPacks** (pack flags only; no pricing logic).
-- **recordPayment** { account\_id, kind, amount\_rs, paid\_on, note }. For first or renewal: covers\_from = the later of paid\_until + 1 day and paid\_on; covers\_to = covers\_from + 1 month (monthly) or + 1 year (yearly); paid\_until = covers\_to; status active. For pack: the pack flag is switched on. For onetime: plan = onetime, paid\_until = null, status active. Payments can be edited or voided; every change writes an audit\_log row.
-- **cancelAccount** { leave\_reason }: the account stays active until paid\_until, then the cron sets cancelled. The leave\_reason is shown on the account record.
+- **createAccount** { business\_name, owner\_name, owner\_phone, plan, packs: [{ pack, amount\_rs, paid\_on, note }], notes, trial\_days?, first\_payment? }: starts a trial (trial\_ends\_at = today + trial\_days, default 7) and creates the owner user with a username generated from the business name and a temporary password. Each pack entry is a payment row in the same transaction; amount 0 requires a note. `first_payment` may contain { kind: first or onetime, amount_rs, paid_on } and is recorded atomically with account creation. Status is always computed from trial_ends_at, paid_until and plan; no flag may bypass computeStatus.
+- **updateAccount**. Pack flags are never directly set. **grantPack** adds a pack payment; **revokePack** voids that payment row.
+- **changePlan** { account\_id, plan, payment? }: the only action that changes `accounts.plan`. It may record a payment in the same transaction and writes an audit row with the old and new plans. A payment row never changes the account plan.
+- **recordPayment** { account\_id, kind, amount\_rs, paid\_on, note }. For first or renewal: covers\_from = the later of paid\_until + 1 day and paid\_on; covers\_to = covers\_from + 1 month (monthly) or + 1 year (yearly), using calendar overflow when the target day does not exist; `plan_at_payment` records the plan used. For pack: the request also requires `pack` (basic, premium or advanced); amount 0 requires a note. For onetime: the account plan must already be onetime, otherwise return `plan_mismatch`; it does not change the plan or paid_until. A complimentary payment has amount 0, requires an admin-entered `covers_to` and a note, and is active through that date, then unpaid and paused after the normal grace period.
+- Every payment create, edit or void recomputes the account in the same transaction, using non-voided payment rows only. Rebuild pack flags and coverage in `paid_on` order. First and renewal periods use `plan_at_payment`; complimentary periods use their entered `covers_to`. Editing changes only `amount_rs`, `paid_on` and `note`, never `kind`; change kind by voiding and recording a new payment. Rows are never deleted. Voiding an onetime payment is allowed and leaves the plan unchanged. Every change writes an audit\_log row.
+- **cancelAccount** { leave\_reason }: the account stays active until paid\_until, then the cron sets cancelled. One-time accounts cannot be cancelled. The leave\_reason is shown on the account record.
 - **GET /api/admin/dashboard** returns cards\_total, cards\_active, accounts\_by\_status, paid\_count (status active), unpaid\_count (status unpaid), paused\_count, trials\_count and the due\_next\_7\_days list.
 
 ### 6.5 Admin: restaurants and the Website tab

@@ -1,0 +1,104 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tapnosh",
+  "account_id": "56876b726445ea16d422aef0adb5b9de",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "BASE_URL": "http://localhost:8787",
+    "ENVIRONMENT": "local"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tapnosh-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "tapnosh-media-local"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/api/*",
+      "/t/*",
+      "/img/*",
+      "/admin",
+      "/admin/*",
+      "/panel",
+      "/panel/*",
+      "/r/*",
+      "/privacy",
+      "/terms",
+      "/"
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "5 19 * * *"
+    ]
+  },
+  "env": {
+    "staging": {
+      "name": "tapnosh-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tapnosh-staging",
+          "database_id": "86cf1b0a-0f85-4411-84dd-a5b49bd8b5c2",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "tapnosh-media-staging"
+        }
+      ],
+      "vars": {
+        "BASE_URL": "https://tapnosh-staging.marwolfindustries.workers.dev",
+        "ENVIRONMENT": "staging"
+      },
+      "triggers": {
+        "crons": [
+          "5 19 * * *"
+        ]
+      }
+    },
+    "production": {
+      "name": "tapnosh-production",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tapnosh-production",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "tapnosh-media-prod"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "triggers": {
+        "crons": [
+          "5 19 * * *"
+        ]
+      }
+    }
+  }
+}

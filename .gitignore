@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .wrangler/
+.pnpm-store/
 coverage/
 playwright-report/
 test-results/
@@ -13,3 +14,5 @@ test-results/
 Thumbs.db
 .DS_Store
 brand/source/
+!brand/source/
+!brand/source/.gitkeep
