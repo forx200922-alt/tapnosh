@@ -11,7 +11,7 @@ import { en } from "../../shared/i18n/en";
 import { accounts, deals, dishHearts, dishes, menuCategories, payments, paymentDetails, phaseOneSchema, restaurants, testimonials } from "../lib/schema";
 import { computeStatus } from "../admin/accounts/status";
 import { findDevice } from "./device";
-import { createTurnstileSession, verifyTurnstile, verifyTurnstileSession } from "./turnstile";
+import { verifyTurnstile } from "./turnstile";
 
 type PublicEnvironment = { Bindings: Env };
 export const publicPremiumRoutes = new Hono<PublicEnvironment>();
@@ -42,6 +42,7 @@ publicPremiumRoutes.get("/restaurants/:slug/menu", async (context) => {
 publicPremiumRoutes.post("/hearts/mine", async (context) => {
   const parsed = RestaurantSlugBody.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request");
+  if (!await verifyTurnstile(parsed.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return apiError("turnstile_failed");
   const access = await getRestaurant(context.env.DB, parsed.data.restaurant_slug);
   if (!access.ok) return apiError(access.code);
   const device = await findDevice(context.req.raw, context.env.DB);
@@ -58,9 +59,7 @@ publicPremiumRoutes.post("/dishes/:dishId/heart", async (context) => {
   if (!parsed.success) return apiError("invalid_request");
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return apiError("unauthorized");
-  const sessionToken = parseCookie(context.req.header("cookie") ?? "", "tn_heart_session");
-  const sessionVerified = await verifyTurnstileSession(sessionToken, device.id, context.env.TURNSTILE_SECRET_KEY);
-  if (!sessionVerified && (!parsed.data.turnstile || !await verifyTurnstile(parsed.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY))) return apiError("turnstile_failed");
+  if (!await verifyTurnstile(parsed.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return apiError("turnstile_failed");
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const dish = await db.select({ item: dishes, restaurant: restaurants }).from(dishes)
     .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId)).where(eq(dishes.id, context.req.param("dishId"))).get();
@@ -78,7 +77,6 @@ publicPremiumRoutes.post("/dishes/:dishId/heart", async (context) => {
   await context.env.DB.prepare("INSERT INTO events (id, restaurant_id, card_id, device_id, type, meta, created_at) VALUES (?, ?, NULL, ?, 'heart', NULL, ?)")
     .bind(createUlid(now), dish.restaurant.id, device.id, now).run();
   const count = await db.select({ count: sql.raw("count(*)") }).from(dishHearts).where(eq(dishHearts.dishId, dish.item.id)).get();
-  if (!sessionVerified) context.header("Set-Cookie", `tn_heart_session=${await createTurnstileSession(device.id, context.env.TURNSTILE_SECRET_KEY)}; Path=/; HttpOnly; Secure; SameSite=Lax`);
   return context.json(HeartResponseSchema.parse({ data: { hearted, count: Number(count?.count ?? 0) } }));
 });
 
@@ -148,14 +146,6 @@ function variantUrl(baseUrl: string | undefined, key: string, width: 480 | 960):
   return new URL("/img/" + base.split("/").map(encodeURIComponent).join("/") + "-" + width + ".webp", baseUrl).toString();
 }
 
-function parseCookie(cookieHeader: string, name: string): string | undefined {
-  for (const pair of cookieHeader.split(";")) {
-    const separator = pair.indexOf("=");
-    if (separator >= 0 && pair.slice(0, separator).trim() === name) return pair.slice(separator + 1).trim();
-  }
-  return undefined;
-}
-
 async function body(request: Request): Promise<unknown> { try { return await request.clone().json(); } catch { return null; } }
 function apiError(code: string): Response {
   const statuses: Record<string, number> = { invalid_request: 400, unauthorized: 401, turnstile_failed: 403, pack_required: 403, server_features_disabled: 403, page_not_live: 403, rate_limited: 429, not_found: 404 };
@@ -172,8 +162,8 @@ const MenuResponseSchema = z.object({ data: z.object({
   dishes: z.array(z.object({ id: z.string(), categoryId: z.string(), nameEn: z.string(), nameRu: z.string(), descriptionEn: z.string(), descriptionRu: z.string(), priceRs: z.number(), photoUrl480: z.string().nullable(), photoUrl960: z.string().nullable(), tags: z.array(z.string()), bestSeller: z.boolean(), available: z.boolean(), sort: z.number(), heartCount: z.number() })),
   mostLovedIds: z.array(z.string()),
 }) });
-const RestaurantSlugBody = z.strictObject({ restaurant_slug: z.string().trim().min(1).max(100) });
-const HeartBodySchema = z.strictObject({ turnstile: z.string().min(1).max(2048).optional() });
+const RestaurantSlugBody = z.strictObject({ restaurant_slug: z.string().trim().min(1).max(100), turnstile: z.string().min(1).max(2048) });
+const HeartBodySchema = z.strictObject({ turnstile: z.string().min(1).max(2048) });
 const HeartResponseSchema = z.object({ data: z.object({ hearted: z.boolean(), count: z.number() }) });
 const DealsResponseSchema = z.object({ data: z.object({ items: z.array(z.object({ id: z.string(), title: z.string(), text: z.string(), photoUrl: z.string().nullable(), startsOn: z.string(), endsOn: z.string(), endsToday: z.boolean() })) }) });
 const TestimonialResponseSchema = z.object({ data: z.object({ items: z.array(z.object({ authorName: z.string(), text: z.string(), rating: z.number().nullable() })) }) });

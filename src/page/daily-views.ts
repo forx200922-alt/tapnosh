@@ -1,6 +1,7 @@
 import { h, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Language } from "../shared/i18n";
+import { getTurnstileToken } from "./turnstile-token";
 
 type T = (key: string, values?: Record<string, string>) => string;
 type ApiErrorBody = { error?: { code?: string } };
@@ -33,7 +34,7 @@ function SpinView({ slug, language, t, siteKey, onBack }: { slug: string; langua
   };
   const redeemVoucher = async (id: string) => {
     if (!window.confirm(t("confirmRedeem"))) return;
-    try { const response = await api<{ data: { code: string; prizeName: string; displayUntil: number } }>(`/api/public/vouchers/${encodeURIComponent(id)}/redeem`, { method: "POST", body: "{}" }); setRedeem(response.data); await load(); }
+    try { const turnstile = await getTurnstileToken(siteKey); const response = await api<{ data: { code: string; prizeName: string; displayUntil: number } }>(`/api/public/vouchers/${encodeURIComponent(id)}/redeem`, { method: "POST", body: JSON.stringify({ turnstile }) }); setRedeem(response.data); await load(); }
     catch (error) { setErrorCode(await readError(error)); }
   };
   const title = language === "en" ? t("blockSpin") : t("blockSpin");
@@ -121,6 +122,6 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 async function getVouchers(slug: string): Promise<{ items: Voucher[]; spinsLeft: number }> { const data = (await api<{ data: { vouchers: Voucher[]; spinsLeft: number } }>(`/api/public/vouchers?restaurant_slug=${encodeURIComponent(slug)}`)).data; return { items: data.vouchers, spinsLeft: data.spinsLeft }; }
 async function readError(error: unknown): Promise<string> { return error instanceof Error ? error.message : "server_error"; }
-export function errorKey(code: string): string { if (code === "location_denied") return "spinErrorLocationDenied"; if (code === "rate_limited") return "spinErrorRateLimited"; if (code === "turnstile_failed") return "spinErrorTurnstile"; return `spinError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }
+export function errorKey(code: string): string { if (code === "location_denied") return "spinErrorLocationDenied"; if (code === "rate_limited") return "spinErrorRateLimited"; if (code === "turnstile_failed") return "spinErrorTurnstile"; if (code === "origin_invalid") return "spinErrorInvalidRequest"; return `spinError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }
 function expiryLabel(expiresAt: number, t: T): string { const remaining = Math.max(0, expiresAt - Date.now()); return t("expiresIn", { time: `${Math.floor(remaining / 86_400_000)}d ${Math.floor((remaining % 86_400_000) / 3_600_000)}h` }); }
 function localiseTryAgain(value: string, t: T): string { return value === "Try again" || value === "__try_again__" ? t("tryAgain") : value; }

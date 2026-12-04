@@ -1,0 +1,18 @@
+name: Staging health check
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check staging health endpoint
+        env:
+          STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://tapnosh-staging.marwolfindustries.workers.dev' }}
+        run: curl --fail --silent --show-error --max-time 10 --retry 2 --retry-delay 2 "$STAGING_BASE_URL/api/health"

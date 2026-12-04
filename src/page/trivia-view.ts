@@ -2,6 +2,7 @@ import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { TRIVIA_MAX_PLAYERS, TRIVIA_NICKNAMES, TRIVIA_POLL_MS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_QUESTION_SECONDS } from "../shared/constants";
 import type { Language } from "../shared/i18n";
+import { getTurnstileToken } from "./turnstile-token";
 
 type T = (key: string, values?: Record<string, string>) => string;
 type Question = { id: number; category: string; difficulty: "easy" | "medium" | "hard"; question_en: string; question_ru: string; options_en: string[]; options_ru: string[]; correct_index?: number };
@@ -59,14 +60,14 @@ export function TriviaView({ slug, table, language, t, siteKey, onBack }: { slug
   };
   const startSolo = async () => {
     setBusy(true); setError("");
-    try { const result = await api<{ data: { runId: string; questions: Question[] } }>("/api/public/trivia/solo"); setSoloRun({ id: result.data.runId, questions: result.data.questions }); setSoloIndex(0); setSoloChoices([]); setSoloResult(null); }
+    try { const turnstile = await getTurnstileToken(siteKey); const result = await api<{ data: { runId: string; questions: Question[] } }>("/api/public/trivia/solo", { method: "POST", body: JSON.stringify({ turnstile }) }); setSoloRun({ id: result.data.runId, questions: result.data.questions }); setSoloIndex(0); setSoloChoices([]); setSoloResult(null); }
     catch (reason) { setError(errorKey(await readError(reason))); }
     finally { setBusy(false); }
   };
   const answer = async (choice: number) => {
     if (room === null || state === null || state.answered || selected !== null) return;
     setSelected(choice);
-    try { await api(`/api/public/trivia/${encodeURIComponent(room.id)}/answer`, { method: "POST", body: JSON.stringify({ playerId: room.playerId, qIndex: state.qIndex, choice }) }); await poll(room); }
+    try { const turnstile = await getTurnstileToken(siteKey); await api(`/api/public/trivia/${encodeURIComponent(room.id)}/answer`, { method: "POST", body: JSON.stringify({ playerId: room.playerId, qIndex: state.qIndex, choice, turnstile }) }); await poll(room); }
     catch (reason) { setError(errorKey(await readError(reason))); setSelected(null); }
   };
   const saveSoloChoice = (choice: number) => setSoloChoices((current) => { const next = [...current]; next[soloIndex] = choice; return next; });
@@ -125,4 +126,4 @@ async function api<T = unknown>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 async function readError(reason: unknown) { return reason instanceof Error ? reason.message : "server_error"; }
-function errorKey(code: string): string { if (code === "turnstile_failed") return "triviaErrorTurnstile"; return `triviaError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }
+function errorKey(code: string): string { if (code === "turnstile_failed") return "triviaErrorTurnstile"; if (code === "origin_invalid") return "triviaErrorInvalidRequest"; return `triviaError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }

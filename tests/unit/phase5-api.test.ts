@@ -14,7 +14,7 @@ const SECRET = "fake-turnstile-secret";
 
 function makeHarness() {
   const sql = new DatabaseSync(":memory:");
-  for (const migration of ["0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql", "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql"]) {
+  for (const migration of ["0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql", "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql"]) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());
   }
@@ -61,9 +61,9 @@ async function seed(harness: ReturnType<typeof makeHarness>) {
   harness.sql.exec(readFileSync(resolve(process.cwd(), "content/seed/riddles.sql"), "utf8"));
 }
 
-const env = (DB: D1Database) => ({ DB, BASE_URL: "https://tapnosh.example", TURNSTILE_SECRET_KEY: SECRET, TURNSTILE_SITE_KEY: "site-key", ENVIRONMENT: "test" }) as unknown as Env;
+const env = (DB: D1Database) => ({ DB, BASE_URL: "http://localhost", TURNSTILE_SECRET_KEY: SECRET, TURNSTILE_SITE_KEY: "site-key", ENVIRONMENT: "test" }) as unknown as Env;
 function spinRequest(token: string, database: D1Database, location = { lat: 33.6844, lng: 73.0479, accuracy_m: 20 }) {
-  return app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${token}`, "cf-connecting-ip": "192.0.2.1" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", ...location, turnstile: "valid" }) }, env(database));
+  return app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${token}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", ...location, turnstile: "valid" }) }, env(database));
 }
 function turnstileSuccess() { vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } }))); }
 
@@ -89,12 +89,12 @@ describe("Phase 5 daily challenge and spin endpoints", () => {
     const harness = makeHarness(); sql = harness.sql; await seed(harness); turnstileSuccess();
     const closed = Object.fromEntries(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((day) => [day, { closed: true, open: "00:00", close: "00:00" }]));
     harness.sql.prepare("UPDATE restaurants SET hours = ?").run(JSON.stringify(closed));
-    const closedResponse = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}` }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 20, turnstile: "valid" }) }, env(harness.database));
+    const closedResponse = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 20, turnstile: "valid" }) }, env(harness.database));
     expect((await closedResponse.json() as { error: { code: string } }).error.code).toBe("closed_now");
     harness.sql.prepare("UPDATE restaurants SET hours = ?").run(JSON.stringify(Object.fromEntries(Object.keys(closed).map((day) => [day, { closed: false, open: "00:00", close: "23:59" }]))));
-    const imprecise = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}` }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 101, turnstile: "valid" }) }, env(harness.database));
+    const imprecise = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 101, turnstile: "valid" }) }, env(harness.database));
     expect((await imprecise.json() as { error: { code: string } }).error.code).toBe("imprecise");
-    const far = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}` }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.7, lng: 73.0479, accuracy_m: 20, turnstile: "valid" }) }, env(harness.database));
+    const far = await app.request(URL, { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", lat: 33.7, lng: 73.0479, accuracy_m: 20, turnstile: "valid" }) }, env(harness.database));
     expect((await far.json() as { error: { code: string } }).error.code).toBe("too_far");
   });
 
@@ -111,13 +111,14 @@ describe("Phase 5 daily challenge and spin endpoints", () => {
 
   it("expires vouchers after 48 hours and allows redeeming once", async () => {
     const harness = makeHarness(); sql = harness.sql; await seed(harness);
+    turnstileSuccess();
     const start = Date.parse("2026-12-03T12:00:00Z");
     harness.sql.prepare("INSERT INTO spin_prizes (id, restaurant_id, name, weight, daily_cap, is_try_again, active, sort, created_at, updated_at) VALUES ('food', 'restaurant-1', 'Soup', 1, NULL, 0, 1, 1, ?, ?)").run(start, start);
     harness.sql.prepare("INSERT INTO vouchers (id, restaurant_id, device_id, prize_id, code, won_at, expires_at, created_at) VALUES ('voucher-valid', 'restaurant-1', 'device-a', 'food', 'ABC234', ?, ?, ?), ('voucher-expired', 'restaurant-1', 'device-a', 'food', 'DEF567', ?, ?, ?)").run(start, start + 172_800_000, start, start, start + 172_800_000, start);
     vi.useFakeTimers(); vi.setSystemTime(start + 172_799_000);
-    const first = await app.request("/api/public/vouchers/voucher-valid/redeem", { method: "POST", headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const first = await app.request("/api/public/vouchers/voucher-valid/redeem", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, env(harness.database));
     expect(first.status).toBe(200);
-    const second = await app.request("/api/public/vouchers/voucher-valid/redeem", { method: "POST", headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const second = await app.request("/api/public/vouchers/voucher-valid/redeem", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, env(harness.database));
     expect((await second.json() as { error: { code: string } }).error.code).toBe("voucher_used");
     vi.setSystemTime(start + 172_800_000);
     const expired = await app.request("/api/public/vouchers?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
@@ -137,10 +138,10 @@ describe("Phase 5 daily challenge and spin endpoints", () => {
     const count = Number((harness.sql.prepare("SELECT COUNT(*) AS n FROM riddles").get() as { n: number }).n);
     const id = (dayNumber(today) % count) + 1;
     const correct = (harness.sql.prepare("SELECT correct_index FROM riddles WHERE id = ?").get(id) as { correct_index: number }).correct_index;
-    const answer = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1" }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
+    const answer = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
     expect(answer.status).toBe(200);
     expect((await answer.json() as { data: { counted: boolean; streak: number } }).data).toMatchObject({ counted: true, streak: 1 });
-    const duplicate = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}` }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", turnstile: "valid" }) }, env(harness.database));
+    const duplicate = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", turnstile: "valid" }) }, env(harness.database));
     expect((await duplicate.json() as { error: { code: string } }).error.code).toBe("already_answered");
     const old = addDaysToDayKey(today, -8);
     harness.sql.prepare("UPDATE streaks SET current_streak = 5, best_streak = 9, last_counted_day = ? WHERE device_id = 'device-a'").run(old);
@@ -148,7 +149,7 @@ describe("Phase 5 daily challenge and spin endpoints", () => {
     const tomorrowCount = Number((harness.sql.prepare("SELECT COUNT(*) AS n FROM riddles").get() as { n: number }).n);
     const tomorrowId = (dayNumber(dayKey(new Date())) % tomorrowCount) + 1;
     const tomorrowChoice = (harness.sql.prepare("SELECT correct_index FROM riddles WHERE id = ?").get(tomorrowId) as { correct_index: number }).correct_index;
-    const next = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1" }, body: JSON.stringify({ choice: tomorrowChoice, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
+    const next = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ choice: tomorrowChoice, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
     expect((await next.json() as { data: { streak: number; counted: boolean } }).data).toMatchObject({ streak: 1, counted: true });
   });
 });

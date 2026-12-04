@@ -3,13 +3,14 @@ const games = [
   ["snake", "Snake", ".snake-board"], ["sky-shooter", "Sky Shooter", ".shooter-canvas"], ["block-drop", "Block Drop", ".block-board"], ["truth-dare", "Truth and Dare", ".truth-dare"],
   ["colouring", "Colouring", ".coloring-board"], ["memory-match", "Memory Match", ".memory-grid"], ["sliding-puzzle", "Sliding Puzzle", ".puzzle-grid"], ["doodle-pad", "Doodle Pad", ".doodle-canvas"],
 ] as const;
-const config = { data: { status: "active", serverFeatures: true, turnstileSiteKey: "", restaurant: {
+const config = { data: { status: "active", serverFeatures: true, turnstileSiteKey: "test-site-key", restaurant: {
   slug: "phase-four", name: "Phase Four Diner", tagline: null, welcomeMessage: null, address: null, logoUrl: null, coverUrl: null, coverUrl2x: null, coverPosition: { x: 0.5, y: 0.5 },
   theme: { background: "#0E1A2B", button: "#D99A2B", accent: "#F0B54A" }, defaultLanguage: "en", googleReviewUrl: null, social: [], contact: { map_url: "https://maps.google.com" }, hours: null, openStatus: null,
   blocks: [{ key: "games", enabled: true }, { key: "kids_corner", enabled: true }], wifi: null, picMenu: [], feedback: null,
   gamesEnabled: ["snake", "sky-shooter", "block-drop", "truth-dare"], gamePhotos: [], puzzlePhoto: null, hasActiveDeals: false, tableNumber: null,
 } } };
 async function mockPublicApi(page: Page, events: Array<Record<string, unknown>>) {
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: `window.turnstile = { render: (_element, options) => { queueMicrotask(() => options.callback("test-turnstile-token")); return "test-widget"; }, execute: () => {}, remove: () => {} };` }));
   await page.route("**/api/public/**", async (route) => {
     const request = route.request();
     if (request.url().endsWith("/api/public/device")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: { token: "abcdefghijklmnopqrstuv" } }) });

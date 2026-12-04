@@ -5,14 +5,15 @@ import { computeStatus } from "../admin/accounts/status";
 import { findDevice } from "./device";
 import { verifyTurnstile } from "./turnstile";
 import { createUlid } from "../../shared/ids";
-import { TRIVIA_MAX_PLAYERS, TRIVIA_NICKNAMES, TRIVIA_POLL_MS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_ROOM_RETENTION_MS, TRIVIA_ROOM_TTL_MS, TRIVIA_START_DELAY_MS } from "../../shared/constants";
+import { TRIVIA_MAX_PLAYERS, TRIVIA_NICKNAMES, TRIVIA_POLL_MS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_QUESTION_SECONDS, TRIVIA_REVEAL_SECONDS, TRIVIA_ROOM_RETENTION_MS, TRIVIA_ROOM_TTL_MS, TRIVIA_START_DELAY_MS } from "../../shared/constants";
 import { chooseTriviaQuestionSet, deriveTriviaState, rankTriviaPlayers, triviaAnswerScore, type TriviaQuestionBankItem } from "../../shared/trivia";
 
 type TriviaEnvironment = { Bindings: Env };
 export const publicTriviaRoutes = new Hono<TriviaEnvironment>();
 const JoinBodySchema = z.strictObject({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u), table: z.number().int().min(1).max(9999), nickname: z.enum(TRIVIA_NICKNAMES), turnstile: z.string().min(1).max(2048) });
 const StartBodySchema = z.strictObject({ turnstile: z.string().min(1).max(2048) });
-const AnswerBodySchema = z.strictObject({ playerId: z.string().min(1).max(80), qIndex: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(3) });
+const AnswerBodySchema = z.strictObject({ playerId: z.string().min(1).max(80), qIndex: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(3), turnstile: z.string().min(1).max(2048) });
+const SoloStartBodySchema = z.strictObject({ turnstile: z.string().min(1).max(2048) });
 const SoloScoreBodySchema = z.strictObject({ runId: z.string().min(1).max(80), choices: z.array(z.number().int().min(0).max(3)).length(TRIVIA_QUESTIONS_PER_GAME), turnstile: z.string().min(1).max(2048) });
 const QuestionResponseSchema = z.strictObject({ id: z.number().int(), category: z.string(), difficulty: z.enum(["easy", "medium", "hard"]), question_en: z.string(), question_ru: z.string(), options_en: z.array(z.string()).length(4), options_ru: z.array(z.string()).length(4), correct_index: z.number().int().min(0).max(3).optional() });
 const JoinResponseSchema = z.strictObject({ data: z.strictObject({ roomId: z.string(), playerId: z.string(), nickname: z.enum(TRIVIA_NICKNAMES), players: z.array(z.object({ id: z.string(), nickname: z.enum(TRIVIA_NICKNAMES) })), phase: z.enum(["lobby", "countdown", "question", "reveal", "finished"]), pollMs: z.literal(TRIVIA_POLL_MS) }) });
@@ -34,6 +35,9 @@ publicTriviaRoutes.post("/trivia/join", async (context) => {
   const now = Date.now();
   await db.prepare("UPDATE trivia_rooms SET status = 'finished', updated_at = ? WHERE restaurant_id = ? AND table_number = ? AND status IN ('lobby', 'playing') AND expires_at <= ?")
     .bind(now, restaurant.id, parsed.data.table, now).run();
+  const gameLengthMs = TRIVIA_QUESTIONS_PER_GAME * (TRIVIA_QUESTION_SECONDS + TRIVIA_REVEAL_SECONDS) * 1000;
+  await db.prepare("UPDATE trivia_rooms SET status = 'finished', updated_at = ? WHERE restaurant_id = ? AND table_number = ? AND status = 'playing' AND started_at + ? <= ?")
+    .bind(now, restaurant.id, parsed.data.table, gameLengthMs, now).run();
   let room = await db.prepare("SELECT id, restaurant_id, table_number, status, question_ids, started_at, expires_at, created_at FROM trivia_rooms WHERE restaurant_id = ? AND table_number = ? AND status IN ('lobby', 'playing') AND expires_at > ?")
     .bind(restaurant.id, parsed.data.table, now).first<RoomRow>();
   if (room === null) {
@@ -111,7 +115,6 @@ publicTriviaRoutes.get("/trivia/:roomId/state", async (context) => {
     .bind(query.data.playerId, room.id, device.id).first<{ id: string }>();
   if (player === null) return error("unauthorized", 403);
   const derived = deriveTriviaState(room.started_at, Date.now());
-  if (derived.phase === "finished" && room.status !== "finished") await context.env.DB.prepare("UPDATE trivia_rooms SET status = 'finished', updated_at = ? WHERE id = ? AND status = 'playing'").bind(Date.now(), room.id).run();
   const questionIds = parseQuestionIds(room.question_ids, room.status);
   const currentId = derived.phase === "question" || derived.phase === "reveal" ? questionIds[derived.qIndex] : undefined;
   let question: PublicTriviaQuestion | null = null;
@@ -131,6 +134,7 @@ publicTriviaRoutes.post("/trivia/:roomId/answer", async (context) => {
   const params = z.strictObject({ roomId: z.string().min(1).max(80) }).safeParse(context.req.param());
   const body = AnswerBodySchema.safeParse(await json(context.req.raw));
   if (!params.success || !body.success) return error("invalid_request", 400);
+  if (!await verifyTurnstile(body.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return error("turnstile_failed", 403);
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return error("unauthorized", 401);
   const now = Date.now();
@@ -161,7 +165,10 @@ publicTriviaRoutes.post("/trivia/:roomId/answer", async (context) => {
   return context.json({ data: { accepted: true, correct, score, answeredMs: answerMs } });
 });
 
-publicTriviaRoutes.get("/trivia/solo", async (context) => {
+publicTriviaRoutes.post("/trivia/solo", async (context) => {
+  const body = SoloStartBodySchema.safeParse(await json(context.req.raw));
+  if (!body.success) return error("invalid_request", 400);
+  if (!await verifyTurnstile(body.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return error("turnstile_failed", 403);
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return error("unauthorized", 401);
   const questions = await context.env.DB.prepare("SELECT id, difficulty FROM trivia_questions").all<TriviaQuestionBankItem>();

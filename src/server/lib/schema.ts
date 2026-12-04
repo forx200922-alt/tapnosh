@@ -258,6 +258,9 @@ export const triviaSoloAnswers = sqliteTable("trivia_solo_answers", {
   runId: text("run_id").notNull().references(() => triviaSoloRuns.id, { onDelete: "cascade" }), qIndex: integer("q_index").notNull(),
   choice: integer("choice").notNull(), correct: integer("correct", { mode: "boolean" }).notNull(), createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 }, (table) => [uniqueIndex("trivia_solo_answers_run_question_unique").on(table.runId, table.qIndex)]);
+export const publicRateLimits = sqliteTable("public_rate_limits", {
+  bucketKey: text("bucket_key").notNull(), windowStart: integer("window_start", { mode: "timestamp_ms" }).notNull(), requestCount: integer("request_count").notNull(),
+}, (table) => [uniqueIndex("public_rate_limits_bucket_window_unique").on(table.bucketKey, table.windowStart), index("public_rate_limits_window_idx").on(table.windowStart)]);
 
 export const auditLog = sqliteTable("audit_log", {
   id: text("id").primaryKey(),
@@ -282,4 +285,4 @@ export const loginAttempts = sqliteTable("login_attempts", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
-export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, spinPrizes, vouchers, spinPlays, riddles, riddleAttempts, streaks, triviaQuestions, triviaRooms, triviaPlayers, triviaAnswers, triviaSoloRuns, triviaSoloAnswers, auditLog, settings, loginAttempts, user: authUser };
+export const phaseOneSchema = { accounts, payments, restaurants, cards, events, devices, picMenuImages, menuCategories, dishes, dishHearts, testimonials, deals, paymentDetails, spinPrizes, vouchers, spinPlays, riddles, riddleAttempts, streaks, triviaQuestions, triviaRooms, triviaPlayers, triviaAnswers, triviaSoloRuns, triviaSoloAnswers, publicRateLimits, auditLog, settings, loginAttempts, user: authUser };

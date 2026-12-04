@@ -3,12 +3,13 @@ import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { app } from "../../src/server";
+import { hashDeviceToken } from "../../src/server/public/device";
 
 function createD1Harness() {
   const sql = new DatabaseSync(":memory:");
   for (const migration of [
     "0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql",
-    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql",
+    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql",
   ]) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());
@@ -55,6 +56,7 @@ const ENV = {
   TURNSTILE_SECRET_KEY: "test-turnstile",
   MEDIA: {} as R2Bucket,
 } as unknown as Env;
+function turnstileSuccess() { vi.stubGlobal("fetch", async () => Response.json({ success: true })); }
 
 function seedRestaurant(sql: DatabaseSync, status = "trial") {
   const now = Date.now();
@@ -72,7 +74,7 @@ function seedRestaurant(sql: DatabaseSync, status = "trial") {
 
 describe("Phase 2 public API", () => {
   let sql: DatabaseSync | undefined;
-  afterEach(() => { sql?.close(); sql = undefined; });
+  afterEach(() => { vi.unstubAllGlobals(); sql?.close(); sql = undefined; });
 
   it("filters config by packs and does not return restaurant coordinates", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
@@ -110,30 +112,25 @@ describe("Phase 2 public API", () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it("issues a device token but persists only its hash, then deduplicates tap events", async () => {
+  it("redirects card taps without writing state from a GET request", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
-    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, { ...ENV, DB: harness.database });
-    const device = await bootstrap.json() as { data: { token: string } };
-    expect(bootstrap.headers.get("set-cookie")).toContain("HttpOnly; Secure; SameSite=Lax");
-    const row = sql.prepare("SELECT token_hash FROM devices").get() as { token_hash: string };
-    expect(row.token_hash).not.toBe(device.data.token);
-
-    const headers = { Cookie: `tn_device=${device.data.token}` };
-    const first = await app.request("/t/ABCD2345", { headers }, { ...ENV, DB: harness.database });
-    const second = await app.request("/t/ABCD2345", { headers }, { ...ENV, DB: harness.database });
+    const first = await app.request("/t/ABCD2345", {}, { ...ENV, DB: harness.database });
+    const second = await app.request("/t/ABCD2345", {}, { ...ENV, DB: harness.database });
     expect(first.status).toBe(302);
     expect(first.headers.get("location")).toBe("https://tapnosh.example/r/cafe-noor?t=5&c=ABCD2345");
     expect(second.status).toBe(302);
-    expect(sql.prepare("SELECT COUNT(*) AS n FROM events WHERE type='tap'").get()).toEqual({ n: 1 });
+    expect(sql.prepare("SELECT COUNT(*) AS n FROM events WHERE type='tap'").get()).toEqual({ n: 0 });
+    expect(sql.prepare("SELECT COUNT(*) AS n FROM devices").get()).toEqual({ n: 0 });
   });
 
   it("discards event metadata so coordinates cannot enter the event table", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
-    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, { ...ENV, DB: harness.database });
+    turnstileSuccess();
+    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
     const { data } = await bootstrap.json() as { data: { token: string } };
     const response = await app.request("/api/public/events", {
-      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}` },
-      body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "page_open", meta: { lat: 33.123456, lng: 73.123456, accuracy_m: 10 } }),
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" },
+      body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "page_open", turnstile: "valid", meta: { lat: 33.123456, lng: 73.123456, accuracy_m: 10 } }),
     }, { ...ENV, DB: harness.database });
     expect(response.status).toBe(201);
     expect(sql.prepare("SELECT meta FROM events WHERE type='page_open'").get()).toEqual({ meta: null });
@@ -141,21 +138,22 @@ describe("Phase 2 public API", () => {
 
   it("records only an allowed game name and rejects a game outside the selected Premium pair", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
+    turnstileSuccess();
     sql.prepare("UPDATE accounts SET pack_premium = 1 WHERE id = 'account-1'").run();
     sql.prepare("UPDATE restaurants SET blocks = ?, games_enabled = ? WHERE id = '01HF0000000000000000000001'").run(
       JSON.stringify([{ key: "games", enabled: true }, { key: "kids_corner", enabled: true }]), JSON.stringify(["sky-shooter", "block-drop"]),
     );
-    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, { ...ENV, DB: harness.database });
+    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
     const { data } = await bootstrap.json() as { data: { token: string } };
-    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${data.token}` };
-    const allowed = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "sky-shooter" } }) }, { ...ENV, DB: harness.database });
+    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" };
+    const allowed = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "sky-shooter" }, turnstile: "valid" }) }, { ...ENV, DB: harness.database });
     expect(allowed.status).toBe(201);
     expect(sql.prepare("SELECT meta FROM events WHERE type='game_play'").get()).toEqual({ meta: '{"game":"sky-shooter"}' });
-    const rejected = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "snake" } }) }, { ...ENV, DB: harness.database });
+    const rejected = await app.request("/api/public/events", { method: "POST", headers, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", type: "game_play", meta: { game: "snake" }, turnstile: "valid" }) }, { ...ENV, DB: harness.database });
     expect(rejected.status).toBe(403);
   });
 
-  it("verifies Turnstile once per browser session before toggling hearts", async () => {
+  it("requires a fresh Turnstile verification for every heart toggle", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
     const now = Date.now();
     sql.prepare("UPDATE accounts SET pack_premium = 1 WHERE id = 'account-1'").run();
@@ -163,20 +161,88 @@ describe("Phase 2 public API", () => {
     sql.prepare(`INSERT INTO dishes (id, restaurant_id, category_id, name_en, name_ru, description_en, description_ru, price_rs, tags, best_seller, available, sort, created_at, updated_at)
       VALUES ('dish-1', '01HF0000000000000000000001', 'category-1', 'Rice', '', '', '', 400, '[]', 0, 1, 0, ?, ?)`)
       .run(now, now);
-    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, { ...ENV, DB: harness.database });
+    turnstileSuccess();
+    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
     const { data } = await bootstrap.json() as { data: { token: string } };
     const originalFetch = globalThis.fetch;
     let verificationCount = 0;
     vi.stubGlobal("fetch", async () => { verificationCount += 1; return Response.json({ success: true }); });
     try {
-      const first = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}` }, body: JSON.stringify({ turnstile: "challenge-token" }) }, { ...ENV, DB: harness.database });
-      const sessionCookie = first.headers.get("set-cookie")?.match(/tn_heart_session=([^;]+)/u)?.[1];
+      const first = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "challenge-token" }) }, { ...ENV, DB: harness.database });
       expect(first.status).toBe(200);
-      expect(sessionCookie).toBeTruthy();
-      const second = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Cookie: `tn_heart_session=${sessionCookie}` }, body: "{}" }, { ...ENV, DB: harness.database });
+      const second = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "challenge-token-2" }) }, { ...ENV, DB: harness.database });
       expect(second.status).toBe(200);
-      expect(verificationCount).toBe(1);
+      expect(verificationCount).toBe(2);
       expect(sql.prepare("SELECT COUNT(*) AS count FROM dish_hearts WHERE dish_id='dish-1'").get()).toEqual({ count: 0 });
     } finally { vi.stubGlobal("fetch", originalFetch); }
+  });
+
+  it("rejects public writes with a missing or mismatched Origin", async () => {
+    const harness = createD1Harness(); sql = harness.sql;
+    const missing = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
+    const mismatched = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://attacker.example" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
+    expect(missing.status).toBe(403); expect(mismatched.status).toBe(403);
+    expect(sql.prepare("SELECT COUNT(*) AS count FROM public_rate_limits").get()).toEqual({ count: 0 });
+    const login = await app.request("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://attacker.example" }, body: "{}" }, { ...ENV, DB: harness.database });
+    expect(login.status).toBe(403);
+  });
+
+  it("rate limits public writes per IP without storing the raw IP", async () => {
+    const harness = createD1Harness(); sql = harness.sql;
+    let last: Response | undefined;
+    for (let index = 0; index < 121; index += 1) {
+      last = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost", "cf-connecting-ip": "198.51.100.29" }, body: "{}" }, { ...ENV, DB: harness.database });
+    }
+    expect(last?.status).toBe(429);
+    expect(last?.headers.get("retry-after")).toBeTruthy();
+    const bucket = sql.prepare("SELECT bucket_key, request_count FROM public_rate_limits").get() as { bucket_key: string; request_count: number };
+    expect(bucket.bucket_key).not.toContain("198.51.100.29"); expect(bucket.request_count).toBe(121);
+  });
+
+  it("rate limits bootstrap writes per device token hash", async () => {
+    const harness = createD1Harness(); sql = harness.sql;
+    turnstileSuccess();
+    const token = "Abcdefghijklmnopqrstuv";
+    let last: Response | undefined;
+    for (let index = 0; index < 121; index += 1) {
+      last = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost", "cf-connecting-ip": `198.51.100.${index % 2}` }, body: JSON.stringify({ token, turnstile: "valid" }) }, { ...ENV, DB: harness.database });
+    }
+    expect(last?.status).toBe(429);
+    const buckets = sql.prepare("SELECT bucket_key, request_count FROM public_rate_limits").all() as Array<{ bucket_key: string; request_count: number }>;
+    expect(buckets.some(({ request_count }) => request_count === 121)).toBe(true);
+    expect(JSON.stringify(buckets)).not.toContain(token);
+  });
+
+  it("rejects public writes that omit a Turnstile token", async () => {
+    const harness = createD1Harness(); sql = harness.sql;
+    const paths = ["/api/public/device", "/api/public/events", "/api/public/hearts/mine", "/api/public/dishes/dish-1/heart", "/api/public/spin", "/api/public/vouchers/voucher-1/redeem", "/api/public/riddle/answer", "/api/public/trivia/join", "/api/public/trivia/room-1/start", "/api/public/trivia/room-1/answer", "/api/public/trivia/solo", "/api/public/trivia/solo/score"];
+    for (const path of paths) {
+      const response = await app.request(path, { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: "{}" }, { ...ENV, DB: harness.database });
+      expect(response.status, path).toBe(400);
+    }
+  });
+
+  it("rejects an invalid Turnstile token on device bootstrap", async () => {
+    const harness = createD1Harness(); sql = harness.sql;
+    vi.stubGlobal("fetch", async () => Response.json({ success: false }));
+    const response = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "invalid" }) }, { ...ENV, DB: harness.database });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "turnstile_failed" } });
+    expect(sql.prepare("SELECT COUNT(*) AS count FROM devices").get()).toEqual({ count: 0 });
+  });
+
+  it("does not log coordinates from a failing request path", async () => {
+    const logger = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const harness = createD1Harness(); sql = harness.sql;
+    const now = Date.now(); const token = "Abcdefghijklmnopqrstuv";
+    harness.sql.prepare("INSERT INTO devices (id, token_hash, first_seen, last_seen) VALUES ('device-1', ?, ?, ?)").run(await hashDeviceToken(token), now, now);
+    const originalPrepare = harness.database.prepare.bind(harness.database);
+    const failingDatabase = { ...harness.database, prepare(query: string) { if (query.includes("FROM trivia_rooms WHERE id = ?")) throw new Error("fixture failure"); return originalPrepare(query); } } as D1Database;
+    try {
+      const response = await app.request("/api/public/trivia/33.123456,73.123456/state?playerId=x", { headers: { Cookie: `tn_device=${token}` } }, { ...ENV, DB: failingDatabase });
+      expect(response.status).toBe(500);
+      expect(JSON.stringify(logger.mock.calls)).not.toContain("33.123456");
+      expect(JSON.stringify(logger.mock.calls)).not.toContain("73.123456");
+    } finally { logger.mockRestore(); }
   });
 });

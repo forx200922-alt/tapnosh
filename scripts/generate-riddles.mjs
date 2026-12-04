@@ -57,7 +57,7 @@ function record(id, questionEn, questionRu, optionsEn, optionsRu, answer, hintEn
 }
 
 const riddles = [];
-for (const [name, roman, category, clueEn, clueRu, explainEn, explainRu] of food) {
+for (const [name, , category, clueEn, clueRu, explainEn, explainRu] of food) {
   const categoryFoods = food.filter((item) => category === "grain" || category === "bread" || category === "legume"
     ? ["grain", "bread", "legume"].includes(item[2]) : item[2] === category);
   const targetIndex = categoryFoods.findIndex((item) => item[0] === name);

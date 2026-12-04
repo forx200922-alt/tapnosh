@@ -9,6 +9,8 @@ import { publicRoutes, recordTap } from "./public/routes";
 import { publicImages } from "./public/images";
 import { panelApi } from "./panel/routes";
 import { cleanupTriviaRooms } from "./public/trivia";
+import { publicWriteGuard } from "./public/write-guard";
+import { cleanupPublicRetention } from "./public/retention";
 
 type WorkerEnvironment = { Bindings: Env };
 
@@ -27,6 +29,14 @@ const HealthResponseSchema = z.object({
 
 const app = new Hono<WorkerEnvironment>();
 
+app.use("/api/public/*", publicWriteGuard);
+app.use("/api/*", async (context, next) => {
+  if (!["POST", "PUT", "PATCH", "DELETE"].includes(context.req.method)) return next();
+  const url = new URL(context.req.url);
+  if (context.req.header("origin") !== url.origin) return context.json({ error: { code: "origin_invalid" } }, 403, { "Cache-Control": "no-store" });
+  await next();
+});
+
 app.use("*", async (context, next) => {
   await next();
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -34,9 +44,15 @@ app.use("*", async (context, next) => {
   }
 });
 
-app.get("/api/health", (context) => {
-  const response = HealthResponseSchema.parse({ data: { status: "ok" } });
-  return context.json(response);
+app.get("/api/health", async (context) => {
+  try {
+    await context.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+    const response = HealthResponseSchema.parse({ data: { status: "ok" } });
+    return context.json(response, 200, { "Cache-Control": "no-store" });
+  } catch {
+    console.warn("tapnosh_health_check_failed", { requestId: context.req.header("cf-ray") ?? "unavailable" });
+    return context.json({ error: { code: "server_error" } }, 503, { "Cache-Control": "no-store" });
+  }
 });
 
 app.post("/api/auth/login", (context) => login(context.req.raw, context.env));
@@ -46,7 +62,7 @@ app.route("/api/public", publicRoutes);
 app.route("/img", publicImages);
 
 app.get("/t/:code", async (context) => {
-  const result = await recordTap(context.req.raw, context.env, context.req.param("code"));
+  const result = await recordTap(context.env, context.req.param("code"));
   if (result === null) return context.json({ error: { code: "not_found", message: "Card not found." } }, 404);
   if (result.cookie !== null) context.header("Set-Cookie", result.cookie);
   context.header("Cache-Control", "private, no-store");
@@ -87,7 +103,28 @@ app.all("*", async (context) => {
   return context.env.ASSETS.fetch(new Request(assetUrl, context.req.raw));
 });
 
+app.onError((exception, context) => {
+  const requestId = context.req.header("cf-ray") ?? "unavailable";
+  const route = routeLabel(new URL(context.req.url).pathname);
+  console.error("tapnosh_worker_error", { requestId, route, status: 500, role: null, accountId: null, errorCode: "server_error", errorName: exception.name, error: new Error("Unhandled Worker error") });
+  return context.json({ error: { code: "server_error" } }, 500, { "Cache-Control": "no-store" });
+});
+
 export { app };
+
+function routeLabel(pathname: string): string {
+  if (pathname.startsWith("/api/public/")) {
+    const suffix = pathname.slice("/api/public/".length).split("/");
+    if (suffix[0] === "trivia") return `public/trivia/${suffix.length > 2 && ["start", "answer", "state", "score"].includes(suffix.at(-1) ?? "") ? suffix.at(-1) : suffix[1] ?? "unknown"}`;
+    if (suffix[0] === "vouchers") return "public/vouchers/action";
+    if (suffix[0] === "dishes") return "public/dishes/action";
+    return `public/${suffix[0] ?? "unknown"}`;
+  }
+  if (pathname.startsWith("/api/panel/")) return "panel";
+  if (pathname.startsWith("/api/admin/")) return "admin";
+  if (pathname.startsWith("/api/auth/")) return "auth";
+  return "static";
+}
 
 export default {
   fetch: (request: Request, environment: Env, executionContext: ExecutionContext) =>
@@ -96,6 +133,7 @@ export default {
     executionContext.waitUntil(Promise.all([
       refreshAccountStatuses(environment.DB, dayKey(new Date(controller.scheduledTime))),
       cleanupTriviaRooms(environment.DB, controller.scheduledTime),
+      cleanupPublicRetention(environment.DB, controller.scheduledTime),
     ]));
   },
 };

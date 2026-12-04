@@ -19,6 +19,7 @@ const RiddleAnswerBodySchema = z.strictObject({ choice: z.number().int().min(0).
   const supplied = [body.lat, body.lng, body.accuracy_m].filter((value) => value !== undefined).length;
   if (supplied !== 0 && supplied !== 3) context.addIssue({ code: "custom", message: "location fields must be supplied together" });
 });
+const RedeemBodySchema = z.strictObject({ turnstile: z.string().min(1).max(2048) });
 
 publicDailyRoutes.post("/spin", async (context) => {
   const parsed = SpinBodySchema.safeParse(await json(context.req.raw));
@@ -94,7 +95,9 @@ publicDailyRoutes.get("/vouchers", async (context) => {
 
 publicDailyRoutes.post("/vouchers/:id/redeem", async (context) => {
   const params = z.strictObject({ id: z.string().min(1).max(80) }).safeParse(context.req.param());
-  if (!params.success) return error("invalid_request", 400);
+  const body = RedeemBodySchema.safeParse(await json(context.req.raw));
+  if (!params.success || !body.success) return error("invalid_request", 400);
+  if (!await verifyTurnstile(body.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return error("turnstile_failed", 403);
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return error("unauthorized", 401);
   const now = Date.now();

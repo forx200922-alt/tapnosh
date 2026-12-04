@@ -5,6 +5,7 @@ import { calculateSplit } from "../shared/split-bill";
 import { filterMenu, type MenuDish, type MenuSort } from "../shared/menu";
 import { recommend, surpriseMe, tasteOptions, type TasteAnswers, type TasteQuestion } from "../shared/recommend";
 import type { Language } from "../shared/i18n";
+import { getTurnstileToken } from "./turnstile-token";
 
 type Translate = (key: string, replacements?: Record<string, string>) => string;
 type ViewName = "menu" | "taste" | "deals" | "reviews" | "split" | "pay";
@@ -56,7 +57,7 @@ function MenuView({ slug, language, t, siteKey }: { slug: string; language: Lang
     setError(false);
     try {
       const result = await api<{ data: MenuData }>(`/api/public/restaurants/${encodeURIComponent(slug)}/menu`);
-      const mine = await api<{ data: { dishIds: string[] } }>("/api/public/hearts/mine", { method: "POST", body: JSON.stringify({ restaurant_slug: slug }) }).catch(() => null);
+      const mine = await getTurnstileToken(siteKey).then((turnstile) => api<{ data: { dishIds: string[] } }>("/api/public/hearts/mine", { method: "POST", body: JSON.stringify({ restaurant_slug: slug, turnstile }) })).catch(() => null);
       setData(result.data);
       if (mine) setFavourites(new Set(mine.data.dishIds));
     } catch { setError(true); }
@@ -69,8 +70,9 @@ function MenuView({ slug, language, t, siteKey }: { slug: string; language: Lang
 
   const toggleHeart = async (dishId: string, token = "") => {
     setHeartError("");
+    if (token.length === 0) { setPendingHeart(dishId); return; }
     try {
-      const result = await api<{ data: { hearted: boolean; count: number } }>(`/api/public/dishes/${encodeURIComponent(dishId)}/heart`, { method: "POST", body: JSON.stringify(token ? { turnstile: token } : {}) });
+      const result = await api<{ data: { hearted: boolean; count: number } }>(`/api/public/dishes/${encodeURIComponent(dishId)}/heart`, { method: "POST", body: JSON.stringify({ turnstile: token }) });
       setFavourites((current) => { const next = new Set(current); if (result.data.hearted) next.add(dishId); else next.delete(dishId); return next; });
       setData((current) => current === null ? current : ({ ...current, dishes: current.dishes.map((dish) => dish.id === dishId ? { ...dish, heartCount: result.data.count } : dish) }));
       setSelected((current) => current?.id === dishId ? { ...current, heartCount: result.data.count } : current);

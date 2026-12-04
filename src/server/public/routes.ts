@@ -19,6 +19,7 @@ import { publicGames } from "../../shared/game-access";
 import { ADULT_GAME_KEYS, KIDS_GAME_KEYS } from "../../shared/constants";
 import { publicDailyRoutes } from "./daily";
 import { publicTriviaRoutes } from "./trivia";
+import { verifyTurnstile } from "./turnstile";
 
 type PublicEnvironment = { Bindings: Env };
 export const publicRoutes = new Hono<PublicEnvironment>();
@@ -26,12 +27,13 @@ publicRoutes.route("/", publicPremiumRoutes);
 publicRoutes.route("/", publicDailyRoutes);
 publicRoutes.route("/", publicTriviaRoutes);
 
-const DeviceBodySchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{22}$/u).optional() });
+const DeviceBodySchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{22}$/u).optional(), turnstile: z.string().min(1).max(2048) });
 const PublicEventSchema = z.strictObject({
   restaurant_slug: z.string().trim().min(1).max(100),
   card_code: z.string().regex(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{8}$/u),
   type: z.enum(["tap", "page_open", "menu_open", "heart", "quiz_done", "deal_view", "spin", "riddle", "trivia_start", "game_play"]),
   meta: z.record(z.string(), z.unknown()).nullable().optional(),
+  turnstile: z.string().min(1).max(2048),
 }).superRefine((event, context) => {
   if (event.type === "game_play") {
     const meta = event.meta ?? {};
@@ -49,6 +51,7 @@ const CoverPositionSchema = z.strictObject({ x: z.number().min(0).max(1), y: z.n
 publicRoutes.post("/device", async (context) => {
   const parsed = DeviceBodySchema.safeParse(await parseJson(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
+  if (!await verifyTurnstile(parsed.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return apiError("turnstile_failed", 403);
   const device = await issueOrResolveDevice(context.req.raw, context.env.DB, parsed.data.token);
   context.header("Set-Cookie", deviceCookie(device.token));
   context.header("Cache-Control", "private, no-store");
@@ -173,6 +176,7 @@ publicRoutes.get("/restaurants/:slug/wifi.svg", async (context) => {
 publicRoutes.post("/events", async (context) => {
   const parsed = PublicEventSchema.safeParse(await parseJson(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
+  if (!await verifyTurnstile(parsed.data.turnstile, context.req.header("cf-connecting-ip") ?? null, context.env.TURNSTILE_SECRET_KEY ?? "")) return apiError("turnstile_failed", 403);
   const device = await findDevice(context.req.raw, context.env.DB);
   if (device === null) return apiError("unauthorized", 401);
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
@@ -204,24 +208,16 @@ publicRoutes.post("/events", async (context) => {
   return context.json({ data: { recorded: true } }, 201);
 });
 
-export async function recordTap(request: Request, env: Env, code: string): Promise<{ location: string; cookie: string | null } | null> {
+export async function recordTap(env: Env, code: string): Promise<{ location: string; cookie: string | null } | null> {
   if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{8}$/u.test(code)) return null;
   const db = drizzle(env.DB, { schema: phaseOneSchema });
   const row = await db.select({ card: cards, restaurant: restaurants }).from(cards)
     .innerJoin(restaurants, eq(cards.restaurantId, restaurants.id)).where(and(eq(cards.code, code), eq(cards.status, "active"))).get();
   if (row === undefined) return null;
-  const device = await issueOrResolveDevice(request, env.DB);
-  const now = Date.now();
-  const prior = await env.DB.prepare("SELECT id FROM events WHERE device_id = ? AND type = 'tap' AND created_at >= ? LIMIT 1")
-    .bind(device.id, now - 5 * 60_000).first<{ id: string }>();
-  if (prior === null) {
-    await env.DB.prepare("INSERT INTO events (id, restaurant_id, card_id, device_id, type, meta, created_at) VALUES (?, ?, ?, ?, 'tap', NULL, ?)")
-      .bind(createUlid(now), row.restaurant.id, row.card.id, device.id, now).run();
-  }
   const location = new URL(`/r/${row.restaurant.slug}`, env.BASE_URL);
   location.searchParams.set("t", String(row.card.tableNumber));
   location.searchParams.set("c", row.card.code);
-  return { location: location.toString(), cookie: device.created ? deviceCookie(device.token) : null };
+  return { location: location.toString(), cookie: null };
 }
 
 const DeviceResponseSchema = z.object({ data: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{22}$/u) }) });

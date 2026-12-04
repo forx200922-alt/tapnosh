@@ -7,6 +7,18 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
   "vars": {
     "BASE_URL": "http://localhost:8787",
     "ENVIRONMENT": "local"
@@ -23,6 +35,10 @@
     {
       "binding": "MEDIA",
       "bucket_name": "tapnosh-media-local"
+    },
+    {
+      "binding": "BACKUPS",
+      "bucket_name": "tapnosh-backups-local"
     }
   ],
   "assets": {
@@ -63,6 +79,10 @@
         {
           "binding": "MEDIA",
           "bucket_name": "tapnosh-media-staging"
+        },
+        {
+          "binding": "BACKUPS",
+          "bucket_name": "tapnosh-backups-staging"
         }
       ],
       "vars": {
@@ -89,6 +109,10 @@
         {
           "binding": "MEDIA",
           "bucket_name": "tapnosh-media-prod"
+        },
+        {
+          "binding": "BACKUPS",
+          "bucket_name": "tapnosh-backups-prod"
         }
       ],
       "vars": {

@@ -20,6 +20,11 @@ export const TRIVIA_NICKNAMES = ["Spicy Falcon", "Lucky Biryani", "Sunny Samosa"
 export const MOST_LOVED_MIN_HEARTS = 5;
 export const MOST_LOVED_DISH_COUNT = 3;
 export const HEARTS_PER_MINUTE_LIMIT = 30;
+export const PUBLIC_API_DEFAULT_PER_MINUTE_LIMIT = 120;
+export const PUBLIC_API_RATE_WINDOW_MS = 60_000;
+export const PUBLIC_API_RATE_RETENTION_MS = 24 * 60 * 60 * 1000;
+export const EVENT_RETENTION_MONTHS = 12;
+export const EXPIRED_VOUCHER_RETENTION_DAYS = 30;
 
 export const SPIN_LIMIT_PER_DEVICE_DAY = 2;
 export const SPIN_LOCATION_MAX_ACCURACY_METERS = 100;

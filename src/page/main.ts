@@ -4,6 +4,7 @@ import { dictionaries, type Language } from "../shared/i18n";
 import type { OpeningHours, OpeningStatus } from "../shared/opening-hours";
 import { deriveTheme, type RestaurantTheme } from "../shared/theme";
 import { PremiumView } from "./premium-views";
+import { getTurnstileToken } from "./turnstile-token";
 import "../shared/styles.css";
 import "./page.css";
 import type { GamesEntry as GamesEntryType } from "./games/entry";
@@ -72,26 +73,26 @@ function App() {
   const load = async () => {
     setLoading(true); setError(false);
     try {
-      const savedDeviceToken = await loadStoredDeviceToken();
-      const device = await request<{ data: { token: string } }>("/api/public/device", { method: "POST", body: JSON.stringify(savedDeviceToken ? { token: savedDeviceToken } : {}) });
-      await persistDeviceToken(device.data.token);
-      if (!sessionStorage.getItem("tapnosh-ripple-played")) {
-        sessionStorage.setItem("tapnosh-ripple-played", "yes"); setShowRipple(true);
-        setTimeout(() => setShowRipple(false), 900);
-      }
       const suffix = new URLSearchParams();
       if (params.has("t")) suffix.set("t", params.get("t") ?? "");
       if (params.has("c")) suffix.set("c", params.get("c") ?? "");
       const query = suffix.size ? `?${suffix.toString()}` : "";
       const result = await request<{ data: PublicConfig | { status: "paused" } }>(`/api/public/restaurants/${encodeURIComponent(slug)}${query}`);
       setConfig(result.data);
-      const defaultLanguage = "restaurant" in result.data ? result.data.restaurant.defaultLanguage : "en";
+      if (!("restaurant" in result.data)) return;
+      const savedDeviceToken = await loadStoredDeviceToken();
+      const turnstile = await getTurnstileToken(result.data.turnstileSiteKey);
+      const device = await request<{ data: { token: string } }>("/api/public/device", { method: "POST", body: JSON.stringify({ ...(savedDeviceToken ? { token: savedDeviceToken } : {}), turnstile }) });
+      await persistDeviceToken(device.data.token);
+      if (!sessionStorage.getItem("tapnosh-ripple-played")) {
+        sessionStorage.setItem("tapnosh-ripple-played", "yes"); setShowRipple(true);
+        setTimeout(() => setShowRipple(false), 900);
+      }
+      const defaultLanguage = result.data.restaurant.defaultLanguage;
       const savedLanguage = localStorage.getItem("tapnosh-diner-language");
       setLanguage(savedLanguage === "en" || savedLanguage === "ur" ? savedLanguage : defaultLanguage === "ru" ? "ur" : "en");
-      if ("restaurant" in result.data) {
-        const cardCode = params.get("c");
-        if (cardCode) await sendEvent(device.data.token, { restaurant_slug: slug, card_code: cardCode, type: "page_open" });
-      }
+      const cardCode = params.get("c");
+      if (cardCode) await sendEvent(device.data.token, { restaurant_slug: slug, card_code: cardCode, type: "page_open" }, result.data.turnstileSiteKey);
     } catch { setError(true); }
     finally { setLoading(false); }
   };
@@ -164,7 +165,7 @@ function App() {
   const recordPremiumEvent = async (type: "menu_open" | "quiz_done") => {
     const cardCode = params.get("c");
     const deviceToken = localStorage.getItem("tapnosh-device-token");
-    if (cardCode && deviceToken) await sendEvent(deviceToken, { restaurant_slug: slug, card_code: cardCode, type });
+    if (cardCode && deviceToken) await sendEvent(deviceToken, { restaurant_slug: slug, card_code: cardCode, type }, page.turnstileSiteKey);
   };
 
   return h("main", { class: "diner-shell" },
@@ -173,14 +174,14 @@ function App() {
     gamesView && (GamesEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(GamesEntry, {
       t, lang: language, enabled: page.restaurant.gamesEnabled.filter((key): key is "snake" | "sky-shooter" | "block-drop" | "truth-dare" => ["snake", "sky-shooter", "block-drop", "truth-dare"].includes(key)) as ("snake" | "sky-shooter" | "block-drop" | "truth-dare")[],
       kids: hash === "kids" && page.restaurant.blocks.some((block) => block.key === "kids_corner"), theme: page.restaurant.theme.accent, photos: page.restaurant.gamePhotos, puzzlePhoto: page.restaurant.puzzlePhoto,
-      onHome: () => { location.hash = ""; }, onStart: (game) => { const cardCode = params.get("c"); const token = localStorage.getItem("tapnosh-device-token"); if (cardCode && token) void sendEvent(token, { restaurant_slug: slug, card_code: cardCode, type: "game_play", meta: { game } }); },
+      onHome: () => { location.hash = ""; }, onStart: (game) => { const cardCode = params.get("c"); const token = localStorage.getItem("tapnosh-device-token"); if (cardCode && token) void sendEvent(token, { restaurant_slug: slug, card_code: cardCode, type: "game_play", meta: { game } }, page.turnstileSiteKey); },
     })),
     dailyView && (DailyEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(DailyEntry, { view: hash as "spin" | "riddle", slug, language, t, siteKey: page.turnstileSiteKey, onBack: () => history.back() })),
     triviaView && (TriviaEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(TriviaEntry, { slug, table: page.restaurant.tableNumber, language, t, siteKey: page.turnstileSiteKey, onBack: () => history.back() })),
     hash === "wifi" && h(WifiView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
     hash === "pic_menu" && h(PicMenuView, { restaurant: page.restaurant, language, t, onBack: () => history.back() }),
-    hash === "privacy" && h(PlaceholderView, { title: t("privacy"), body: t("privacyPlaceholder"), t, onBack: () => history.back() }),
-    hash === "terms" && h(PlaceholderView, { title: t("terms"), body: t("termsPlaceholder"), t, onBack: () => history.back() }),
+    hash === "privacy" && h(PlaceholderView, { title: t("privacy"), body: t("privacyText"), t, onBack: () => history.back() }),
+    hash === "terms" && h(PlaceholderView, { title: t("terms"), body: t("termsText"), t, onBack: () => history.back() }),
     !premiumView && !gamesView && !dailyView && !triviaView && hash !== "wifi" && hash !== "pic_menu" && hash !== "privacy" && hash !== "terms" && h("div", { class: "diner-home" },
       h("section", { class: "diner-cover" },
         h("div", { class: "cover-skeleton" }),
@@ -322,8 +323,11 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   return result as T;
 }
 
-async function sendEvent(token: string, event: { restaurant_slug: string; card_code: string; type: string; meta?: { game: string } }) {
-  await fetch("/api/public/events", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(event), keepalive: true }).catch(() => undefined);
+async function sendEvent(token: string, event: { restaurant_slug: string; card_code: string; type: string; meta?: { game: string } }, siteKey: string) {
+  try {
+    const turnstile = await getTurnstileToken(siteKey);
+    await fetch("/api/public/events", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...event, turnstile }), keepalive: true });
+  } catch { /* Engagement events are best-effort and never block a game. */ }
 }
 
 async function persistDeviceToken(token: string) {
