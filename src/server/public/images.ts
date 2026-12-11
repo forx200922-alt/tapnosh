@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { createR2Storage } from "../lib/storage";
+import { createMediaStorage } from "../lib/storage";
 
 type ImageEnvironment = { Bindings: Env };
 export const publicImages = new Hono<ImageEnvironment>();
@@ -7,7 +7,7 @@ export const publicImages = new Hono<ImageEnvironment>();
 publicImages.get("/*", async (context) => {
   const key = context.req.param("*") ?? "";
   if (!isSafeImageKey(key)) return new Response(null, { status: 404 });
-  const object = await createR2Storage(context.env.MEDIA).get(key);
+  const object = await createMediaStorage(context.env).get(key);
   if (object === null || object.contentType === null || !object.contentType.startsWith("image/")) return new Response(null, { status: 404 });
   const headers = new Headers({
     "Content-Type": object.contentType,

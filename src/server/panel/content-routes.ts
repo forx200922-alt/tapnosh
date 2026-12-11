@@ -8,7 +8,7 @@ import { dayKey } from "../../shared/time";
 import { createUlid } from "../../shared/ids";
 import { en } from "../../shared/i18n/en";
 import { deals, paymentDetails, phaseOneSchema, picMenuImages, testimonials } from "../lib/schema";
-import { createR2Storage } from "../lib/storage";
+import { createMediaStorage, type Storage } from "../lib/storage";
 import { getPanelRestaurantAccess, isRestaurantKeyOwned } from "./access";
 import type { PanelEnvironment } from "./routes";
 
@@ -67,7 +67,7 @@ panelContentRoutes.delete("/:restaurantId/pic-menu/:imageId", async (context) =>
   const image = await db.select().from(picMenuImages).where(and(eq(picMenuImages.id, context.req.param("imageId")), eq(picMenuImages.restaurantId, access.restaurant.id))).get();
   if (image === undefined) return apiError("not_found", 404);
   await db.delete(picMenuImages).where(and(eq(picMenuImages.id, image.id), eq(picMenuImages.restaurantId, access.restaurant.id))).run();
-  const storage = createR2Storage(context.env.MEDIA);
+  const storage = createMediaStorage(context.env);
   await Promise.all([storage.delete(image.key480), storage.delete(image.key960)]);
   return context.json({ data: { deleted: true } });
 });
@@ -183,7 +183,7 @@ panelContentRoutes.put("/:restaurantId/deals/:dealId", async (context) => {
   if (old === undefined) return apiError("not_found", 404);
   const result = await db.update(deals).set({ ...parsed.data, updatedAt: new Date() }).where(and(eq(deals.id, context.req.param("dealId")), eq(deals.restaurantId, access.restaurant.id))).run();
   if (!result.meta.changes) return apiError("not_found", 404);
-  if (old.photoKey !== null && old.photoKey !== parsed.data.photoKey) await deleteDealPhoto(context.env.MEDIA, old.photoKey);
+  if (old.photoKey !== null && old.photoKey !== parsed.data.photoKey) await deleteDealPhoto(createMediaStorage(context.env), old.photoKey);
   return context.json({ data: { saved: true } });
 });
 
@@ -207,7 +207,7 @@ panelContentRoutes.delete("/:restaurantId/deals/:dealId", async (context) => {
   const deal = await db.select().from(deals).where(and(eq(deals.id, context.req.param("dealId")), eq(deals.restaurantId, access.restaurant.id))).get();
   if (deal === undefined) return apiError("not_found", 404);
   await db.delete(deals).where(and(eq(deals.id, deal.id), eq(deals.restaurantId, access.restaurant.id))).run();
-  if (deal.photoKey !== null) await deleteDealPhoto(context.env.MEDIA, deal.photoKey);
+  if (deal.photoKey !== null) await deleteDealPhoto(createMediaStorage(context.env), deal.photoKey);
   return context.json({ data: { deleted: true } });
 });
 
@@ -231,8 +231,7 @@ function validDealPhoto(key: string | null, restaurantId: string): boolean {
   return key === null || (key.startsWith(`restaurants/${restaurantId}/deal/`) && /^restaurants\/[A-Za-z0-9]+\/deal\/[A-Za-z0-9-]+$/u.test(key));
 }
 
-async function deleteDealPhoto(bucket: R2Bucket, baseKey: string): Promise<void> {
-  const storage = createR2Storage(bucket);
+async function deleteDealPhoto(storage: Storage, baseKey: string): Promise<void> {
   await Promise.all([480, 960].map((width) => storage.delete(`${baseKey}-${width}.webp`)));
 }
 

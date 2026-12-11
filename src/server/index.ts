@@ -81,6 +81,17 @@ app.get("/r/:slug/service-worker.js", async (context) => {
   return new Response(asset.body, { status: asset.status, headers });
 });
 
+app.get("/r/:slug/assets/:file", async (context) => {
+  const slug = context.req.param("slug");
+  const file = context.req.param("file");
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug) || !/^[A-Za-z0-9._-]+$/u.test(file)) return context.notFound();
+  const asset = await context.env.ASSETS.fetch(new URL(`/page/assets/${file}`, context.req.url));
+  if (!asset.ok) return context.notFound();
+  const headers = new Headers(asset.headers);
+  if (file.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
+  return new Response(asset.body, { status: asset.status, headers });
+});
+
 app.on(["GET", "POST"], "/api/auth/*", (context) => {
   const auth = createAuth(context.env);
   return auth.handler(context.req.raw);
@@ -90,7 +101,9 @@ app.all("*", async (context) => {
   const { pathname } = new URL(context.req.url);
   let assetPath = pathname;
 
-  if (pathname === "/" || pathname.startsWith("/r/") || pathname === "/privacy" || pathname === "/terms") {
+  if (pathname === "/") {
+    assetPath = "/landing/";
+  } else if (pathname.startsWith("/r/") || pathname === "/privacy" || pathname === "/terms") {
     assetPath = "/page/";
   } else if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     assetPath = pathname === "/admin" ? "/admin/" : pathname;

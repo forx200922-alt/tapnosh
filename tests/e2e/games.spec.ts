@@ -26,7 +26,7 @@ test("each game starts, pauses, and emits one game-name event on a phone viewpor
   page.on("request", (request) => { if (new URL(request.url()).pathname.startsWith("/api/")) observedApi.push(new URL(request.url()).pathname); });
   await mockPublicApi(page, events);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/r/phase-four");
+  await page.goto("/r/phase-four?c=ABCD1234");
   await expect(page.locator(".feature-section")).toBeVisible();
   await page.evaluate(() => new Promise<void>((resolve) => { void navigator.serviceWorker?.ready.then(() => { if (navigator.serviceWorker.controller) resolve(); else navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), { once: true }); }); if (!("serviceWorker" in navigator)) resolve(); }));
   await page.evaluate(() => { location.hash = "games"; });
@@ -39,22 +39,22 @@ test("each game starts, pauses, and emits one game-name event on a phone viewpor
     await expect(page.locator(selector)).toBeVisible();
     await expect(page.getByRole("button", { name: "Sound: Off" })).toBeVisible();
     await page.getByRole("button", { name: "Pause" }).click();
-    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
-    await page.getByRole("button", { name: "Resume" }).click();
+    await expect(page.locator(".game-pause-overlay").getByRole("button", { name: "Resume" })).toBeVisible();
+    await page.locator(".game-pause-overlay").getByRole("button", { name: "Resume" }).click();
     await page.getByRole("button", { name: "Home" }).click();
   }
-  await expect.poll(() => events.length).toBe(8);
-  expect(events).toHaveLength(8);
-  expect(events.map((event) => event.meta)).toEqual(games.map(([game]) => ({ game })));
-  expect(events.every((event) => event.type === "game_play")).toBe(true);
-  expect(observedApi.slice(2)).toEqual(Array(8).fill("/api/public/events"));
+  await expect.poll(() => events.filter((event) => event.type === "game_play").length).toBe(8);
+  const gameEvents = events.filter((event) => event.type === "game_play");
+  expect(gameEvents).toHaveLength(8);
+  expect(gameEvents.map((event) => event.meta)).toEqual(games.map(([game]) => ({ game })));
+  expect(observedApi.slice(3)).toEqual(Array(8).fill("/api/public/events"));
 });
 
 test("all game chunks and art remain playable offline after the first load", async ({ page, context }) => {
   const events: Array<Record<string, unknown>> = [];
   await mockPublicApi(page, events);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/r/phase-four");
+  await page.goto("/r/phase-four?c=ABCD1234");
   await expect(page.locator(".feature-section")).toBeVisible();
   await page.evaluate(() => new Promise<void>((resolve) => { void navigator.serviceWorker?.ready.then(() => { if (navigator.serviceWorker.controller) resolve(); else navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), { once: true }); }); if (!("serviceWorker" in navigator)) resolve(); }));
   await context.setOffline(true);

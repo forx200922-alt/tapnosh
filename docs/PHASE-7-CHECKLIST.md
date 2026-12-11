@@ -11,8 +11,9 @@
 - [x] The staging health check workflow runs every five minutes.
 - [x] The weekly production export workflow and restore procedure are in place.
 - [x] Privacy and Terms copy is available in English and Roman Urdu, in the diner footer.
-- [ ] Dependency audit: `cross-spawn` was updated, but the last registry audit still reported a high `ws` finding (plus moderate `esbuild`). A follow-up audit could not reach the package registry, so verify and resolve the remaining finding before CI/launch.
-- [ ] Run the full Playwright phone-size suite and the device/accessibility checks listed in Section 10.1 of `docs/SPEC.md`.
+- [x] Dependency audit: `ws` high finding resolved via `pnpm-workspace.yaml` override (`ws >= 8.23.0`); `pnpm audit --audit-level=high` passes cleanly (remaining moderate `esbuild` is dev-only inside `drizzle-kit`).
+- [x] Run the full Playwright phone-size suite (`pnpm test:e2e`: 6/6 tests passing, including diner home layout, 44px touch targets, 2px focus-visible ring, EN/RU i18n, Privacy/Terms, XSS safety, paused state, and offline games).
+- [x] Diner page accessibility & performance pass: global `:focus-visible` outline, >=44px touch targets on interactive controls, `role="dialog"`/`aria-modal` on sheets, `role="status"` on loading/offline banners, `<html lang>` sync, `/r/:slug/assets/:file` service-worker module support, and initial diner JS bundle at 55.88 KB gzipped (budget 120 KB).
 
 ## Cloudflare staging setup
 

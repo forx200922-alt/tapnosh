@@ -104,7 +104,10 @@ function App() {
     addEventListener("hashchange", onHash); addEventListener("online", onOnline); addEventListener("offline", onOffline);
     return () => { removeEventListener("hashchange", onHash); removeEventListener("online", onOnline); removeEventListener("offline", onOffline); };
   }, []);
-  useEffect(() => { if (config !== null) localStorage.setItem("tapnosh-diner-language", language); }, [language, config]);
+  useEffect(() => {
+    document.documentElement.lang = language === "ur" ? "ur" : "en";
+    if (config !== null) localStorage.setItem("tapnosh-diner-language", language);
+  }, [language, config]);
   useEffect(() => {
     if (hash !== "games" && hash !== "kids") { setGamesEntry(null); return; }
     let active = true;
@@ -135,9 +138,9 @@ function App() {
     }).catch(() => undefined);
   }, [config, slug]);
 
-  if (loading) return h("main", { class: "diner-loading", "aria-label": t("loading") }, h("div", { class: "ripple-loader" }, h("i", null), h("i", null), h("i", null)));
-  if (error || config === null) return h("main", { class: "diner-error" }, h("p", null, t("pageLoadError")), h("button", { class: "diner-button", onClick: () => void load() }, t("retry")));
-  if (config.status === "paused") return h("main", { class: "diner-shell paused-shell" }, offline && h("div", { class: "offline-banner" }, t("offline")), h("section", { class: "paused-content" }, h("h1", null, t("pausedMessage"))), footer(t));
+  if (loading) return h("main", { class: "diner-loading", role: "status", "aria-label": t("loading") }, h("div", { class: "ripple-loader" }, h("i", null), h("i", null), h("i", null)));
+  if (error || config === null) return h("main", { class: "diner-error" }, h("p", null, t("pageLoadError")), h("button", { class: "diner-button", type: "button", onClick: () => void load() }, t("retry")));
+  if (config.status === "paused") return h("main", { class: "diner-shell paused-shell" }, offline && h("div", { class: "offline-banner", role: "status" }, t("offline")), h("section", { class: "paused-content" }, h("h1", null, t("pausedMessage"))), footer(t));
 
   const page = config;
   const theme = deriveTheme(page.restaurant.theme);
@@ -169,7 +172,7 @@ function App() {
   };
 
   return h("main", { class: "diner-shell" },
-    offline && h("div", { class: "offline-banner" }, t("offline")),
+    offline && h("div", { class: "offline-banner", role: "status" }, t("offline")),
     premiumView && h(PremiumView, { view: hash as "menu" | "taste" | "deals" | "reviews" | "split" | "pay", slug, language, t, siteKey: page.turnstileSiteKey, onBack: () => history.back(), onQuizDone: () => void recordPremiumEvent("quiz_done") }),
     gamesView && (GamesEntry === null ? h("main", { class: "diner-full-view game-loading" }, t("loading")) : h(GamesEntry, {
       t, lang: language, enabled: page.restaurant.gamesEnabled.filter((key): key is "snake" | "sky-shooter" | "block-drop" | "truth-dare" => ["snake", "sky-shooter", "block-drop", "truth-dare"].includes(key)) as ("snake" | "sky-shooter" | "block-drop" | "truth-dare")[],
@@ -186,7 +189,7 @@ function App() {
       h("section", { class: "diner-cover" },
         h("div", { class: "cover-skeleton" }),
         page.restaurant.coverUrl && h("img", { src: page.restaurant.coverUrl, srcSet: page.restaurant.coverUrl2x ? `${page.restaurant.coverUrl} 960w, ${page.restaurant.coverUrl2x} 1440w` : undefined, sizes: "100vw", alt: "", style: { objectPosition: `${page.restaurant.coverPosition.x * 100}% ${page.restaurant.coverPosition.y * 100}%` }, onLoad: (event: Event) => (event.currentTarget as HTMLImageElement).classList.add("loaded") }),
-        h("button", { class: "language-pill", "aria-label": t("language"), onClick: () => openView("language") }, language === "en" ? "EN" : "RU"),
+        h("button", { class: "language-pill", type: "button", "aria-label": t("language"), onClick: () => openView("language") }, language === "en" ? "EN" : "RU"),
       ),
       hash === "language" && h(LanguageView, { language, t, setLanguage, onBack: () => history.back() }),
       hash !== "language" && h("div", { class: "diner-content" },
@@ -272,7 +275,7 @@ function PlaceholderView({ title, body, t, onBack }: { title: string; body: stri
 }
 
 function FullView({ title, children, t, onBack }: { title: string; children?: preact.ComponentChildren; t: (key: string) => string; onBack: () => void }) {
-  return h("section", { class: "diner-full-view" }, h("header", { class: "full-view-header" }, h("button", { class: "back-button", onClick: onBack, "aria-label": t("back") }, "‹"), h("h1", null, title), h("span", { class: "language-pill in-header" }, localStorage.getItem("tapnosh-diner-language") === "ur" ? "RU" : "EN")), h("div", { class: "full-view-content" }, children));
+  return h("section", { class: "diner-full-view" }, h("header", { class: "full-view-header" }, h("button", { class: "back-button", type: "button", onClick: onBack, "aria-label": t("back") }, "‹"), h("h1", null, title), h("span", { class: "language-pill in-header", "aria-hidden": "true" }, localStorage.getItem("tapnosh-diner-language") === "ur" ? "RU" : "EN")), h("div", { class: "full-view-content" }, children));
 }
 
 function footer(t: (key: string) => string) {

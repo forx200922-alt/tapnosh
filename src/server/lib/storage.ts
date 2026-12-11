@@ -22,6 +22,54 @@ export interface Storage {
   list(prefix?: string, cursor?: string, limit?: number): Promise<StorageList>;
 }
 
+export function createMediaStorage(env: { MEDIA?: R2Bucket; DB: D1Database }): Storage {
+  return env.MEDIA === undefined ? createD1Storage(env.DB) : createR2Storage(env.MEDIA);
+}
+
+export function createD1Storage(db: D1Database): Storage {
+  return {
+    async put(key, bytes, metadata) {
+      const etag = await digest(bytes);
+      await db.prepare(
+        "INSERT INTO media_objects (key, bytes, content_type, cache_control, etag, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET bytes = excluded.bytes, content_type = excluded.content_type, cache_control = excluded.cache_control, etag = excluded.etag, size = excluded.size, created_at = excluded.created_at",
+      ).bind(key, bytes, metadata.contentType, metadata.cacheControl ?? null, etag, bytes.byteLength, Date.now()).run();
+    },
+    async get(key) {
+      const row = await db.prepare(
+        "SELECT key, bytes, content_type, cache_control, etag, size FROM media_objects WHERE key = ?",
+      ).bind(key).first<{ key: string; bytes: ArrayBuffer | number[]; content_type: string; cache_control: string | null; etag: string; size: number }>();
+      if (row === null) return null;
+      const raw = row.bytes instanceof ArrayBuffer ? new Uint8Array(row.bytes) : new Uint8Array(row.bytes);
+      const bodyBytes = new Uint8Array(raw.byteLength);
+      bodyBytes.set(raw);
+      const body = new Blob([bodyBytes.buffer], { type: row.content_type }).stream() as ReadableStream<Uint8Array>;
+      return {
+        key: row.key,
+        body,
+        contentType: row.content_type,
+        cacheControl: row.cache_control,
+        etag: row.etag,
+        size: row.size,
+      };
+    },
+    async delete(key) {
+      await db.prepare("DELETE FROM media_objects WHERE key = ?").bind(key).run();
+    },
+    async list(prefix = "", cursor, limit = 1000) {
+      const rows = await db.prepare(
+        "SELECT key, size, etag FROM media_objects WHERE key LIKE ? AND (? IS NULL OR key > ?) ORDER BY key ASC LIMIT ?",
+      ).bind(`${prefix}%`, cursor ?? null, cursor ?? null, limit + 1).all<ListedObject>();
+      const items = rows.results.slice(0, limit);
+      const truncated = rows.results.length > limit;
+      return {
+        objects: items,
+        truncated,
+        cursor: truncated ? items.at(-1)?.key ?? null : null,
+      };
+    },
+  };
+}
+
 export function createR2Storage(bucket: R2Bucket): Storage {
   return {
     async put(key, bytes, metadata) {

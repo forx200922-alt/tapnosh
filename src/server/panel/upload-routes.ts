@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createUlid } from "../../shared/ids";
 import { en } from "../../shared/i18n/en";
 import { validateImageBytes } from "../../shared/image-validation";
-import { createR2Storage } from "../lib/storage";
+import { createMediaStorage } from "../lib/storage";
 import { getPanelRestaurantAccess } from "./access";
 import type { PanelEnvironment } from "./routes";
 
@@ -30,7 +30,7 @@ panelUploadRoutes.post("/", async (context) => {
   const baseKey = `restaurants/${restaurant.restaurant.id}/${kind}/${id}`;
   const key480 = `${baseKey}-480.webp`;
   const key960 = `${baseKey}-960.webp`;
-  const storage = createR2Storage(context.env.MEDIA);
+  const storage = createMediaStorage(context.env);
   try {
     await storage.put(key480, new Uint8Array(bytes480), { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" });
     await storage.put(key960, new Uint8Array(bytes960), { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" });

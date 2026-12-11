@@ -9,7 +9,7 @@ import { themeContrast } from "../../shared/theme";
 import { validateImageBytes } from "../../shared/image-validation";
 import { en } from "../../shared/i18n/en";
 import { accounts, phaseOneSchema, picMenuImages, restaurants } from "../lib/schema";
-import { createR2Storage } from "../lib/storage";
+import { createMediaStorage } from "../lib/storage";
 import type { AdminActor } from "./authentication";
 import { publicGames } from "../../shared/game-access";
 
@@ -116,7 +116,7 @@ websiteRoutes.post("/uploads", async (context) => {
   if (files.some(({ file }) => file === undefined) || (parsed.data.kind !== "cover" && parsed.data.w1440 !== undefined) || (parsed.data.kind === "cover" && parsed.data.w480 !== undefined)) return apiError("invalid_request", 400);
   if (files.some(({ file }) => file !== undefined && file.size > 3 * 1024 * 1024)) return apiError("invalid_image", 400);
 
-  const storage = createR2Storage(context.env.MEDIA);
+  const storage = createMediaStorage(context.env);
   const prefix = `restaurants/${restaurant.id}/${parsed.data.kind}`;
   const oldKeys: string[] = [];
   if (parsed.data.kind === "cover" || parsed.data.kind === "logo") {

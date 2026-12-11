@@ -2,6 +2,7 @@ import { createElement as h, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { dictionaries, type Language, type TranslationKey } from "../shared/i18n";
 import "../shared/styles.css";
+import "./admin.css";
 import { WebsiteEditor } from "./website-editor";
 
 type Screen = "dashboard" | "accounts" | "restaurants" | "cards" | "newCards";
@@ -46,9 +47,12 @@ function App() {
     h(Sidebar, { screen, setScreen, t, onSignOut: signOut }),
     h("main", { className: "admin-main" },
       h("header", { className: "admin-topbar" },
-        h("div", null, h("h1", { className: "text-2xl font-bold" }, t(screen === "newCards" ? "newCards" : screen)), h("p", { className: "text-sm text-ink-muted" }, t("overviewDescription"))),
-        h("select", { className: "admin-input", style: { width: 145 }, value: language, onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setLanguage(event.target.value as Language), "aria-label": "Language" },
+        h("div", { className: "admin-heading-group" }, h("h1", { className: "admin-page-title" }, t(screen === "newCards" ? "newCards" : screen)), h("p", { className: "admin-page-description" }, t("overviewDescription"))),
+        h("div", { className: "admin-topbar-actions" },
+          h("select", { className: "admin-input admin-language-select", value: language, onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setLanguage(event.target.value as Language), "aria-label": t("language") },
           h("option", { value: "en" }, t("languageEnglish")), h("option", { value: "ur" }, t("languageRomanUrdu"))),
+          h("button", { className: "admin-secondary admin-mobile-signout", onClick: signOut }, t("signOut")),
+        ),
       ),
       message && h("p", { className: "admin-card mb-4", role: "status" }, message),
       screen === "dashboard" && h(Dashboard, { t, onSelectAccount: (id: string) => { setAccountId(id); setScreen("accounts"); } }),
@@ -57,7 +61,7 @@ function App() {
       screen === "cards" && h(Cards, { t }),
       screen === "newCards" && h(NewCards, { t, setMessage, goToCards: () => setScreen("cards") }),
     ),
-    h("nav", { className: "admin-bottom-nav", "aria-label": t("dashboard") }, navScreens.map((item) => h("button", { key: item.key, className: "admin-nav-button", "aria-current": screen === item.key ? "page" : undefined, onClick: () => { setScreen(item.key); setAccountId(null); } }, t(item.label)))),
+    h("nav", { className: "admin-bottom-nav", "aria-label": t("adminNavigation") }, navScreens.map((item) => h("button", { key: item.key, className: "admin-nav-button", "aria-current": screen === item.key ? "page" : undefined, onClick: () => { setScreen(item.key); setAccountId(null); } }, t(item.label)))),
   );
 }
 
@@ -74,7 +78,7 @@ function Login({ t, language, setLanguage, onSuccess }: { t: (key: TranslationKe
     } catch { setError(t("invalidCredentials")); } finally { setBusy(false); }
   };
   return h("main", { className: "login-page" }, h("section", { className: "admin-card login-card" },
-    h("div", { className: "admin-topbar" }, h("strong", { className: "admin-brand", style: { color: "var(--navy)", padding: 0 } }, t("adminTitle")), h("select", { className: "admin-input", style: { width: 135 }, value: language, onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setLanguage(event.target.value as Language) }, h("option", { value: "en" }, "English"), h("option", { value: "ur" }, "Roman Urdu"))),
+    h("div", { className: "admin-topbar" }, h("strong", { className: "admin-brand", style: { color: "var(--navy)", padding: 0 } }, t("adminTitle")), h("select", { className: "admin-input", style: { width: 135 }, value: language, onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setLanguage(event.target.value as Language), "aria-label": t("language") }, h("option", { value: "en" }, t("languageEnglish")), h("option", { value: "ur" }, t("languageRomanUrdu")))),
     h("h1", { className: "text-2xl font-bold mb-6" }, t("loginTitle")),
     h("form", { onSubmit: (event: React.FormEvent) => void submit(event) },
       h(Field, { label: t("username"), value: username, onChange: setUsername, autoComplete: "username" }),
@@ -86,9 +90,9 @@ function Login({ t, language, setLanguage, onSuccess }: { t: (key: TranslationKe
 }
 
 function Sidebar({ screen, setScreen, t, onSignOut }: { screen: Screen; setScreen: (screen: Screen) => void; t: (key: TranslationKey) => string; onSignOut: () => void }) {
-  return h("aside", { className: "admin-sidebar" }, h("div", { className: "admin-brand" }, t("adminTitle")),
-    ...navScreens.map((item) => h("button", { key: item.key, className: "admin-nav-button", "aria-current": screen === item.key ? "page" : undefined, onClick: () => setScreen(item.key) }, t(item.label))),
-    h("button", { className: "admin-nav-button mt-auto", onClick: onSignOut }, t("signOut")),
+  return h("aside", { className: "admin-sidebar" }, h("div", { className: "admin-brand" }, h("span", { className: "admin-brand-mark", "aria-hidden": true }, "T"), h("span", { className: "admin-brand-name" }, t("adminTitle"))),
+    h("nav", { className: "admin-sidebar-nav", "aria-label": t("adminNavigation") }, ...navScreens.map((item) => h("button", { key: item.key, className: "admin-nav-button", "data-screen": item.key, "aria-current": screen === item.key ? "page" : undefined, onClick: () => setScreen(item.key) }, t(item.label)))),
+    h("button", { className: "admin-nav-button admin-sidebar-signout", onClick: onSignOut }, t("signOut")),
   );
 }
 
@@ -98,9 +102,32 @@ function Dashboard({ t, onSelectAccount }: { t: (key: TranslationKey) => string;
   useEffect(() => { void request<{ data: DashboardData }>("/api/admin/dashboard").then((result) => setData(result.data)).catch(() => setError(t("dashboardLoadError"))); }, [t]);
   if (error) return h("p", { role: "alert" }, error);
   if (!data) return h("p", null, t("loadingDashboard"));
-  const stats: Array<[TranslationKey, number]> = [["cardsCreated", data.cards_total], ["activeCards", data.cards_active], ["accountsPaid", data.paid_count], ["accountsUnpaid", data.unpaid_count], ["inTrial", data.trials_count], ["pausedAccounts", data.paused_count]];
-  return h("div", { className: "space-y-6" }, h("section", { className: "admin-grid" }, ...stats.map(([label, value]) => h("article", { key: label, className: "admin-card" }, h("div", { className: "admin-stat-label" }, t(label)), h("div", { className: "admin-stat-value" }, String(value))))),
-    h("section", { className: "admin-card" }, h("h2", { className: "text-lg font-bold mb-4" }, t("dashboardDueLabel")), data.due_next_7_days.length ? h("ul", { className: "space-y-2" }, ...data.due_next_7_days.map((item) => h("li", { key: item.id }, h("button", { className: "underline", onClick: () => onSelectAccount(item.id) }, `${item.business_name} · ${item.paid_until}`)))) : h("p", { className: "text-ink-muted" }, t("noRecords"))),
+  const stats: Array<{ label: TranslationKey; value: number; tone: string }> = [
+    { label: "cardsCreated", value: data.cards_total, tone: "neutral" },
+    { label: "activeCards", value: data.cards_active, tone: "success" },
+    { label: "accountsPaid", value: data.paid_count, tone: "success" },
+    { label: "accountsUnpaid", value: data.unpaid_count, tone: "warning" },
+    { label: "inTrial", value: data.trials_count, tone: "trial" },
+    { label: "pausedAccounts", value: data.paused_count, tone: "danger" },
+  ];
+  return h("div", { className: "dashboard-layout" },
+    h("section", { className: "admin-grid dashboard-stat-grid", "aria-label": t("dashboardMetrics") },
+      ...stats.map(({ label, value, tone }) => h("article", { key: label, className: "admin-card dashboard-stat-card", "data-tone": tone },
+        h("div", { className: "admin-stat-label" }, t(label)),
+        h("div", { className: "admin-stat-value" }, String(value)),
+      )),
+    ),
+    h("section", { className: "admin-card dashboard-due-panel" },
+      h("div", { className: "dashboard-section-heading" }, h("div", null, h("p", { className: "dashboard-section-kicker" }, t("dueNextSevenDays")), h("h2", null, t("dashboardDueLabel"))), h("span", { className: "dashboard-due-count" }, String(data.due_next_7_days.length))),
+      data.due_next_7_days.length
+        ? h("ul", { className: "dashboard-due-list" }, ...data.due_next_7_days.map((item) => h("li", { key: item.id },
+          h("button", { className: "dashboard-due-row", onClick: () => onSelectAccount(item.id) },
+            h("span", { className: "dashboard-due-name" }, item.business_name),
+            h("span", { className: "dashboard-due-date" }, h("span", null, t("paidUntil")), h("time", { dateTime: item.paid_until }, item.paid_until)),
+          ),
+        )))
+        : h("p", { className: "dashboard-empty" }, t("noRecords")),
+    ),
   );
 }
 
