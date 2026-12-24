@@ -1,41 +1,268 @@
 import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { loseLife, readBest, saveBest, waveEnemyCount } from "./logic";
+import { playSfx } from "./sfx";
 import type { GameProps } from "./entry";
 import { GAME_CONSTANTS } from "../../shared/constants";
-type Dot = { x: number; y: number };
-export function Game({ t, paused, sound }: GameProps) {
-  const ref = useRef<HTMLCanvasElement>(null); const ship = useRef(0.5);
-  const [score, setScore] = useState(0); const [best, setBest] = useState(() => readBest("sky-shooter")); const [lives, setLives] = useState<number>(GAME_CONSTANTS.shooterLives); const [wave, setWave] = useState(1); const [enemies, setEnemies] = useState<Dot[]>(() => seed(waveEnemyCount(1))); const [bullets, setBullets] = useState<Dot[]>([]); const [over, setOver] = useState(false);
-  const touch = (event: TouchEvent) => { const rect = ref.current?.getBoundingClientRect(); const p = event.touches[0]; if (rect && p) ship.current = Math.max(0.05, Math.min(0.95, (p.clientX - rect.left) / rect.width)); };
-  useEffect(() => {
-    const canvas = ref.current; const ctx = canvas?.getContext("2d"); if (!canvas || !ctx || over || paused) return;
-    let lastShot = 0; let last = 0; let frame = 0;
-    const draw = (time: number) => {
-      if (time - last < 1000 / GAME_CONSTANTS.shooterFrameCap) { frame = requestAnimationFrame(draw); return; }
-      last = time; ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#0E1A2B"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#F0B54A"; ctx.beginPath(); ctx.moveTo(ship.current * canvas.width, canvas.height - 38); ctx.lineTo(ship.current * canvas.width - 13, canvas.height - 8); ctx.lineTo(ship.current * canvas.width + 13, canvas.height - 8); ctx.fill();
-      ctx.fillStyle = "#D99A2B"; bullets.forEach((b) => ctx.fillRect(b.x * canvas.width - 2, b.y * canvas.height, 4, 12));
-      ctx.fillStyle = "#E8C280"; enemies.forEach((e) => ctx.fillRect(e.x * canvas.width - 9, e.y * canvas.height, 18, 14));
-      frame = requestAnimationFrame(draw);
+
+type Enemy = { x: number; y: number; hp: number; vx: number; kind: "normal" | "armored" | "scout" };
+type Bullet = { x: number; y: number };
+type PowerUp = { x: number; y: number; kind: "rapid" | "shield" };
+type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string };
+type Star = { x: number; y: number; s: number; sp: number };
+
+function seedWave(wave: number): Enemy[] {
+  const count = waveEnemyCount(wave);
+  return Array.from({ length: count }, (_, idx) => {
+    const armored = wave >= 2 && idx % 5 === 0;
+    const scout = wave >= 3 && !armored && idx % 4 === 1;
+    return {
+      x: 0.1 + (idx % 7) * 0.13,
+      y: 0.06 + Math.floor(idx / 7) * 0.075,
+      hp: armored ? 2 : 1,
+      vx: scout ? (idx % 2 === 0 ? 0.004 : -0.004) : 0,
+      kind: armored ? "armored" : scout ? "scout" : "normal",
     };
-    frame = requestAnimationFrame(draw);
-    const timer = window.setInterval(() => {
-      setBullets((old) => { const next = old.filter((bullet) => bullet.y > 0).map((bullet) => ({ ...bullet, y: bullet.y - 0.025 }));
-        setEnemies((oldEnemies) => {
-          let remaining = oldEnemies.map((enemy) => ({ ...enemy, y: enemy.y + 0.0025 }));
-          for (const bullet of next) { const hit = remaining.findIndex((enemy) => Math.abs(enemy.x - bullet.x) < 0.035 && Math.abs(enemy.y - bullet.y) < 0.05); if (hit >= 0) { remaining = remaining.filter((_, index) => index !== hit); setScore((value) => { const scoreValue = value + GAME_CONSTANTS.shooterEnemyPoints; setBest((currentBest) => Math.max(currentBest, saveBest("sky-shooter", scoreValue))); return scoreValue; }); if (sound) beep(); } }
-          const passed = remaining.some((enemy) => enemy.y > 0.9); if (passed) { setLives((value) => { const result = loseLife(value); if (result.gameOver) setOver(true); return result.lives; }); remaining = remaining.filter((enemy) => enemy.y <= 0.9); }
-          if (remaining.length === 0) { setWave((value) => { const nextWave = value + 1; setEnemies(seed(waveEnemyCount(nextWave))); return nextWave; }); return []; }
-          return remaining;
-        }); return next;
-      });
-    }, 50);
-    const shooting = window.setInterval(() => { if (Date.now() - lastShot >= GAME_CONSTANTS.shooterFireMs) { lastShot = Date.now(); setBullets((values) => [...values, { x: ship.current, y: 0.87 }]); } }, 40);
-    return () => { cancelAnimationFrame(frame); clearInterval(timer); clearInterval(shooting); };
-  }, [enemies.length, paused, over, sound]);
-  return h("section", { class: "game-play" }, h("p", { class: "game-stats" }, `${t("gameScore")}: ${score} · ${t("gameBest")}: ${best} · ${t("gameLives")}: ${lives} · ${t("gameLevel")}: ${wave}`), h("canvas", { class: "shooter-canvas", width: 320, height: 520, ref, onTouchMove: touch, onPointerMove: (event: PointerEvent) => { const rect = ref.current?.getBoundingClientRect(); if (rect) ship.current = Math.max(0.05, Math.min(0.95, (event.clientX - rect.left) / rect.width)); } }), over && h("strong", { class: "game-result" }, t("gameFinished")));
+  });
 }
-function seed(count: number): Dot[] { return Array.from({ length: count }, (_, index) => ({ x: 0.08 + (index % 7) * 0.14, y: 0.06 + Math.floor(index / 7) * 0.08 })); }
-function beep() { try { const context = new AudioContext(); const oscillator = context.createOscillator(); oscillator.connect(context.destination); oscillator.frequency.value = 660; oscillator.start(); oscillator.stop(context.currentTime + 0.03); oscillator.onended = () => void context.close(); } catch { /* Audio is optional. */ } }
+
+export function Game({ t, paused, sound }: GameProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const shipRef = useRef(0.5);
+  const [score, setScore] = useState(0);
+  const [best, setBest] = useState(() => readBest("sky-shooter"));
+  const [lives, setLives] = useState<number>(GAME_CONSTANTS.shooterLives);
+  const [wave, setWave] = useState(1);
+  const [over, setOver] = useState(false);
+  const [runId, setRunId] = useState(0);
+
+  const stateRef = useRef({
+    enemies: seedWave(1),
+    bullets: [] as Bullet[],
+    powerUps: [] as PowerUp[],
+    particles: [] as Particle[],
+    stars: Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 1.8, sp: 0.001 + Math.random() * 0.003 })) as Star[],
+    score: 0,
+    lives: GAME_CONSTANTS.shooterLives as number,
+    wave: 1,
+    rapidUntil: 0,
+    shieldUntil: 0,
+    lastShot: 0,
+  });
+
+  const resetGame = (startWave = 1) => {
+    stateRef.current = {
+      enemies: seedWave(startWave),
+      bullets: [],
+      powerUps: [],
+      particles: [],
+      stars: stateRef.current.stars,
+      score: 0,
+      lives: GAME_CONSTANTS.shooterLives,
+      wave: startWave,
+      rapidUntil: 0,
+      shieldUntil: 0,
+      lastShot: 0,
+    };
+    shipRef.current = 0.5;
+    setScore(0);
+    setLives(GAME_CONSTANTS.shooterLives);
+    setWave(startWave);
+    setOver(false);
+    setRunId((n) => n + 1);
+  };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || over || paused) return;
+
+    let last = 0;
+    let frame = 0;
+
+    const burst = (x: number, y: number, color: string) => {
+      for (let i = 0; i < 8; i += 1) {
+        const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.5;
+        stateRef.current.particles.push({ x, y, vx: Math.cos(a) * 0.006, vy: Math.sin(a) * 0.006, life: 1, color });
+      }
+    };
+
+    const loop = (now: number) => {
+      if (now - last < 1000 / GAME_CONSTANTS.shooterFrameCap) {
+        frame = requestAnimationFrame(loop);
+        return;
+      }
+      last = now;
+      const st = stateRef.current;
+      const fireInterval = now < st.rapidUntil ? 130 : GAME_CONSTANTS.shooterFireMs;
+      if (now - st.lastShot >= fireInterval) {
+        st.lastShot = now;
+        st.bullets.push({ x: shipRef.current, y: 0.87 });
+        playSfx(sound, "shoot");
+      }
+
+      // Move stars
+      for (const star of st.stars) {
+        star.y += star.sp;
+        if (star.y > 1) { star.y = 0; star.x = Math.random(); }
+      }
+
+      // Move bullets
+      st.bullets = st.bullets.filter((b) => b.y > -0.02).map((b) => ({ ...b, y: b.y - 0.018 }));
+
+      // Move enemies & check hits
+      const speedY = 0.0011 + st.wave * 0.00018;
+      const nextEnemies: Enemy[] = [];
+      for (const enemy of st.enemies) {
+        const ex = enemy.x + enemy.vx;
+        let evx = enemy.vx;
+        if (ex < 0.06 || ex > 0.94) evx = -evx;
+        const ey = enemy.y + speedY;
+
+        let hp = enemy.hp;
+        for (let bi = st.bullets.length - 1; bi >= 0; bi -= 1) {
+          const b = st.bullets[bi];
+          if (b && Math.abs(ex - b.x) < 0.042 && Math.abs(ey - b.y) < 0.036) {
+            st.bullets.splice(bi, 1);
+            hp -= 1;
+            break;
+          }
+        }
+
+        if (hp <= 0) {
+          const pts = enemy.kind === "armored" ? 25 : GAME_CONSTANTS.shooterEnemyPoints;
+          st.score += pts;
+          setScore(st.score);
+          setBest((prev) => Math.max(prev, saveBest("sky-shooter", st.score)));
+          burst(ex, ey, enemy.kind === "armored" ? "#F0B54A" : "#38BDF8");
+          playSfx(sound, "hit");
+          if (Math.random() < 0.12) {
+            st.powerUps.push({ x: ex, y: ey, kind: Math.random() < 0.5 ? "rapid" : "shield" });
+          }
+        } else if (ey > 0.9) {
+          if (now >= st.shieldUntil) {
+            const res = loseLife(st.lives);
+            st.lives = res.lives;
+            setLives(res.lives);
+            playSfx(sound, "over");
+            if (res.gameOver) {
+              setOver(true);
+              return;
+            }
+          }
+        } else {
+          nextEnemies.push({ ...enemy, x: ex, y: ey, hp, vx: evx });
+        }
+      }
+      st.enemies = nextEnemies;
+
+      // Power-ups
+      st.powerUps = st.powerUps.filter((pu) => {
+        pu.y += 0.005;
+        if (Math.abs(pu.x - shipRef.current) < 0.07 && Math.abs(pu.y - 0.9) < 0.06) {
+          if (pu.kind === "rapid") st.rapidUntil = now + 6000;
+          else st.shieldUntil = now + 6000;
+          playSfx(sound, "level");
+          return false;
+        }
+        return pu.y < 1;
+      });
+
+      if (st.enemies.length === 0) {
+        st.wave += 1;
+        setWave(st.wave);
+        st.enemies = seedWave(st.wave);
+        playSfx(sound, "level");
+      }
+
+      // Draw
+      const w = canvas.width;
+      const hPx = canvas.height;
+      ctx.fillStyle = "#0B1424";
+      ctx.fillRect(0, 0, w, hPx);
+
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      for (const star of st.stars) ctx.fillRect(star.x * w, star.y * hPx, star.s, star.s);
+
+      // Shield ring
+      const sx = shipRef.current * w;
+      if (now < st.shieldUntil) {
+        ctx.strokeStyle = "#34D399";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, hPx - 24, 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Ship + thruster
+      ctx.fillStyle = now < st.rapidUntil ? "#38BDF8" : "#F0B54A";
+      ctx.beginPath();
+      ctx.moveTo(sx, hPx - 42);
+      ctx.lineTo(sx - 15, hPx - 10);
+      ctx.lineTo(sx, hPx - 17);
+      ctx.lineTo(sx + 15, hPx - 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bullets
+      ctx.fillStyle = now < st.rapidUntil ? "#7DD3FC" : "#FDE68A";
+      for (const b of st.bullets) ctx.fillRect(b.x * w - 2, b.y * hPx, 4, 12);
+
+      // Enemies
+      for (const e of st.enemies) {
+        ctx.fillStyle = e.kind === "armored" ? (e.hp > 1 ? "#F59E0B" : "#FDE68A") : e.kind === "scout" ? "#FB7185" : "#E8C280";
+        ctx.beginPath();
+        ctx.roundRect(e.x * w - 11, e.y * hPx - 8, 22, 16, 5);
+        ctx.fill();
+      }
+
+      // Power-ups
+      for (const pu of st.powerUps) {
+        ctx.fillStyle = pu.kind === "rapid" ? "#38BDF8" : "#34D399";
+        ctx.beginPath();
+        ctx.arc(pu.x * w, pu.y * hPx, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Particles
+      st.particles = st.particles
+        .map((p) => ({ ...p, x: p.x + p.vx, y: p.y + p.vy, life: p.life - 0.06 }))
+        .filter((p) => p.life > 0);
+      for (const p of st.particles) {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x * w - 2, p.y * hPx - 2, 4, 4);
+      }
+      ctx.globalAlpha = 1;
+
+      frame = requestAnimationFrame(loop);
+    };
+
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [over, paused, sound, runId]);
+
+  const moveShip = (clientX: number) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (rect) shipRef.current = Math.max(0.06, Math.min(0.94, (clientX - rect.left) / rect.width));
+  };
+
+  return h("section", { class: "game-play" },
+    h("p", { class: "game-stats" }, `${t("gameScore")}: ${score} · ${t("gameBest")}: ${best} · ${t("gameLives")}: ${lives} · ${t("gameLevel")}: ${wave}`),
+    h("div", { class: "game-controls" }, ...([1, 2, 3] as const).map((lvl) =>
+      h("button", { key: lvl, class: `game-secondary${wave === lvl ? " selected" : ""}`, onClick: () => resetGame(lvl) }, `${t("gameLevel")} ${lvl}`),
+    )),
+    h("canvas", {
+      ref: canvasRef,
+      class: "shooter-canvas",
+      width: 320,
+      height: 500,
+      onTouchMove: (e: TouchEvent) => { const p = e.touches[0]; if (p) moveShip(p.clientX); },
+      onPointerMove: (e: PointerEvent) => moveShip(e.clientX),
+    }),
+    over && h("div", { class: "game-result" },
+      h("strong", null, t("gameFinished")),
+      h("button", { class: "game-primary", onClick: () => resetGame(1) }, t("gameNew")),
+    ),
+  );
+}

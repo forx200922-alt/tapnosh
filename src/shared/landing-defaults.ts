@@ -1,0 +1,190 @@
+import type { LandingContent } from "./schemas/landing";
+
+export const DEFAULT_LANDING_CONTENT: LandingContent = {
+  hero: {
+    kicker: "Smart NFC table cards for restaurants",
+    headline: "One tap on every table. Your whole restaurant in your guest's hand.",
+    subheadline: "Menu, Google reviews, Wi-Fi, games, and daily spin — opened in seconds with zero apps to download.",
+    primaryCtaLabel: "Start 7-day free trial",
+    secondaryCtaLabel: "WhatsApp us",
+    cardTagline: "Ustaad / Enjoy kar!",
+    cardTableLabel: "Table No. 001",
+    demoRestaurantName: "Zaiqa House",
+    demoRestaurantTagline: "Charcoal grill & chai · Fictional demo",
+    demoButtons: ["Menu", "Google Review", "Games", "Daily Spin", "Wi-Fi"],
+    demoCoverKey: null,
+    demoLogoKey: null,
+  },
+  howItWorks: {
+    enabled: true,
+    title: "How Tapnosh works on your tables",
+    subtitle: "No apps, no paper reprints, no confusion. Guests tap once and everything opens right away.",
+    steps: [
+      {
+        number: "01",
+        title: "Place one card per table",
+        description: "We program and deliver custom Tapnosh NFC + QR cards ready for every table in your restaurant.",
+        icon: "nfc",
+      },
+      {
+        number: "02",
+        title: "Your diner taps or scans",
+        description: "Any smartphone taps the card (or scans the QR backup) in under a second — no app install needed.",
+        icon: "tap",
+      },
+      {
+        number: "03",
+        title: "Your digital page opens",
+        description: "Guests browse your menu, connect to Wi-Fi, leave a Google review, or spin to win while they wait.",
+        icon: "smartphone",
+      },
+    ],
+  },
+  features: {
+    enabled: true,
+    title: "Everything a table needs, built to bring guests back",
+    subtitle: "Turn waiting time into orders, reviews, and repeat visits.",
+    items: [
+      {
+        id: "branding",
+        title: "Your Brand Front & Centre",
+        benefit: "Your logo, cover photo, opening hours, location, and social links on a fast, mobile-first page.",
+        icon: "palette",
+      },
+      {
+        id: "menu",
+        title: "Digital & Photo Menu",
+        benefit: "Searchable dishes with photos, best-seller badges, hearts, and instant sold-out toggles — zero reprinting.",
+        icon: "utensils",
+      },
+      {
+        id: "google-reviews",
+        title: "One-Tap Google Reviews",
+        benefit: "Catch happy diners right at the table and send them straight to your Google review page.",
+        icon: "star",
+      },
+      {
+        id: "games",
+        title: "Games & Kids' Corner",
+        benefit: "Keep families and groups entertained while food is prepared — safe, ad-free games for kids and adults.",
+        icon: "gamepad",
+      },
+      {
+        id: "daily-spin",
+        title: "Daily Spin & Vouchers",
+        benefit: "Reward in-restaurant diners with instant spin prizes and staff-verified vouchers that drive repeat visits.",
+        icon: "gift",
+      },
+      {
+        id: "wifi",
+        title: "One-Tap Wi-Fi",
+        benefit: "Let guests copy or scan your Wi-Fi password in one tap instead of asking your staff every ten minutes.",
+        icon: "wifi",
+      },
+      {
+        id: "find-your-taste",
+        title: "Find Your Taste Quiz",
+        benefit: "Indecisive diners answer four quick taps and get three tailored dish recommendations from your menu.",
+        icon: "sparkles",
+      },
+    ],
+  },
+  whyLoveIt: {
+    enabled: true,
+    title: "Why restaurant owners love Tapnosh",
+    subtitle: "Built for busy kitchens and owners who want results without technical headaches.",
+    items: [
+      {
+        id: "more-reviews",
+        title: "More 5-star Google reviews",
+        description: "Guests review you while they are still smiling at the table, boosting your local search ranking.",
+        icon: "trending",
+      },
+      {
+        id: "repeat-visits",
+        title: "More repeat visits",
+        description: "Daily Spin vouchers, streaks, and table games give diners a fun reason to choose your place again.",
+        icon: "users",
+      },
+      {
+        id: "no-reprinting",
+        title: "Never reprint a menu again",
+        description: "Mark a dish sold out, launch a weekend deal, or adjust items in seconds without calling a printer.",
+        icon: "refresh",
+      },
+      {
+        id: "own-panel",
+        title: "Update from your own panel",
+        description: "Edit dishes, Wi-Fi, hours, and deals right from your phone — or ask our team to help anytime.",
+        icon: "sliders",
+      },
+    ],
+  },
+  getStarted: {
+    enabled: true,
+    title: "Try Tapnosh on your own tables",
+    subtitle: "Start with a 7-day free trial using a live demo card tailored to your restaurant's menu and branding.",
+    primaryCtaLabel: "Start 7-day free trial",
+    secondaryCtaLabel: "WhatsApp us",
+    note: "We discuss your table count and recommend the right setup directly on WhatsApp.",
+  },
+  faq: {
+    enabled: true,
+    title: "Common questions from restaurant owners",
+    subtitle: "Clear answers before you put Tapnosh on your tables.",
+    items: [
+      {
+        id: "setup-time",
+        question: "How fast can my restaurant go live?",
+        answer: "Your digital page and sample setup are ready within 2 days. Just send us your menu and logo on WhatsApp and we handle the rest.",
+      },
+      {
+        id: "who-edits",
+        question: "Who edits the menu, deals, and Wi-Fi password?",
+        answer: "You get your own simple Restaurant Panel that works right from your phone, so you can update dishes, availability, deals, and Wi-Fi anytime.",
+      },
+      {
+        id: "stop-paying",
+        question: "What happens if I decide to pause or stop?",
+        answer: "There is no long-term lock-in on monthly plans. Your page stays live until the end of your current period, and pauses cleanly afterwards.",
+      },
+      {
+        id: "card-ownership",
+        question: "Who owns the NFC table cards?",
+        answer: "On subscription plans, the NFC cards remain Tapnosh property so we can replace, reprogram, or update them for you whenever needed.",
+      },
+    ],
+  },
+  finalCta: {
+    enabled: true,
+    title: "Ready to upgrade every table?",
+    subtitle: "Message us on WhatsApp and we will set up your 7-day free trial within 2 days.",
+    primaryCtaLabel: "Start 7-day free trial",
+    secondaryCtaLabel: "WhatsApp us",
+  },
+  contact: {
+    whatsappNumber: "+923328892209",
+    whatsappUrl: "https://wa.me/923328892209",
+    trialWhatsappUrl: "https://wa.me/923328892209?text=Hi%20Tapnosh!%20I%20would%20like%20to%20start%20my%207-day%20free%20trial.",
+    stickyCtaLabel: "Start 7-day free trial",
+    stickyWhatsappLabel: "WhatsApp",
+  },
+  footer: {
+    copyrightText: "© Tapnosh",
+    poweredByPrefix: "Powered by",
+    craftivanceLabel: "Craftivance",
+    craftivanceUrl: "https://www.instagram.com/craftivance/",
+  },
+  sectionOrder: [
+    "howItWorks",
+    "features",
+    "whyLoveIt",
+    "getStarted",
+    "faq",
+    "finalCta",
+  ],
+  seo: {
+    title: "Tapnosh | Smart NFC Table Cards for Restaurants",
+    description: "One NFC card on every table opens your restaurant's digital menu, Google reviews, Wi-Fi, games, and daily spin. Start your 7-day free trial.",
+  },
+};

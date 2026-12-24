@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- index.html - Jochen Voss's sliding picture puzzle, locally adapted by Tapnosh on 2026-12-20.
+  -- Copyright 2010 Jochen Voss <voss@seehuhn.de>
+  -- https://seehuhn.de/pages/webpuzzle
+  --
+  -- This program is free software: you can redistribute it and/or modify
+  -- it under the terms of the GNU Affero General Public License as published by
+  -- the Free Software Foundation, either version 3 of the License, or
+  -- (at your option) any later version.
+  --
+  -- This program is distributed in the hope that it will be useful,
+  -- but WITHOUT ANY WARRANTY; without even the implied warranty of
+  -- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  -- GNU Affero General Public License for more details.
+  --
+  -- The complete corresponding source is available in source.tar.gz.
+  -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title data-i18n="title">Sliding Picture Puzzle</title>
+  <link rel="stylesheet" href="puzzle.css">
+  <script defer src="locale.js"></script>
+  <script type="module" src="puzzle.js"></script>
+</head>
+<body>
+  <div id="title" class="infobox">
+    <h1 data-i18n="title">Sliding Picture Puzzle</h1>
+    <p data-i18n="instructions">Slide the pieces into place to reveal the food picture.</p>
+    <p class="entry"><a href="#play" data-i18n="start">Start the game</a></p>
+    <p data-i18n="attribution">Original puzzle by Jochen Voss. Tapnosh adapted it for this game page.</p>
+    <p data-i18n="modificationDate">Tapnosh version modified on December 20, 2026.</p>
+  </div>
+  <div id="play" hidden>
+    <img src="food-1.svg" id="puzzle" alt="Food picture puzzle">
+  </div>
+  <div id="credits" class="infobox" hidden>
+    <h1 data-i18n="credits">Credits</h1>
+    <p data-i18n="attribution">Original puzzle by Jochen Voss. Tapnosh adapted it for this game page.</p>
+    <p data-i18n="modificationDate">Tapnosh version modified on December 20, 2026.</p>
+    <p data-i18n="changes">This version uses Tapnosh food illustrations and styling. The original photographs and music are not included.</p>
+    <p><a href="source.tar.gz" data-i18n="source">Download complete source code</a></p>
+    <p><a href="COPYING" data-i18n="license">Read the GNU AGPL v3 license</a></p>
+    <p class="entry"><a href="#play" data-i18n="playAgain">Play again</a></p>
+  </div>
+  <div id="copying" class="infobox" hidden>
+    <h1 data-i18n="license">GNU AGPL v3 license</h1>
+    <p data-i18n="licenseCopy">This program is free software under GNU AGPL v3 or later. The full license text is available in COPYING.</p>
+    <p><a href="COPYING" data-i18n="license">Read the GNU AGPL v3 license</a></p>
+    <p class="entry"><a href="#play" data-i18n="playAgain">Play again</a></p>
+  </div>
+  <p class="links"><a href="#credits" data-i18n="credits">Credits</a> | <a href="#copying" data-i18n="license">License</a> | <a href="source.tar.gz" data-i18n="source">Source</a></p>
+</body>
+</html>

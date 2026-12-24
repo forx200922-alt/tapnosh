@@ -4,12 +4,17 @@ export type Cell = number | null;
 export const SOLVED_PUZZLE: readonly Cell[] = [1, 2, 3, 4, 5, 6, 7, 8, null];
 
 export function shufflePuzzle(random: () => number = Math.random, steps = GAME_CONSTANTS.puzzleShuffleSteps): Cell[] {
-  const board = [...SOLVED_PUZZLE];
-  let blank = 8;
+  return shufflePuzzleForSize(GAME_CONSTANTS.puzzleGrid, random, steps);
+}
+
+export function shufflePuzzleForSize(size: number, random: () => number = Math.random, steps = GAME_CONSTANTS.puzzleShuffleSteps): Cell[] {
+  if (!Number.isInteger(size) || size < 2 || size > 5) throw new RangeError("puzzle size must be 2 to 5");
+  const total = size * size; const board: Cell[] = [...Array.from({ length: total - 1 }, (_, index) => index + 1), null];
+  let blank = total - 1;
   let previous = -1;
   for (let step = 0; step < steps; step += 1) {
-    const neighbors = [blank - 3, blank + 3, ...(blank % 3 > 0 ? [blank - 1] : []), ...(blank % 3 < 2 ? [blank + 1] : [])]
-      .filter((index) => index >= 0 && index < 9 && index !== previous);
+    const neighbors = [blank - size, blank + size, ...(blank % size > 0 ? [blank - 1] : []), ...(blank % size < size - 1 ? [blank + 1] : [])]
+      .filter((index) => index >= 0 && index < total && index !== previous);
     const next = neighbors[Math.floor(random() * neighbors.length)] ?? neighbors[0] ?? blank;
     [board[blank], board[next]] = [board[next] ?? null, board[blank] ?? null];
     previous = blank; blank = next;
@@ -17,11 +22,15 @@ export function shufflePuzzle(random: () => number = Math.random, steps = GAME_C
   return board;
 }
 
-export function isSolvablePuzzle(board: readonly Cell[]): boolean {
+export function isSolvablePuzzle(board: readonly Cell[], size: number = GAME_CONSTANTS.puzzleGrid): boolean {
+  if (!Number.isInteger(size) || size < 2 || board.length !== size * size || board.filter((value) => value === null).length !== 1) return false;
   const values = board.filter((value): value is number => value !== null);
+  if (new Set(values).size !== values.length || values.some((value) => value < 1 || value >= size * size)) return false;
   let inversions = 0;
   for (let left = 0; left < values.length; left += 1) for (let right = left + 1; right < values.length; right += 1) if ((values[left] ?? 0) > (values[right] ?? 0)) inversions += 1;
-  return inversions % 2 === 0;
+  if (size % 2 === 1) return inversions % 2 === 0;
+  const blankRowFromBottom = size - Math.floor(board.indexOf(null) / size);
+  return (inversions + blankRowFromBottom) % 2 === 1;
 }
 
 export function blockLineScore(count: number, level: number): number {

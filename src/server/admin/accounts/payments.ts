@@ -10,6 +10,8 @@ export const RecordPaymentSchema = z.strictObject({
   kind: z.enum(["first", "renewal", "pack", "onetime", "change_fee", "complimentary"]),
   pack: z.enum(["basic", "premium", "advanced"]).optional(),
   amount_rs: z.number().int().nonnegative(),
+  payment_method: z.enum(["cash", "easypaisa", "jazzcash", "bank"]).optional(),
+  period_months: z.union([z.literal(1), z.literal(12)]).optional(),
   paid_on: dayKeySchema,
   covers_to: dayKeySchema.optional(),
   note: z.string().trim().max(500).optional(),
@@ -28,15 +30,12 @@ export const RecordPaymentSchema = z.strictObject({
       if (input.covers_to !== undefined) context.addIssue({ code: "custom", path: ["covers_to"], message: "Only complimentary payments accept a coverage end date" });
     }
   }
+  if (input.period_months !== undefined && input.kind !== "first" && input.kind !== "renewal") {
+    context.addIssue({ code: "custom", path: ["period_months"], message: "A coverage period is only valid for subscription payments" });
+  }
 });
 
 export type RecordPaymentInput = z.infer<typeof RecordPaymentSchema>;
-
-export const EditPaymentSchema = z.strictObject({
-  amount_rs: z.number().int().nonnegative().optional(),
-  paid_on: dayKeySchema.optional(),
-  note: z.string().trim().max(500).nullable().optional(),
-}).refine((input) => Object.keys(input).length > 0, "At least one editable field is required");
 
 export type PaymentAccount = {
   plan: Plan;
@@ -52,6 +51,7 @@ export type RecordedPayment = {
   packKey: "basic" | "premium" | "advanced" | null;
   planAtPayment: Plan;
   amountRs: number;
+  paymentMethod: "cash" | "easypaisa" | "jazzcash" | "bank" | null;
   paidOn: string;
   coversFrom: string | null;
   coversTo: string | null;
@@ -85,7 +85,7 @@ export function recordPayment(account: PaymentAccount, rawInput: unknown): Recor
   if (input.kind === "first" || input.kind === "renewal") {
     const nextAvailableDay = account.paidUntil === null ? input.paid_on : addDaysToDayKey(account.paidUntil, 1);
     coversFrom = input.paid_on > nextAvailableDay ? input.paid_on : nextAvailableDay;
-    coversTo = addCalendarMonthsWithOverflow(coversFrom, account.plan === "monthly" ? 1 : 12);
+    coversTo = addCalendarMonthsWithOverflow(coversFrom, input.period_months ?? (account.plan === "monthly" ? 1 : 12));
   } else if (input.kind === "complimentary") {
     coversFrom = input.paid_on;
   }
@@ -99,8 +99,9 @@ export function recordPayment(account: PaymentAccount, rawInput: unknown): Recor
     payment: {
       kind: input.kind,
       packKey: input.pack ?? null,
-      planAtPayment: account.plan,
+      planAtPayment: input.period_months === undefined ? account.plan : input.period_months === 1 ? "monthly" : "yearly",
       amountRs: input.amount_rs,
+      paymentMethod: input.payment_method ?? null,
       paidOn: input.paid_on,
       coversFrom,
       coversTo,

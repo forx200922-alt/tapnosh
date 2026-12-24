@@ -2,6 +2,7 @@ import { h, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Language } from "../shared/i18n";
 import { getTurnstileToken } from "./turnstile-token";
+import { UiIcon } from "../shared/ui-icon";
 
 type T = (key: string, values?: Record<string, string>) => string;
 type ApiErrorBody = { error?: { code?: string } };
@@ -53,16 +54,22 @@ function SpinView({ slug, language, t, siteKey, onBack }: { slug: string; langua
 
 function RiddleView({ slug, language, t, siteKey, onBack }: { slug: string; language: Language; t: T; siteKey: string; onBack: () => void }) {
   const [data, setData] = useState<RiddleData["data"] | null>(null); const [choice, setChoice] = useState<number | null>(null); const [hint, setHint] = useState(false); const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy_m: number } | null>(null); const [needsCheck, setNeedsCheck] = useState(false); const [answer, setAnswer] = useState<{ correct: boolean; correctIndex: number; explanation_en: string; explanation_ru: string; streak: number; counted: boolean } | null>(null); const [errorCode, setErrorCode] = useState(""); const guard = useRef(false);
-  useEffect(() => { let alive = true; void api<RiddleData>("/api/public/riddle/today").then((value) => { if (alive) setData(value.data); }).catch(() => setErrorCode("invalid_state")); return () => { alive = false; }; }, []);
+  const todayUrl = () => { const url = new URL("/api/public/riddle/today", location.origin); url.searchParams.set("restaurant_slug", slug); const card = new URLSearchParams(location.search).get("c"); if (card !== null) url.searchParams.set("c", card); return `${url.pathname}${url.search}`; };
+  const loadRiddle = async () => { try { const value = await api<RiddleData>(todayUrl()); setData(value.data); setErrorCode(""); } catch (error) { setErrorCode(await readError(error)); } };
+  useEffect(() => { void loadRiddle(); }, [slug]);
   const allowLocation = () => { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition((position) => setCoords({ lat: position.coords.latitude, lng: position.coords.longitude, accuracy_m: position.coords.accuracy }), () => setCoords(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }); };
   const sendAnswer = async (token: string) => {
     if (choice === null || guard.current) return; guard.current = true;
-    try { const response = await api<{ data: NonNullable<typeof answer> }>("/api/public/riddle/answer", { method: "POST", body: JSON.stringify({ choice, restaurant_slug: slug, ...(coords ?? {}), turnstile: token }) }); setAnswer(response.data); setData((current) => current === null ? null : { ...current, attempt: { chosen_index: choice, correct: Number(response.data.correct) } }); setNeedsCheck(false); }
+    try { const response = await api<{ data: NonNullable<typeof answer> }>("/api/public/riddle/answer", { method: "POST", body: JSON.stringify({ riddle_id: data?.riddle.id, choice, restaurant_slug: slug, ...(coords ?? {}), turnstile: token }) }); setAnswer(response.data); setData((current) => current === null ? null : { ...current, attempt: { chosen_index: choice, correct: Number(response.data.correct) } }); setNeedsCheck(false); }
     catch (error) { setErrorCode(await readError(error)); setNeedsCheck(false); }
     finally { guard.current = false; }
   };
+  const restartDeck = async () => {
+    try { const turnstile = await getTurnstileToken(siteKey); const card_code = new URLSearchParams(location.search).get("c") ?? undefined; await api("/api/public/riddle/restart", { method: "POST", body: JSON.stringify({ restaurant_slug: slug, card_code, turnstile }) }); setAnswer(null); setChoice(null); setHint(false); await loadRiddle(); }
+    catch (error) { setErrorCode(await readError(error)); }
+  };
   const title = t("blockChallenge");
-  if (data === null) return h(FullView, { title, t, onBack }, h("p", null, t("loading")));
+  if (data === null) return h(FullView, { title, t, onBack }, errorCode === "riddle_bank_empty" ? h("section", { class: "riddle-card" }, h("p", null, t("riddleBankEmpty")), h("button", { class: "diner-button daily-primary", onClick: () => void restartDeck() }, t("riddleRestartDeck"))) : h("p", { role: errorCode ? "alert" : "status" }, errorCode ? t(errorKey(errorCode)) : t("loading")));
   const question = language === "en" ? data.riddle.question_en : data.riddle.question_ru;
   const options = language === "en" ? data.riddle.options_en : data.riddle.options_ru;
   const answered = data.attempt !== null || answer !== null;
@@ -112,7 +119,7 @@ function TurnstileChallenge({ siteKey, t, onToken }: { siteKey: string; t: T; on
 }
 
 function FullView({ title, t, onBack, children }: { title: string; t: T; onBack: () => void; children?: ComponentChildren }) {
-  return h("section", { class: "diner-full-view" }, h("header", { class: "full-view-header" }, h("button", { class: "back-button", onClick: onBack, "aria-label": t("back") }, "‹"), h("h1", null, title)), h("div", { class: "full-view-content daily-view-content" }, children));
+  return h("section", { class: "diner-full-view" }, h("header", { class: "full-view-header" }, h("button", { class: "back-button", onClick: onBack, "aria-label": t("back") }, h(UiIcon, { name: "chevron-left", size: 24 })), h("h1", null, title)), h("div", { class: "full-view-content daily-view-content" }, children));
 }
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { ...init, credentials: "include", headers: { "Content-Type": "application/json", ...init?.headers } });
@@ -122,6 +129,6 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 async function getVouchers(slug: string): Promise<{ items: Voucher[]; spinsLeft: number }> { const data = (await api<{ data: { vouchers: Voucher[]; spinsLeft: number } }>(`/api/public/vouchers?restaurant_slug=${encodeURIComponent(slug)}`)).data; return { items: data.vouchers, spinsLeft: data.spinsLeft }; }
 async function readError(error: unknown): Promise<string> { return error instanceof Error ? error.message : "server_error"; }
-export function errorKey(code: string): string { if (code === "location_denied") return "spinErrorLocationDenied"; if (code === "rate_limited") return "spinErrorRateLimited"; if (code === "turnstile_failed") return "spinErrorTurnstile"; if (code === "origin_invalid") return "spinErrorInvalidRequest"; return `spinError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }
+export function errorKey(code: string): string { if (code === "location_denied") return "spinErrorLocationDenied"; if (code === "rate_limited") return "spinErrorRateLimited"; if (code === "turnstile_failed") return "spinErrorTurnstile"; if (code === "origin_invalid") return "spinErrorInvalidRequest"; if (code === "riddle_bank_empty") return "riddleBankEmpty"; return `spinError${code.split("_").map((part) => part[0]!.toUpperCase() + part.slice(1)).join("")}`; }
 function expiryLabel(expiresAt: number, t: T): string { const remaining = Math.max(0, expiresAt - Date.now()); return t("expiresIn", { time: `${Math.floor(remaining / 86_400_000)}d ${Math.floor((remaining % 86_400_000) / 3_600_000)}h` }); }
 function localiseTryAgain(value: string, t: T): string { return value === "Try again" || value === "__try_again__" ? t("tryAgain") : value; }

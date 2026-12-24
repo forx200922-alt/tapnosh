@@ -2,6 +2,7 @@ import { addDaysToDayKey, dayNumber } from "../../../shared/time";
 
 export type Plan = "monthly" | "yearly" | "onetime";
 export type AccountStatus = "trial" | "active" | "unpaid" | "paused" | "cancelled";
+export type BillingStatus = "trial" | "active" | "due" | "overdue" | "paused";
 
 export type AccountStatusInput = {
   plan: Plan;
@@ -49,6 +50,14 @@ export function computeStatus(
 
   if (todayKey <= account.trialEndsAt) return result("trial", account.plan);
   return result("paused", account.plan);
+}
+
+export function computeBillingStatus(account: AccountStatusInput, todayKey: string, hasOnetimePayment = false): BillingStatus {
+  const status = computeStatus(account, todayKey, hasOnetimePayment).status;
+  if (status === "unpaid") return "due";
+  if (status === "paused") return "overdue";
+  if (status === "cancelled") return "paused";
+  return status;
 }
 
 function result(status: AccountStatus, plan: Plan): ComputedAccountStatus {

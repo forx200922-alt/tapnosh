@@ -1,29 +1,36 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { z } from "zod";
-import { blockAllowedByPacks, completeBlocks, type AccountPacks } from "../../shared/blocks";
+import { completeBlocks, type AccountPacks } from "../../shared/blocks";
 import { createUlid } from "../../shared/ids";
-import { WebsiteUpdateSchema, extractCoordinates } from "../../shared/website";
+import { WebsitePatchSchema, extractCoordinates } from "../../shared/website";
 import { themeContrast } from "../../shared/theme";
-import { validateImageBytes } from "../../shared/image-validation";
+import { imageDimensionsMatch, validateImageBytes } from "../../shared/image-validation";
 import { en } from "../../shared/i18n/en";
 import { accounts, phaseOneSchema, picMenuImages, restaurants } from "../lib/schema";
 import { createMediaStorage } from "../lib/storage";
-import type { AdminActor } from "./authentication";
 import { publicGames } from "../../shared/game-access";
+import { ADULT_GAME_KEYS } from "../../shared/constants";
+import { bodyLimit } from "hono/body-limit";
+import { IMAGE_KIND_MAX_BYTES, IMAGE_LIMITS } from "../../shared/constants";
+import { nowTimestamp } from "../../shared/time";
+import { invalidateRestaurantConfigCache } from "../public/config-cache";
+import { loadEnabledAccountFeatures } from "./accounts/feature-repository";
 
-type WebsiteEnvironment = { Bindings: Env; Variables: { actor: AdminActor } };
+type WebsiteEnvironment = { Bindings: Env; Variables: { actor: { id: string; accountId: string | null; role: string } } };
 export const websiteRoutes = new Hono<WebsiteEnvironment>();
 
-websiteRoutes.get("/restaurants/:id/page", async (context) => {
+export function createWebsitePageRoutes(ownerScoped: boolean) {
+const routes = new Hono<WebsiteEnvironment>();
+routes.get("/restaurants/:id/page", async (context) => {
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
-  const restaurant = await db.select().from(restaurants).where(eq(restaurants.id, context.req.param("id"))).get();
+  const restaurant = await db.select().from(restaurants).where(ownerScoped ? and(eq(restaurants.id, context.req.param("id")), eq(restaurants.accountId, context.get("actor").accountId ?? "")) : eq(restaurants.id, context.req.param("id"))).get();
   if (restaurant === undefined) return apiError("not_found", 404);
-  const account = await db.select({ packBasic: accounts.packBasic, packPremium: accounts.packPremium, packAdvanced: accounts.packAdvanced })
-    .from(accounts).where(eq(accounts.id, restaurant.accountId)).get();
+  const account = await db.select().from(accounts).where(eq(accounts.id, restaurant.accountId)).get();
   if (account === undefined) return apiError("not_found", 404);
   const packs = asPacks(account);
+  const features = await loadEnabledAccountFeatures(context.env.DB, account);
   const originalBlocks = completeBlocks(parseJson(restaurant.blocks));
   return context.json({ data: {
     id: restaurant.id,
@@ -38,6 +45,7 @@ websiteRoutes.get("/restaurants/:id/page", async (context) => {
     logo_key: restaurant.logoKey,
     cover_key: restaurant.coverKey,
     cover_position: parseCoverPosition(restaurant.coverPosition),
+    cover_zoom: restaurant.coverZoom,
     theme: parseJson(restaurant.theme) ?? { background: "#0E1A2B", button: "#D99A2B", accent: "#F0B54A" },
     default_language: restaurant.defaultLanguage,
     google_review_url: restaurant.googleReviewUrl,
@@ -49,59 +57,101 @@ websiteRoutes.get("/restaurants/:id/page", async (context) => {
     feedback_channel: restaurant.feedbackChannel,
     feedback_target: restaurant.feedbackTarget,
     blocks: originalBlocks,
-    block_available: Object.fromEntries(originalBlocks.map(({ key }) => [key, blockAllowedByPacks(key, packs)])),
+    block_available: Object.fromEntries(originalBlocks.map(({ key }) => [key, features.has(key)])),
     games_enabled: publicGames(packs, parseJson(restaurant.gamesEnabled), true)
-      .filter((key) => ["snake", "sky-shooter", "block-drop", "truth-dare"].includes(key)),
+      .filter((key) => (ADULT_GAME_KEYS as readonly string[]).includes(key)),
   } });
 });
 
-websiteRoutes.put("/restaurants/:id/page", async (context) => {
-  const raw = await jsonBody(context.req.raw);
-  const parsed = WebsiteUpdateSchema.safeParse(raw);
+routes.patch("/restaurants/:id/page", async (context) => {
+  const parsed = WebsitePatchSchema.safeParse(await jsonBody(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
-  const contrast = themeContrast(parsed.data.theme);
-  if (!contrast.canSave) return apiError("theme_contrast_low", 400);
-  const mapLocation = extractCoordinates(parsed.data.google_map_location);
-  if (parsed.data.google_map_location !== null && mapLocation === null) return apiError("invalid_location", 400);
-  const reviewUrl = parsed.data.google_review_url;
-  if (reviewUrl !== null) {
-    let url: URL;
-    try { url = new URL(reviewUrl); } catch { return apiError("invalid_request", 400); }
-    if (url.protocol !== "https:" || (!/(^|\.)google\.com$/iu.test(url.hostname) && !/^g\.page$/iu.test(url.hostname))) return apiError("invalid_request", 400);
-  }
-
+  const input = parsed.data;
+  const contrast = input.theme ? themeContrast(input.theme) : null;
+  if (contrast && !contrast.canSave) return apiError("theme_contrast_low", 400);
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
-  const restaurantId = context.req.param("id");
-  const restaurant = await db.select({ id: restaurants.id, accountId: restaurants.accountId }).from(restaurants).where(eq(restaurants.id, restaurantId)).get();
-  if (restaurant === undefined) return apiError("not_found", 404);
+  const id = context.req.param("id");
+  const restaurant = await db.select().from(restaurants).where(ownerScoped ? and(eq(restaurants.id, id), eq(restaurants.accountId, context.get("actor").accountId ?? "")) : eq(restaurants.id, id)).get();
+  if (!restaurant) return apiError("not_found", 404);
   const account = await db.select().from(accounts).where(eq(accounts.id, restaurant.accountId)).get();
-  if (account === undefined) return apiError("not_found", 404);
-  const packs: AccountPacks = { basic: account.packBasic, premium: account.packPremium, advanced: account.packAdvanced };
-  const safeBlocks = parsed.data.blocks.filter(({ key }) => blockAllowedByPacks(key, packs));
-  const normalizedPhone = normalizePhone(parsed.data.contact.phone);
-  const normalizedWhatsapp = normalizePhone(parsed.data.contact.whatsapp);
-  const contact = {
-    ...parsed.data.contact,
-    ...(normalizedPhone === undefined ? {} : { phone: normalizedPhone }),
-    ...(normalizedWhatsapp === undefined ? {} : { whatsapp: normalizedWhatsapp }),
-  };
-  const actor = context.get("actor");
-  const now = Date.now();
-  await context.env.DB.batch([
-    context.env.DB.prepare(`UPDATE restaurants SET name = ?, tagline = ?, welcome_message = ?, address = ?, lat = ?, lng = ?, radius_m = ?, cover_position = ?, theme = ?, default_language = ?, google_review_url = ?, social = ?, contact = ?, hours = ?, wifi_name = ?, wifi_password = ?, feedback_channel = ?, feedback_target = ?, blocks = ? WHERE id = ?`)
-      .bind(parsed.data.name, nullIfEmpty(parsed.data.tagline), nullIfEmpty(parsed.data.welcome_message), nullIfEmpty(parsed.data.address), mapLocation?.lat ?? null, mapLocation?.lng ?? null,
-        parsed.data.radius_m, JSON.stringify(parsed.data.cover_position), JSON.stringify(parsed.data.theme), parsed.data.default_language, reviewUrl,
-        JSON.stringify(parsed.data.social), JSON.stringify(contact), JSON.stringify(parsed.data.hours), nullIfEmpty(parsed.data.wifi_name), nullIfEmpty(parsed.data.wifi_password),
-        parsed.data.feedback_channel, nullIfEmpty(parsed.data.feedback_target), JSON.stringify(safeBlocks), restaurantId),
-    context.env.DB.prepare("INSERT INTO audit_log (id, actor_id, action, entity, details, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(createUlid(now), actor.id, "restaurant.page.update", restaurantId, JSON.stringify({ changed: true, blocks: safeBlocks.length }), now),
-  ]);
-  return context.json({ data: { saved: true, blocks: safeBlocks, warning: contrast.warning } });
+  if (!account) return apiError("not_found", 404);
+  const update: Partial<typeof restaurants.$inferInsert> = {};
+  if (input.name !== undefined) update.name = input.name;
+  if (input.tagline !== undefined) update.tagline = nullIfEmpty(input.tagline);
+  if (input.welcome_message !== undefined) update.welcomeMessage = nullIfEmpty(input.welcome_message);
+  if (input.address !== undefined) update.address = nullIfEmpty(input.address);
+  if (input.theme !== undefined) update.theme = JSON.stringify(input.theme);
+  if (input.default_language !== undefined) update.defaultLanguage = input.default_language;
+  if (input.google_review_url !== undefined) update.googleReviewUrl = input.google_review_url;
+  if (input.social !== undefined) update.social = JSON.stringify(input.social);
+  if (input.contact !== undefined) update.contact = JSON.stringify({ ...input.contact,
+    ...(input.contact.phone === undefined ? {} : { phone: normalizePhone(input.contact.phone) }),
+    ...(input.contact.whatsapp === undefined ? {} : { whatsapp: normalizePhone(input.contact.whatsapp) }) });
+  if (input.hours !== undefined) update.hours = JSON.stringify(input.hours);
+  if (input.google_map_location !== undefined) {
+    const location = extractCoordinates(input.google_map_location);
+    if (input.google_map_location !== null && !location) return apiError("invalid_location", 400);
+    update.lat = location?.lat ?? null; update.lng = location?.lng ?? null;
+  }
+  if (input.radius_m !== undefined) update.radiusM = input.radius_m;
+  if (input.cover_position !== undefined) update.coverPosition = JSON.stringify(input.cover_position);
+  if (input.cover_zoom !== undefined) update.coverZoom = input.cover_zoom;
+  if (input.wifi_name !== undefined) update.wifiName = nullIfEmpty(input.wifi_name);
+  if (input.wifi_password !== undefined) update.wifiPassword = nullIfEmpty(input.wifi_password);
+  if (input.feedback_channel !== undefined) update.feedbackChannel = input.feedback_channel;
+  if (input.feedback_target !== undefined) update.feedbackTarget = nullIfEmpty(input.feedback_target);
+  if (input.blocks !== undefined) {
+    const features = await loadEnabledAccountFeatures(context.env.DB, account);
+    update.blocks = JSON.stringify(completeBlocks(input.blocks).map((block) => ({ ...block, enabled: block.enabled && features.has(block.key) })));
+  }
+  if (Object.keys(update).length) {
+    await db.batch([
+      db.update(restaurants).set(update).where(eq(restaurants.id, id)),
+      db.insert(phaseOneSchema.auditLog).values({ id: createUlid(), actorId: context.get("actor").id, action: "restaurant.page.update", entity: id, details: JSON.stringify({ fields: Object.keys(input) }), createdAt: new Date(nowTimestamp()) }),
+    ]);
+    await invalidateRestaurantConfigCache(context.env.DB, context.env.BASE_URL, id);
+  }
+  return context.json({ data: { saved: true, warning: contrast?.warning ?? false } });
 });
 
-websiteRoutes.post("/uploads", async (context) => {
+return routes;
+}
+
+websiteRoutes.route("/", createWebsitePageRoutes(false));
+
+websiteRoutes.post("/uploads", bodyLimit({ maxSize: IMAGE_LIMITS.multipartBytes, onError: () => apiError("image_compressed_too_large", 413) }), async (context) => {
   const form = await context.req.raw.formData().catch(() => null);
   if (form === null) return apiError("invalid_request", 400);
+  if (form.get("kind") === "logo" || form.get("kind") === "cover") {
+    const branding = z.strictObject({ restaurant_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/u), kind: z.enum(["logo", "cover"]), image: z.instanceof(File) }).safeParse(Object.fromEntries(form));
+    if (!branding.success) return apiError("invalid_request", 400);
+    const { restaurant_id: id, kind, image } = branding.data;
+    if (image.size > IMAGE_KIND_MAX_BYTES[kind]) return apiError("image_compressed_too_large", 413);
+    const bytes = new Uint8Array(await image.arrayBuffer());
+    const validated = validateImageBytes(bytes, image.type);
+    if (!validated.ok || validated.mediaType !== "image/webp") return apiError("invalid_image", 400);
+    const sizeOk = kind === "logo"
+      ? imageDimensionsMatch(bytes, { minWidth: 500, minHeight: 500, maxWidth: 512, maxHeight: 512 })
+      : imageDimensionsMatch(bytes, { minWidth: 1600, minHeight: 600, maxWidth: 1600, maxHeight: 4000 });
+    if (!sizeOk) return apiError("image_dimensions_invalid", 400);
+    const db = drizzle(context.env.DB, { schema: phaseOneSchema });
+    const restaurant = await db.select().from(restaurants).where(eq(restaurants.id, id)).get();
+    if (!restaurant) return apiError("not_found", 404);
+    const storage = createMediaStorage(context.env);
+    const now = nowTimestamp();
+    const key = `restaurants/${id}/${kind}-${now}-${createUlid(now)}.webp`;
+    const previous = kind === "logo" ? restaurant.logoKey : restaurant.coverKey;
+    await storage.put(key, bytes, { contentType: "image/webp" });
+    try {
+      await db.update(restaurants).set(kind === "logo" ? { logoKey: key } : { coverKey: key }).where(eq(restaurants.id, id)).run();
+    } catch (error) { await storage.delete(key); throw error; }
+    await invalidateRestaurantConfigCache(context.env.DB, context.env.BASE_URL, id);
+    if (previous) {
+      const oldKeys = /\/(logo|cover)\//u.test(previous) ? variantKeys(previous, kind === "logo" ? [480, 960] : [960, 1440]) : [previous];
+      await Promise.all(oldKeys.map((old) => storage.delete(old)));
+    }
+    return context.json({ data: { kind, key } }, 201);
+  }
   const parsed = z.strictObject({
     restaurant_id: z.string().min(1),
     kind: z.enum(["logo", "cover", "dish", "deal", "pic_menu", "payment_qr"]),
@@ -135,7 +185,8 @@ websiteRoutes.post("/uploads", async (context) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const validated = validateImageBytes(bytes, file.type, 3 * 1024 * 1024);
     if (!validated.ok || validated.mediaType !== "image/webp") return apiError("invalid_image", 400);
-    const width = field.slice(1);
+    const width = Number(field.slice(1));
+    if (!imageDimensionsMatch(bytes, { minWidth: width, minHeight: 1, maxWidth: width, maxHeight: 8000 })) return apiError("image_dimensions_invalid", 400);
     const key = `${prefix}/${fileKey}-${width}.webp`;
     await storage.put(key, bytes, { contentType: "image/webp" });
     keys[field] = key;
@@ -164,6 +215,7 @@ websiteRoutes.post("/uploads", async (context) => {
     ]);
   }
   if (oldKeys.length > 0) await Promise.all(oldKeys.map((key) => storage.delete(key)));
+  await invalidateRestaurantConfigCache(context.env.DB, context.env.BASE_URL, restaurant.id);
   return context.json({ data: { kind: parsed.data.kind, keys } }, 201);
 });
 
@@ -204,12 +256,15 @@ async function jsonBody(request: Request): Promise<unknown> {
 
 function apiError(code: string, status: number): Response {
   const messages: Record<string, string> = {
+    image_compressed_too_large: en.imageCompressedTooLarge,
+    image_storage_unavailable: en.imageStorageUnavailable,
     invalid_request: en.invalidRequest,
     not_found: en.notFound,
     theme_contrast_low: "Choose colors with enough contrast before saving.",
     invalid_location: "Enter a valid Google Maps location.",
     invalid_image: "Choose a valid WebP image under 3 MB.",
     image_limit_reached: "This restaurant already has 12 menu images.",
+    image_dimensions_invalid: en.imageDimensionsInvalid,
   };
   return Response.json({ error: { code, message: messages[code] ?? en.serverError } }, { status });
 }

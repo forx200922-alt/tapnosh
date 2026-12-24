@@ -64,7 +64,7 @@ export function ContentPanel({ restaurantId, t, toast }: { restaurantId: string;
       <form className="panel-card panel-form" onSubmit={(event) => void submitDeal(event)}><div className="panel-heading-row"><h2>{t(dealId ? "editDeal" : "addDeal")}</h2>{dealId && <button type="button" className="panel-secondary" onClick={clearDeal}>{t("cancel")}</button>}</div>
         <label className="panel-field">{t("dealTitle")}<input value={title} maxLength={80} onChange={(event) => setTitle(event.target.value)} required /></label>
         <label className="panel-field">{t("dealText")}<textarea value={detail} maxLength={280} onChange={(event) => setDetail(event.target.value)} required /></label>
-        <label className="panel-field">{t("uploadDealPhoto")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.currentTarget.files?.[0] ?? null)} /></label>
+        <label className="panel-field">{t("uploadDealPhoto")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.currentTarget.files?.[0] ?? null)} /></label><p>{t("dealPhotoUploadHelp")}</p>
         <div className="panel-form-grid"><label className="panel-field">{t("startsOn")}<input type="date" value={startsOn} onChange={(event) => setStartsOn(event.target.value)} required /></label><label className="panel-field">{t("endsOn")}<input type="date" value={endsOn} onChange={(event) => setEndsOn(event.target.value)} required /></label></div>
         <button className="panel-primary">{t(dealId ? "saveChanges" : "addDeal")}</button>
       </form>

@@ -1,31 +1,19 @@
-import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { accounts, payments, phaseOneSchema } from "../../lib/schema";
-import { computeStatus } from "./status";
+import { accounts, phaseOneSchema } from "../../lib/schema";
+import { accountBillingSnapshot } from "./billing-repository";
 
 export async function refreshAccountStatuses(database: D1Database, todayKey: string): Promise<void> {
   const db = drizzle(database, { schema: phaseOneSchema });
   const accountRows = await db.select().from(accounts).all();
-  const onetimePayments = await db.select({ accountId: payments.accountId })
-    .from(payments)
-    .where(and(eq(payments.kind, "onetime"), isNull(payments.voidedAt)))
-    .groupBy(payments.accountId)
-    .all();
-  const paidOnetimeAccountIds = new Set(onetimePayments.map((payment) => payment.accountId));
-
-  const updates = accountRows.flatMap((account): D1PreparedStatement[] => {
-    const computed = computeStatus({
-      plan: account.plan,
-      status: account.status,
-      trialEndsAt: account.trialEndsAt,
-      paidUntil: account.paidUntil,
-      graceDays: account.graceDays,
-      leaveReason: account.leaveReason,
-    }, todayKey, paidOnetimeAccountIds.has(account.id));
-    return computed.status === account.status
-      ? []
-      : [database.prepare("UPDATE accounts SET status = ? WHERE id = ?").bind(computed.status, account.id)];
-  });
+  const updates: D1PreparedStatement[] = [];
+  for (const account of accountRows) {
+    const computed = await accountBillingSnapshot(database, account, todayKey);
+    const status = computed.status === "active" || computed.status === "one_time" ? "active"
+      : computed.status === "trial" ? "trial" : computed.status === "grace" ? "unpaid" : "paused";
+    if (status !== account.status || computed.paidUntil !== account.paidUntil) {
+      updates.push(database.prepare("UPDATE accounts SET status = ?, paid_until = ? WHERE id = ?").bind(status, computed.paidUntil, account.id));
+    }
+  }
 
   for (let offset = 0; offset < updates.length; offset += 100) {
     const group = updates.slice(offset, offset + 100);

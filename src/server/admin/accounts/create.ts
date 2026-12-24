@@ -3,6 +3,9 @@ import { createUlid } from "../../../shared/ids";
 import { addDaysToDayKey, dayNumber } from "../../../shared/time";
 import { recordPayment, type PaymentAccount, type RecordedPayment } from "./payments";
 import { recomputeAccount } from "./recompute";
+import { FeatureKeySchema } from "../../../shared/entitlements";
+import { BILLING_DEFAULT_TRIAL_DAYS } from "../../../shared/constants";
+import { pricing } from "../../../config/pricing";
 
 const packGrantSchema = z.strictObject({
   pack: z.enum(["basic", "premium", "advanced"]),
@@ -19,13 +22,26 @@ export const CreateAccountSchema = z.strictObject({
   owner_phone: z.string().trim().min(1).max(30),
   plan: z.enum(["monthly", "yearly", "onetime"]),
   packs: z.array(packGrantSchema).max(3),
+  all_features: z.boolean().default(false),
+  addons: z.array(z.strictObject({ feature_key: FeatureKeySchema, price_paid: z.number().int().positive() })).max(15).default([]),
   notes: z.string().trim().max(2000).optional(),
   trial_days: z.number().int().min(0).max(90).optional(),
-  first_payment: z.strictObject({
-    kind: z.enum(["first", "onetime"]),
-    amount_rs: z.number().int().positive(),
-    paid_on: z.string(),
-  }).optional(),
+  trial_enabled: z.boolean().default(false),
+  handover_on: z.string().refine((value) => { try { dayNumber(value); return true; } catch { return false; } }).optional(),
+  cards_count: z.number().int().min(1).max(9999).default(1),
+}).superRefine((value, context) => {
+  const packNames = new Set(value.packs.map((item) => item.pack));
+  const included = new Set<z.infer<typeof FeatureKeySchema>>();
+  if (packNames.has("basic")) ["wifi", "pic_menu", "feedback"].forEach((feature) => included.add(FeatureKeySchema.parse(feature)));
+  if (packNames.has("premium")) ["menu", "find_your_taste", "deals", "testimonials", "split_bill", "payment_details", "games", "kids_corner"].forEach((feature) => included.add(FeatureKeySchema.parse(feature)));
+  if (packNames.has("advanced")) ["daily_spin", "daily_challenge", "table_trivia", "games", "kids_corner"].forEach((feature) => included.add(FeatureKeySchema.parse(feature)));
+  if (value.all_features && value.addons.length > 0) context.addIssue({ code: "custom", path: ["addons"], message: "All features already includes every add-on" });
+  const seen = new Set<string>();
+  value.addons.forEach((addon, index) => {
+    if (seen.has(addon.feature_key)) context.addIssue({ code: "custom", path: ["addons", index, "feature_key"], message: "Duplicate add-on" });
+    if (included.has(addon.feature_key)) context.addIssue({ code: "custom", path: ["addons", index, "feature_key"], message: "Feature is already included by a pack" });
+    seen.add(addon.feature_key);
+  });
 });
 
 export type CreateAccountInput = z.infer<typeof CreateAccountSchema>;
@@ -38,41 +54,38 @@ export type NewAccount = {
   plan: PaymentAccount["plan"];
   status: PaymentAccount["status"];
   trialEndsAt: string;
+  handoverOn: string;
+  trialEnabled: boolean;
+  cardsPlanned: number;
+  pricePerCardSnapshot: number;
   startedAt: number;
   paidUntil: string | null;
   graceDays: number;
   packBasic: boolean;
   packPremium: boolean;
   packAdvanced: boolean;
+  allFeatures: boolean;
   notes: string | null;
   createdAt: number;
 };
 
-export type CreatedAccountDraft = { account: NewAccount; payments: RecordedPayment[] };
+export type CreatedAccountDraft = { account: NewAccount; payments: RecordedPayment[]; addons: Array<{ featureKey: string; pricePaid: number }> };
 
 export function createAccountDraft(rawInput: unknown, todayKey: string, now = Date.now()): CreatedAccountDraft {
   const input = CreateAccountSchema.parse(rawInput);
   dayNumber(todayKey);
-  if (input.first_payment !== undefined) {
-    if ((input.plan === "onetime") !== (input.first_payment.kind === "onetime")) throw new Error("First payment kind must match the account plan");
-    dayNumber(input.first_payment.paid_on);
-  }
   for (const pack of input.packs) dayNumber(pack.paid_on);
 
-  const trialEndsAt = addDaysToDayKey(todayKey, input.trial_days ?? 7);
+  const handoverOn = input.handover_on ?? addDaysToDayKey(todayKey, input.trial_enabled ? (input.trial_days ?? BILLING_DEFAULT_TRIAL_DAYS) : 0);
+  const trialEndsAt = input.trial_enabled ? addDaysToDayKey(handoverOn, -1) : addDaysToDayKey(todayKey, -1);
   const account: NewAccount = {
     id: createUlid(now), businessName: input.business_name, ownerName: input.owner_name, ownerPhone: input.owner_phone,
-    plan: input.plan, status: "trial", trialEndsAt, startedAt: now, paidUntil: null, graceDays: 7,
-    packBasic: false, packPremium: false, packAdvanced: false, notes: input.notes ?? null, createdAt: now,
+    plan: input.plan, status: input.trial_enabled && todayKey <= trialEndsAt ? "trial" : "unpaid", trialEndsAt, handoverOn, trialEnabled: input.trial_enabled, cardsPlanned: input.cards_count, pricePerCardSnapshot: pricing.base.monthlyPerCard, startedAt: now, paidUntil: null, graceDays: 7,
+    packBasic: false, packPremium: false, packAdvanced: false, allFeatures: input.all_features, notes: input.notes ?? null, createdAt: now,
   };
 
-  let working: PaymentAccount = account;
+  const working: PaymentAccount = account;
   const payments: RecordedPayment[] = [];
-  if (input.first_payment !== undefined) {
-    const first = recordPayment(working, { kind: input.first_payment.kind, amount_rs: input.first_payment.amount_rs, paid_on: input.first_payment.paid_on });
-    working = first.account;
-    payments.push(first.payment);
-  }
   for (const pack of input.packs) {
     const granted = recordPayment(working, { kind: "pack", ...pack });
     payments.push(granted.payment);
@@ -88,9 +101,10 @@ export function createAccountDraft(rawInput: unknown, todayKey: string, now = Da
     graceDays: account.graceDays, leaveReason: null,
   }, ledger, todayKey);
   return {
-    account: { ...account, ...working, status: computed.status, paidUntil: computed.paidUntil,
+    account: { ...account, ...working, status: input.trial_enabled ? computed.status : "unpaid", paidUntil: input.trial_enabled ? trialEndsAt : computed.paidUntil,
       packBasic: computed.packBasic, packPremium: computed.packPremium, packAdvanced: computed.packAdvanced },
     payments,
+    addons: input.addons.map(({ feature_key, price_paid }) => ({ featureKey: feature_key, pricePaid: price_paid })),
   };
 }
 

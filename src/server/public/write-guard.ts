@@ -19,7 +19,7 @@ export const publicWriteGuard: MiddlewareHandler<GuardEnvironment> = async (cont
   const cookie = context.req.header("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith("tn_device="))?.slice("tn_device=".length);
   const authorization = context.req.header("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{22})$/u)?.[1];
   let bootstrapToken: string | undefined;
-  if (path === "/api/public/device") {
+  if (path === "/api/public/device" || path === "/api/public/heart-device") {
     try {
       const payload: unknown = await context.req.raw.clone().json();
       const parsed = DeviceTokenBoundarySchema.safeParse(payload);

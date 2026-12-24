@@ -36,6 +36,7 @@ test("diner home passes phone layout, touch-target, focus-ring, i18n, privacy an
       coverUrl: null,
       coverUrl2x: null,
       coverPosition: { x: 0.5, y: 0.5 },
+      coverZoom: 1,
       theme: { background: "#0E1A2B", button: "#D99A2B", accent: "#F0B54A" },
       defaultLanguage: "en",
       googleReviewUrl: "https://g.page/r/example/review",
@@ -49,6 +50,7 @@ test("diner home passes phone layout, touch-target, focus-ring, i18n, privacy an
       ],
       wifi: { name: "KarachiGrill", password: "secret-password" },
       picMenu: [],
+      menuMode: "digital",
       feedback: null,
       gamesEnabled: [],
       gamePhotos: [],
@@ -95,12 +97,13 @@ test("diner home passes phone layout, touch-target, focus-ring, i18n, privacy an
   await expect(page.locator(".placeholder-copy")).toContainText("Table Trivia");
 });
 
-test("paused account renders only the paused message and footer links", async ({ page }) => {
-  await mockDinerConfig(page, { status: "paused" });
+test("paused account renders a neutral unavailable page with the restaurant name and footer", async ({ page }) => {
+  await mockDinerConfig(page, { status: "paused", restaurant: { name: "Paused Cafe", logoUrl: null } });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/r/paused-diner");
 
-  await expect(page.locator(".paused-content h1")).toBeVisible();
+  await expect(page.locator(".paused-content h1")).toHaveText("Paused Cafe");
+  await expect(page.locator(".paused-content p")).toHaveText("This page is taking a short break. Please ask a team member for the menu.");
   await expect(page.locator(".feature-section")).toHaveCount(0);
   await expect(page.locator(".diner-footer a")).toHaveCount(2);
 });

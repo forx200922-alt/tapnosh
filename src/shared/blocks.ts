@@ -36,8 +36,8 @@ export function filterBlocks(blocks: readonly BlockSetting[], packs: AccountPack
   const seen = new Set<FeatureBlock>();
   return blocks.filter(({ key, enabled }) => {
     if (!enabled || !FEATURE_BLOCKS.includes(key) || seen.has(key) || !blockAllowedByPacks(key, packs)) return false;
-    if (key === "pic_menu" && packs.premium) return false;
     if (key === "deals" && !hasActiveDeals) return false;
+    if (key === "pic_menu" && packs.premium && packs.basic && blocks.some((block) => block.key === "menu" && block.enabled)) return false;
     seen.add(key);
     return true;
   });

@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <title>parity</title>
+    <!-- Begin Facebook Metadata -->
+
+    <meta property="fb:app_id" content="916448168386651" />
+    <meta property="og:url" content="http://abefehr.com/parity/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Parity" />
+    <meta property="og:image" content="http://abefehr.com/parity/images/screenshot.png" />
+    <meta property="og:description" content="An addicting numbers puzzle game.">
+    <meta name="description" content="An addicting numbers puzzle game.">
+
+    <!-- End Facebook Metadata -->
+    <script src="scripts/production.min.js"></script>
+    
+    <link href="styles/style.css" rel="stylesheet" type="text/css" />
+    <link href="styles/mobile.css" rel="stylesheet" type="text/css" media="screen and (max-device-width:800px)" />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <meta name="viewport" content="initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <!-- Begin Clay -->
+    
+
+
+    <!-- Begin Facebook SDK -->
+    
+    <!-- End Facebook SDK -->
+
+    <div id="container">
+      <p id="title" class="light poiret center">parity</p>
+      <div id="box">
+        <div id="overlay">
+          <h1></h1>
+          <div id="content"></div>
+          <!-- this button is in a holder so that I can center it and control its height properly -->
+          <div id="holder">
+            <button> </button>
+          </div>
+        </div>
+        <div id="swipeArea"></div>
+        <div class="dSelected" id="selector"></div>
+        <!-- The arrow that guides the user for the very first level -->
+        <div id="introtutorial"></div>
+        <table id="board">
+          <tbody id="board_body">
+            <tr>
+              <td class="cell center" data-x="0" data-y="0">4</td>
+              <td class="cell center" data-x="1" data-y="0">4</td>
+              <td class="cell center" data-x="2" data-y="0">4</td>
+            </tr>
+            <tr>
+              <td class="cell center" data-x="0" data-y="1">4</td>
+              <td class="cell center" data-x="1" data-y="1">4</td>
+              <td class="cell center" data-x="2" data-y="1">4</td>
+            </tr>
+            <tr>
+              <td class="cell center" data-x="0" data-y="2">4</td>
+              <td class="cell center selected" data-x="1" data-y="2">4</td>
+              <td class="cell center" data-x="2" data-y="2">4</td>
+            </tr>
+            <tr>
+              <td colspan="2"><a id="level" href="#" class="light poiret left">level #</a></td>
+              <td colspan="2" class="right">
+                <a id="reset" href="#" class="poiret"><img src="images/reset.png" style="width:7vh;" /></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="text-align:center;margin:1vh;">
+        
+        <!-- parity_underneath_fixed -->
+        
+        
+      </div>
+      <!--<p id="about" class="light poiret center">A numbers puzzle game by Abe Fehr</p>-->
+    </div>
+    <!-- Begin Facebook Like Button -->
+    
+    <!-- End Facebook Like Button -->
+  </body>
+</html>

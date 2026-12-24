@@ -1,0 +1,24 @@
+Tapnosh Webpuzzle adaptation
+===========================
+
+This directory contains Jochen Voss's Webpuzzle 3.0, adapted for Tapnosh.
+The original program is Copyright 2010 Jochen Voss and licensed under the
+GNU Affero General Public License, version 3 or (at your option) any later
+version. See COPYING for the complete license text.
+
+Tapnosh modifications:
+- Modified by the Tapnosh team on 2026-12-20.
+- Replaced the original photographs with Tapnosh food illustrations.
+- Removed the original music files.
+- Updated the page styling and localized the interface in English and Roman Urdu.
+- Namespaced the saved level counter for Tapnosh.
+- Added this source and license notice.
+
+No original photographs or music are included. The Tapnosh illustration files
+are included with this corresponding source.
+
+The corresponding source archive is offered to users at:
+  /page/games/webpuzzle/source.tar.gz
+
+Upstream homepage:
+  https://www.seehuhn.de/programs/webpuzzle/

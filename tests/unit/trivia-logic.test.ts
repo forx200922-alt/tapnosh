@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chooseTriviaQuestionSet, deriveTriviaState, rankTriviaPlayers, triviaAnswerScore } from "../../src/shared/trivia";
-import { TRIVIA_QUESTION_SECONDS, TRIVIA_REVEAL_SECONDS, TRIVIA_QUESTIONS_PER_GAME } from "../../src/shared/constants";
+import { TRIVIA_QUESTION_SECONDS, TRIVIA_REVEAL_SECONDS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_QUESTION_COUNTS } from "../../src/shared/constants";
 
 const QUESTION_MS = TRIVIA_QUESTION_SECONDS * 1000;
 const CYCLE_MS = (TRIVIA_QUESTION_SECONDS + TRIVIA_REVEAL_SECONDS) * 1000;
@@ -50,5 +50,34 @@ describe("Table Trivia timestamp state and scoring", () => {
     expect(picked.filter(({ difficulty }) => difficulty === "easy")).toHaveLength(4);
     expect(picked.filter(({ difficulty }) => difficulty === "medium")).toHaveLength(4);
     expect(picked.filter(({ difficulty }) => difficulty === "hard")).toHaveLength(2);
+  });
+
+  it("supports each server-provided round length and finishes at the selected count", () => {
+    for (const count of TRIVIA_QUESTION_COUNTS) {
+      expect(deriveTriviaState(0, count * CYCLE_MS, count)).toMatchObject({ phase: "finished", qIndex: count });
+    }
+    expect(() => chooseTriviaQuestionSet([], Math.random, { count: 15 })).toThrow(RangeError);
+  });
+
+  it("filters question selection by category and difficulty", () => {
+    const bank = [...Array.from({ length: 12 }, (_, id) => ({ id, category: "food", difficulty: "easy" as const })), ...Array.from({ length: 12 }, (_, id) => ({ id: id + 12, category: "science", difficulty: "hard" as const }))];
+    const picked = chooseTriviaQuestionSet(bank, () => 0.3, { count: 10, category: "science", difficulty: "hard" });
+    expect(picked).toHaveLength(10);
+    expect(picked.every(({ category, difficulty }) => category === "science" && difficulty === "hard")).toBe(true);
+    expect(new Set(picked.map(({ id }) => id)).size).toBe(10);
+  });
+
+  it("fills longer rounds from available difficulty buckets without silently shortening them", () => {
+    const bank = [
+      ...Array.from({ length: 16 }, (_, id) => ({ id, category: "food", difficulty: "easy" as const })),
+      ...Array.from({ length: 16 }, (_, id) => ({ id: id + 16, category: "food", difficulty: "medium" as const })),
+      ...Array.from({ length: 8 }, (_, id) => ({ id: id + 32, category: "food", difficulty: "hard" as const })),
+    ];
+    for (const count of [10, 20, 30, 40]) {
+      const selected = chooseTriviaQuestionSet(bank, Math.random, { count, category: "food" });
+      expect(selected).toHaveLength(count);
+      expect(new Set(selected.map(({ id }) => id)).size).toBe(count);
+    }
+    expect(() => chooseTriviaQuestionSet(bank, Math.random, { count: 100, category: "food" })).toThrow(RangeError);
   });
 });

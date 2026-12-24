@@ -8,7 +8,7 @@ function createD1Harness() {
   const sql = new DatabaseSync(":memory:");
   const migrations = [
     "0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql",
-    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql",
+    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0022-pack-selection.sql",
   ];
   for (const migration of migrations) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
@@ -89,5 +89,28 @@ describe("D1 payment ledger SQL", () => {
     sql.prepare("UPDATE payments SET voided_at = 4, void_reason = 'reversed' WHERE id = 'one-1'").run();
     harness.database.batch(accountLedgerRecompute(harness.database, "account-2", "2026-01-21"));
     expect(sql.prepare("SELECT plan, status FROM accounts WHERE id = 'account-2'").get()).toEqual({ plan: "onetime", status: "paused" });
+  });
+
+  it("marks a subscription active when paid, then due after that payment is voided", () => {
+    const harness = createD1Harness();
+    sql = harness.sql;
+    sql.prepare(`INSERT INTO accounts (id, business_name, owner_name, owner_phone, plan, status, trial_ends_at, started_at, paid_until, grace_days, created_at)
+      VALUES ('account-3', 'Pilot', 'Owner', '03001234567', 'monthly', 'paused', '2026-01-01', 1, NULL, 7, 1)`).run();
+    sql.prepare(`INSERT INTO payments (id, account_id, kind, pack_key, plan_at_payment, amount_rs, paid_on, covers_from, covers_to, created_at, updated_at)
+      VALUES ('first-3', 'account-3', 'first', NULL, 'monthly', 600, '2026-01-01', NULL, NULL, 1, 1)`).run();
+    harness.database.batch(accountLedgerRecompute(harness.database, "account-3", "2026-01-31"));
+    expect(sql.prepare("SELECT paid_until, status FROM accounts WHERE id = 'account-3'").get()).toEqual({ paid_until: "2026-02-01", status: "active" });
+
+    sql.prepare(`INSERT INTO payments (id, account_id, kind, pack_key, plan_at_payment, amount_rs, paid_on, covers_from, covers_to, created_at, updated_at)
+      VALUES ('renewal-3', 'account-3', 'renewal', NULL, 'monthly', 600, '2026-02-02', NULL, NULL, 2, 2)`).run();
+    harness.database.batch(accountLedgerRecompute(harness.database, "account-3", "2026-02-02"));
+    expect(sql.prepare("SELECT paid_until, status FROM accounts WHERE id = 'account-3'").get()).toEqual({ paid_until: "2026-03-02", status: "active" });
+
+    sql.prepare("UPDATE payments SET voided_at = 3, void_reason = 'duplicate' WHERE id = 'renewal-3'").run();
+    harness.database.batch(accountLedgerRecompute(harness.database, "account-3", "2026-02-05"));
+    expect(sql.prepare("SELECT paid_until, status FROM accounts WHERE id = 'account-3'").get()).toEqual({ paid_until: "2026-02-01", status: "unpaid" });
+
+    harness.database.batch(accountLedgerRecompute(harness.database, "account-3", "2026-02-09"));
+    expect(sql.prepare("SELECT paid_until, status FROM accounts WHERE id = 'account-3'").get()).toEqual({ paid_until: "2026-02-01", status: "paused" });
   });
 });

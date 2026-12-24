@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addDaysToDayKey, dayKey, dayNumber } from "../../src/shared/time";
+import { addDaysToDayKey, dayKey } from "../../src/shared/time";
 import { hashDeviceToken } from "../../src/server/public/device";
 import { insertPlay } from "../../src/server/public/daily";
 import { app } from "../../src/server";
@@ -14,7 +14,7 @@ const SECRET = "fake-turnstile-secret";
 
 function makeHarness() {
   const sql = new DatabaseSync(":memory:");
-  for (const migration of ["0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql", "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql"]) {
+  for (const migration of readdirSync(resolve(process.cwd(), "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());
   }
@@ -130,26 +130,58 @@ describe("Phase 5 daily challenge and spin endpoints", () => {
     const harness = makeHarness(); sql = harness.sql; await seed(harness); turnstileSuccess();
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-03T12:00:00.000Z"));
     const today = dayKey(new Date());
-    const get = await app.request("/api/public/riddle/today", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
-    const getBody = await get.json() as { data: { riddle: Record<string, unknown>; answer: unknown; yesterday: Record<string, unknown> | null } };
+    const get = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const getBody = await get.json() as { data: { riddle: Record<string, unknown> & { id: number }; answer: unknown; yesterday: Record<string, unknown> | null } };
     expect(getBody.data.riddle).not.toHaveProperty("correct_index");
     expect(getBody.data.answer).toBeNull();
-    expect(getBody.data.yesterday).toHaveProperty("correct_index");
-    const count = Number((harness.sql.prepare("SELECT COUNT(*) AS n FROM riddles").get() as { n: number }).n);
-    const id = (dayNumber(today) % count) + 1;
+    expect(getBody.data.yesterday).toBeNull();
+    const id = getBody.data.riddle.id;
+    const reload = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    expect(((await reload.json() as typeof getBody).data.riddle.id)).toBe(id);
     const correct = (harness.sql.prepare("SELECT correct_index FROM riddles WHERE id = ?").get(id) as { correct_index: number }).correct_index;
-    const answer = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
+    const answer = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ riddle_id: id, choice: correct, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
     expect(answer.status).toBe(200);
     expect((await answer.json() as { data: { counted: boolean; streak: number } }).data).toMatchObject({ counted: true, streak: 1 });
-    const duplicate = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ choice: correct, restaurant_slug: "cafe-noor", turnstile: "valid" }) }, env(harness.database));
+    const duplicate = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, Origin: "http://localhost" }, body: JSON.stringify({ riddle_id: id, choice: correct, restaurant_slug: "cafe-noor", turnstile: "valid" }) }, env(harness.database));
     expect((await duplicate.json() as { error: { code: string } }).error.code).toBe("already_answered");
     const old = addDaysToDayKey(today, -8);
     harness.sql.prepare("UPDATE streaks SET current_streak = 5, best_streak = 9, last_counted_day = ? WHERE device_id = 'device-a'").run(old);
     vi.setSystemTime(new Date("2026-12-04T12:00:00.000Z"));
-    const tomorrowCount = Number((harness.sql.prepare("SELECT COUNT(*) AS n FROM riddles").get() as { n: number }).n);
-    const tomorrowId = (dayNumber(dayKey(new Date())) % tomorrowCount) + 1;
+    const tomorrow = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const tomorrowId = ((await tomorrow.json() as typeof getBody).data.riddle.id);
+    expect(tomorrowId).not.toBe(id);
     const tomorrowChoice = (harness.sql.prepare("SELECT correct_index FROM riddles WHERE id = ?").get(tomorrowId) as { correct_index: number }).correct_index;
-    const next = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ choice: tomorrowChoice, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
+    const next = await app.request("/api/public/riddle/answer", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ riddle_id: tomorrowId, choice: tomorrowChoice, restaurant_slug: "cafe-noor", lat: 33.6844, lng: 73.0479, accuracy_m: 10, turnstile: "valid" }) }, env(harness.database));
     expect((await next.json() as { data: { streak: number; counted: boolean } }).data).toMatchObject({ streak: 1, counted: true });
+  });
+
+  it("does not repeat riddles across devices sharing a tapped table", async () => {
+    const harness = makeHarness(); sql = harness.sql; await seed(harness);
+    harness.sql.prepare("INSERT INTO cards (id, code, restaurant_id, table_number, created_at) VALUES ('card-1', 'ABCDEFGH', 'restaurant-1', 7, ?)").run(Date.now());
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-03T12:00:00.000Z"));
+    const first = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor&c=ABCDEFGH", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const firstBody = await first.json() as { data?: { riddle: { id: number } }; error?: { code: string } };
+    expect(first.status, JSON.stringify(firstBody)).toBe(200);
+    const firstId = firstBody.data!.riddle.id;
+    const sharedTable = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor&c=ABCDEFGH", { headers: { Cookie: `tn_device=${tokenB}` } }, env(harness.database));
+    const secondId = ((await sharedTable.json() as { data: { riddle: { id: number } } }).data.riddle.id);
+    expect(secondId).not.toBe(firstId);
+  });
+
+  it("reports an exhausted riddle deck and restarts only after exhaustion", async () => {
+    const harness = makeHarness(); sql = harness.sql; await seed(harness); turnstileSuccess();
+    harness.sql.prepare("UPDATE riddles SET active = 0").run();
+    harness.sql.prepare("UPDATE riddles SET active = 1 WHERE id = (SELECT MIN(id) FROM riddles)").run();
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-03T12:00:00.000Z"));
+    const first = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    const id = ((await first.json() as { data: { riddle: { id: number } } }).data.riddle.id);
+    vi.setSystemTime(new Date("2026-12-04T12:00:00.000Z"));
+    const exhausted = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    expect(exhausted.status).toBe(409);
+    expect((await exhausted.json() as { error: { code: string } }).error.code).toBe("riddle_bank_empty");
+    const earlyRestart = await app.request("/api/public/riddle/restart", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `tn_device=${tokenA}`, "cf-connecting-ip": "192.0.2.1", Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor", turnstile: "valid" }) }, env(harness.database));
+    expect(earlyRestart.status).toBe(200);
+    const restarted = await app.request("/api/public/riddle/today?restaurant_slug=cafe-noor", { headers: { Cookie: `tn_device=${tokenA}` } }, env(harness.database));
+    expect(((await restarted.json() as { data: { riddle: { id: number } } }).data.riddle.id)).toBe(id);
   });
 });

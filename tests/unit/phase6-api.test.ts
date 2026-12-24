@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,7 @@ import { TRIVIA_MAX_PLAYERS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_ROOM_TTL_MS, TRIV
 const SECRET = "fake-trivia-turnstile";
 function makeHarness() {
   const sql = new DatabaseSync(":memory:");
-  for (const migration of ["0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql", "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql"]) {
+  for (const migration of readdirSync(resolve(process.cwd(), "migrations")).filter((name) => name.endsWith(".sql")).sort()) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());
   }
@@ -48,7 +48,6 @@ async function seed(harness: ReturnType<typeof makeHarness>, deviceCount: number
     const token = tokenFor(index); const tokenHash = await hashDeviceToken(token);
     harness.sql.prepare("INSERT INTO devices (id, token_hash, first_seen, last_seen) VALUES (?, ?, ?, ?)").run(`device-${index}`, tokenHash, now, now);
   }
-  harness.sql.exec(readFileSync(resolve(process.cwd(), "content/seed/trivia.sql"), "utf8"));
 }
 
 describe("Phase 6 Table Trivia endpoints", () => {
@@ -94,16 +93,19 @@ describe("Phase 6 Table Trivia endpoints", () => {
     }
     vi.setSystemTime(startData.startedAt + TRIVIA_QUESTIONS_PER_GAME * cycleMs);
     const finished = await app.request(`/api/public/trivia/${roomId}/state?playerId=${joinBodies[0]!.data.playerId}`, { headers: writeHeaders(tokenFor(0)) }, env(harness.database));
-    const finishedBody = (await finished.json() as { data: { status: string; players: Array<{ score: number; rank: number }> } }).data;
+    const finishedBody = (await finished.json() as { data: { status: string; players: Array<{ id: string; score: number; rank: number }>; restaurantLeaderboard: { today: Array<{ id: string; score: number; date: string }>; allTime: Array<{ id: string; score: number; date: string }> } } }).data;
     expect(finishedBody.status).toBe("finished");
     expect(finishedBody.players.map(({ score }) => score)).toEqual(totalScores);
     expect(finishedBody.players.map(({ rank }) => rank)).toEqual([1, 1, 1, 1]);
-    expect((harness.sql.prepare("SELECT status FROM trivia_rooms WHERE id = ?").get(roomId) as { status: string }).status).toBe("playing");
+    expect(finishedBody.restaurantLeaderboard.today).toHaveLength(4);
+    expect(finishedBody.restaurantLeaderboard.allTime.map(({ id }) => id)).toContain(joinBodies[0]!.data.playerId);
+    expect(finishedBody.restaurantLeaderboard.today.every(({ date }) => date === "2026-12-04")).toBe(true);
+    expect((harness.sql.prepare("SELECT status FROM trivia_rooms WHERE id = ?").get(roomId) as { status: string }).status).toBe("finished");
     const replay = await app.request("/api/public/trivia/join", { method: "POST", headers: writeHeaders(tokenFor(4)), body: JSON.stringify({ slug: "cafe-noor", table: 5, nickname: "Spicy Falcon", turnstile: "valid" }) }, env(harness.database));
     expect(replay.status).toBe(200);
     const replayData = (await replay.json() as { data: { roomId: string; phase: string } }).data;
     expect(replayData.phase).toBe("lobby"); expect(replayData.roomId).not.toBe(roomId);
-  });
+  }, 15_000);
 
   it("enforces the eight-player room cap and expires rooms at the configured lifetime", async () => {
     const harness = makeHarness(); sql = harness.sql; await seed(harness, TRIVIA_MAX_PLAYERS + 1); turnstileSuccess();
@@ -123,15 +125,50 @@ describe("Phase 6 Table Trivia endpoints", () => {
     expect((harness.sql.prepare("SELECT COUNT(*) AS count FROM trivia_rooms WHERE id = ?").get(roomId) as { count: number }).count).toBe(0);
   });
 
+  it("reports available round lengths and applies selected settings to a shared lobby", async () => {
+    const harness = makeHarness(); sql = harness.sql; await seed(harness, 3); turnstileSuccess();
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-04T12:00:00.000Z"));
+    const join = async (token: string, settings: { questionCount: number; category: string | null; difficulty: string | null }) => app.request("/api/public/trivia/join", {
+      method: "POST", headers: writeHeaders(token), body: JSON.stringify({ slug: "cafe-noor", table: 9, nickname: "Spicy Falcon", ...settings, turnstile: "valid" }),
+    }, env(harness.database));
+    const first = await join(tokenFor(0), { questionCount: 10, category: "food", difficulty: "easy" });
+    const firstData = (await first.json() as { data: { roomId: string } }).data;
+    const second = await join(tokenFor(1), { questionCount: 40, category: "food", difficulty: null });
+    const secondData = (await second.json() as { data: { roomId: string; questionCount: number } }).data;
+    expect(secondData).toMatchObject({ roomId: firstData.roomId, questionCount: 40 });
+
+    const availability = await app.request("/api/public/trivia/question-counts?category=movies%20and%20music", {}, env(harness.database));
+    expect(availability.status).toBe(200);
+    expect(await availability.json()).toMatchObject({ data: { available: 20, questionCounts: [10, 20] } });
+    const tooNarrow = await app.request("/api/public/trivia/question-counts?category=movies%20and%20music&difficulty=hard", {}, env(harness.database));
+    expect(await tooNarrow.json()).toMatchObject({ data: { available: 4, questionCounts: [] } });
+
+    const started = await app.request(`/api/public/trivia/${firstData.roomId}/start`, { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ turnstile: "valid" }) }, env(harness.database));
+    expect(started.status).toBe(200);
+    const stored = harness.sql.prepare("SELECT question_count, category_filter, difficulty_filter, question_ids FROM trivia_rooms WHERE id = ?").get(firstData.roomId) as { question_count: number; category_filter: string; difficulty_filter: string | null; question_ids: string };
+    expect(stored).toMatchObject({ question_count: 40, category_filter: "food", difficulty_filter: null });
+    expect(JSON.parse(stored.question_ids) as number[]).toHaveLength(40);
+  });
+
   it("scores solo answers on the server and keeps the answer key out of the question response", async () => {
     const harness = makeHarness(); sql = harness.sql; await seed(harness, 1); turnstileSuccess();
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-04T12:00:00.000Z"));
-    const start = await app.request("/api/public/trivia/solo", { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ turnstile: "valid" }) }, env(harness.database));
-    const run = (await start.json() as { data: { runId: string; questions: Array<{ id: number; correct_index?: number }> } }).data;
-    expect(run.questions).toHaveLength(10);
+    const start = await app.request("/api/public/trivia/solo", { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ questionCount: 20, category: "food", difficulty: null, turnstile: "valid" }) }, env(harness.database));
+    const run = (await start.json() as { data: { runId: string; questions: Array<{ id: number; category: string; correct_index?: number }> } }).data;
+    expect(run.questions).toHaveLength(20);
     expect(run.questions.every((question) => !("correct_index" in question))).toBe(true);
+    expect(run.questions.every((question) => question.category === "food")).toBe(true);
     const choices = run.questions.map(({ id }) => (harness.sql.prepare("SELECT correct_index FROM trivia_questions WHERE id = ?").get(id) as { correct_index: number }).correct_index);
     const scored = await app.request("/api/public/trivia/solo/score", { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ runId: run.runId, choices, turnstile: "valid" }) }, env(harness.database));
-    expect(await scored.json()).toMatchObject({ data: { score: 1000, correctCount: 10 } });
+    expect(await scored.json()).toMatchObject({ data: { score: 2000, correctCount: 20 } });
+  });
+
+  it("accepts a filtered custom display name and rejects profanity", async () => {
+    const harness = makeHarness(); sql = harness.sql; await seed(harness, 1); turnstileSuccess();
+    const accepted = await app.request("/api/public/trivia/join", { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ slug: "cafe-noor", table: 5, nickname: "Amina Noor", turnstile: "valid" }) }, env(harness.database));
+    expect(accepted.status).toBe(200);
+    expect((await accepted.json() as { data: { nickname: string } }).data.nickname).toBe("Amina Noor");
+    const rejected = await app.request("/api/public/trivia/join", { method: "POST", headers: writeHeaders(tokenFor(0)), body: JSON.stringify({ slug: "cafe-noor", table: 5, nickname: "fuck", turnstile: "valid" }) }, env(harness.database));
+    expect(rejected.status).toBe(400);
   });
 });

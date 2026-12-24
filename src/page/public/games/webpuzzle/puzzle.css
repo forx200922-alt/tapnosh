@@ -1,0 +1,179 @@
+
+/* puzzle.css - stylesheet for Jochen's sliding picture puzzle
+ * Copyright 2010 Jochen Voss <voss@seehuhn.de>
+ * http://seehuhn.de/pages/webpuzzle
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+BODY {
+    background: black;
+    color: white;
+    font-size: 12pt;
+}
+
+P.entry {
+    text-align: center;
+    font-size: 120%;
+    background: #FFFFD0;
+}
+A {
+    color: #800000;
+    background: #FFFFE0;
+    font: inherit;
+    text-decoration: inherit;
+}
+
+DIV.infobox {
+    margin-left: 2em;
+    width: 17em;
+    padding: 1.5em;
+    background: #FFFFC0;
+    color: black;
+    font-size: 120%;
+}
+
+DIV#title {
+    border-left: 2mm solid red;
+    border-top: 2mm solid green;
+}
+#title H1 {
+    text-align: center;
+    font-size: 120%;
+}
+
+DIV#credits {
+    border-right: 2mm solid red;
+    border-bottom: 2mm solid green;
+}
+
+DIV#copying {
+    border-right: 2mm solid red;
+    border-top: 2mm solid blue;
+}
+
+IMG#puzzle {
+    max-width: 95%;
+    max-height: 95%;
+}
+
+IMG.tile {
+    position: absolute;
+    margin: 0px;
+    border: none;
+    padding: 0px;
+}
+
+DIV.canvas {
+    position: absolute;
+    margin: 0px;
+    border: none;
+    padding: 0px;
+    overflow: hidden;
+
+    background: #600000;
+}
+
+DIV.dialog {
+   position: fixed;
+   top: 25%;
+   left: 25%;
+   width: 13em;
+   border: 2px solid #FFB0B0;
+   padding: 0px;
+   color: black;
+   background: white;
+   -webkit-border-radius: 2mm;
+   -moz-border-radius: 2mm;
+
+   font-size: 200%;
+}
+.dialog H1 {
+    text-align: center;
+    margin-top: 0pt;
+    font-size: 100%;
+}
+.dialog P {
+    margin: 4mm;
+}
+.dialog P.buttons {
+    text-align: right;
+}
+.dialog .buttons button {
+    margin-left: 1em;
+}
+DIV.titlebar {
+    width: 100%;
+    color: black;
+    background: #FFB0B0;
+    cursor: move;
+}
+
+IMG {
+    border-left: 2mm solid green;
+    border-bottom: 2mm solid green;
+    border-right: 2mm solid red;
+    border-top: 2mm solid red;
+    padding: 1mm;
+}
+
+P.links {
+    margin: 0px;
+    padding: 0px 1em;
+    position: fixed;
+    bottom: 0;
+    left: 0px;
+    background: rgba(0,0,0,0.2);
+    color: #808080;
+    font-size: 80%;
+    font-family: Arial, sans-serif, symbol;
+}
+
+/* Tapnosh adaptation: compact, responsive panel colours and touch-friendly controls. */
+html, body { min-height: 100%; }
+body { margin: 0; padding: 16px; box-sizing: border-box; background: #0F1B2B; color: #FAF7F0; font: 16px/1.45 Inter, Arial, sans-serif; }
+DIV.infobox { width: min(100%, 420px); box-sizing: border-box; margin: max(5vh, 16px) auto; padding: 20px; border: 1px solid #E4E0D6; border-radius: 16px; background: #fff; color: #0F1B2B; font-size: 15px; box-shadow: 0 2px 8px rgba(15,27,43,.2); }
+#title { border-left: 4px solid #D99A2B; border-top: 4px solid #D99A2B; }
+#credits, #copying { border: 3px solid #D99A2B; }
+#title h1, #credits h1, #copying h1 { margin: 0 0 12px; font-size: 22px; }
+P.entry { padding: 8px; border-radius: 12px; background: #D99A2B; }
+A { color: #0F1B2B; background: transparent; font-weight: 600; }
+.entry a { display: block; min-height: 44px; line-height: 44px; color: #0F1B2B; }
+#play { position: relative; width: 100vw; height: 100vh; margin: -16px; overflow: hidden; }
+IMG#puzzle { display: block; max-width: min(95vw, 960px); max-height: 88vh; margin: auto; border: 0; padding: 0; object-fit: contain; }
+IMG.tile { border: 0; padding: 0; touch-action: manipulation; }
+DIV.canvas { background: #0F1B2B; }
+DIV.dialog { box-sizing: border-box; width: min(86vw, 320px); padding: 8px; border: 2px solid #D99A2B; border-radius: 16px; font-size: 18px; }
+.dialog .titlebar { background: #D99A2B; }
+.dialog .buttons button { min-width: 64px; min-height: 44px; margin: 4px; border: 0; border-radius: 10px; background: #D99A2B; color: #0F1B2B; font: inherit; font-weight: 600; }
+.links { display: flex; justify-content: center; gap: 12px; position: static; margin-top: 12px; color: #FAF7F0; }
+.links a { color: #F0B54D; }
+@media(max-width:600px) { body { padding: 12px; } DIV.infobox { margin: max(4vh, 12px) auto; padding: 16px; } #play { margin: -12px; } }
+.links A {
+    color: inherit;
+    background: transparent;
+}
+
+SPAN.bf {
+    font-weight: bold;
+}
+
+@media all and (max-width: 600px) {
+    DIV.infobox {
+	margin: 0;
+    }
+    P.links {
+	position: static;
+    }
+}

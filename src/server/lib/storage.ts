@@ -23,7 +23,10 @@ export interface Storage {
 }
 
 export function createMediaStorage(env: { MEDIA?: R2Bucket; DB: D1Database }): Storage {
-  return env.MEDIA === undefined ? createD1Storage(env.DB) : createR2Storage(env.MEDIA);
+  const legacy = createD1Storage(env.DB);
+  if (env.MEDIA === undefined) return legacy;
+  const r2 = createR2Storage(env.MEDIA);
+  return { ...r2, async get(key) { return await r2.get(key) ?? await legacy.get(key); }, async delete(key) { await r2.delete(key); await legacy.delete(key); } };
 }
 
 export function createD1Storage(db: D1Database): Storage {

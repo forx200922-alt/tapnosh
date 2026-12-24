@@ -1,0 +1,578 @@
+[
+  {
+    "id": "easy-fish",
+    "title": {
+      "en": "Fish",
+      "ru": "Machhli"
+    },
+    "category": "ocean",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-fish.svg"
+  },
+  {
+    "id": "easy-house",
+    "title": {
+      "en": "House",
+      "ru": "Ghar"
+    },
+    "category": "fairy tale",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-house.svg"
+  },
+  {
+    "id": "easy-car",
+    "title": {
+      "en": "Car",
+      "ru": "Gaari"
+    },
+    "category": "vehicles",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-car.svg"
+  },
+  {
+    "id": "easy-flower",
+    "title": {
+      "en": "Flower",
+      "ru": "Phool"
+    },
+    "category": "nature",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-flower.svg"
+  },
+  {
+    "id": "easy-burger",
+    "title": {
+      "en": "Burger",
+      "ru": "Burger"
+    },
+    "category": "food and restaurant",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-burger.svg"
+  },
+  {
+    "id": "easy-ice-cream",
+    "title": {
+      "en": "Ice cream",
+      "ru": "Ice cream"
+    },
+    "category": "food and restaurant",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-ice-cream.svg"
+  },
+  {
+    "id": "easy-dinosaur",
+    "title": {
+      "en": "Dinosaur",
+      "ru": "Dinosaur"
+    },
+    "category": "dinosaurs",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-dinosaur.svg"
+  },
+  {
+    "id": "easy-rocket",
+    "title": {
+      "en": "Rocket",
+      "ru": "Rocket"
+    },
+    "category": "space",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-rocket.svg"
+  },
+  {
+    "id": "easy-apple",
+    "title": {
+      "en": "Apple",
+      "ru": "Saib"
+    },
+    "category": "fruits and vegetables",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-apple.svg"
+  },
+  {
+    "id": "easy-cow",
+    "title": {
+      "en": "Cow",
+      "ru": "Gaaye"
+    },
+    "category": "farm",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-cow.svg"
+  },
+  {
+    "id": "easy-butterfly",
+    "title": {
+      "en": "Butterfly",
+      "ru": "Titli"
+    },
+    "category": "animals",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-butterfly.svg"
+  },
+  {
+    "id": "easy-cupcake",
+    "title": {
+      "en": "Cupcake",
+      "ru": "Cupcake"
+    },
+    "category": "food and restaurant",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-cupcake.svg"
+  },
+  {
+    "id": "easy-tree",
+    "title": {
+      "en": "Tree",
+      "ru": "Darakht"
+    },
+    "category": "nature",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-tree.svg"
+  },
+  {
+    "id": "easy-teacup",
+    "title": {
+      "en": "Tea cup",
+      "ru": "Chai ka cup"
+    },
+    "category": "food and restaurant",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-teacup.svg"
+  },
+  {
+    "id": "easy-mandala",
+    "title": {
+      "en": "Mandala",
+      "ru": "Mandala"
+    },
+    "category": "patterns and mandalas",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-mandala.svg"
+  },
+  {
+    "id": "easy-plate",
+    "title": {
+      "en": "My plate",
+      "ru": "Meri plate"
+    },
+    "category": "my plate",
+    "level": "easy",
+    "regionCount": 9,
+    "estimatedMinutes": 5,
+    "thumbnail": "easy-plate.svg"
+  },
+  {
+    "id": "medium-fish",
+    "title": {
+      "en": "Fish",
+      "ru": "Machhli"
+    },
+    "category": "ocean",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-fish.svg"
+  },
+  {
+    "id": "medium-house",
+    "title": {
+      "en": "House",
+      "ru": "Ghar"
+    },
+    "category": "fairy tale",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-house.svg"
+  },
+  {
+    "id": "medium-car",
+    "title": {
+      "en": "Car",
+      "ru": "Gaari"
+    },
+    "category": "vehicles",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-car.svg"
+  },
+  {
+    "id": "medium-flower",
+    "title": {
+      "en": "Flower",
+      "ru": "Phool"
+    },
+    "category": "nature",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-flower.svg"
+  },
+  {
+    "id": "medium-burger",
+    "title": {
+      "en": "Burger",
+      "ru": "Burger"
+    },
+    "category": "food and restaurant",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-burger.svg"
+  },
+  {
+    "id": "medium-ice-cream",
+    "title": {
+      "en": "Ice cream",
+      "ru": "Ice cream"
+    },
+    "category": "food and restaurant",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-ice-cream.svg"
+  },
+  {
+    "id": "medium-dinosaur",
+    "title": {
+      "en": "Dinosaur",
+      "ru": "Dinosaur"
+    },
+    "category": "dinosaurs",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-dinosaur.svg"
+  },
+  {
+    "id": "medium-rocket",
+    "title": {
+      "en": "Rocket",
+      "ru": "Rocket"
+    },
+    "category": "space",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-rocket.svg"
+  },
+  {
+    "id": "medium-apple",
+    "title": {
+      "en": "Apple",
+      "ru": "Saib"
+    },
+    "category": "fruits and vegetables",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-apple.svg"
+  },
+  {
+    "id": "medium-cow",
+    "title": {
+      "en": "Cow",
+      "ru": "Gaaye"
+    },
+    "category": "farm",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-cow.svg"
+  },
+  {
+    "id": "medium-butterfly",
+    "title": {
+      "en": "Butterfly",
+      "ru": "Titli"
+    },
+    "category": "animals",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-butterfly.svg"
+  },
+  {
+    "id": "medium-cupcake",
+    "title": {
+      "en": "Cupcake",
+      "ru": "Cupcake"
+    },
+    "category": "food and restaurant",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-cupcake.svg"
+  },
+  {
+    "id": "medium-tree",
+    "title": {
+      "en": "Tree",
+      "ru": "Darakht"
+    },
+    "category": "nature",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-tree.svg"
+  },
+  {
+    "id": "medium-teacup",
+    "title": {
+      "en": "Tea cup",
+      "ru": "Chai ka cup"
+    },
+    "category": "food and restaurant",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-teacup.svg"
+  },
+  {
+    "id": "medium-mandala",
+    "title": {
+      "en": "Mandala",
+      "ru": "Mandala"
+    },
+    "category": "patterns and mandalas",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-mandala.svg"
+  },
+  {
+    "id": "medium-plate",
+    "title": {
+      "en": "My plate",
+      "ru": "Meri plate"
+    },
+    "category": "my plate",
+    "level": "medium",
+    "regionCount": 16,
+    "estimatedMinutes": 10,
+    "thumbnail": "medium-plate.svg"
+  },
+  {
+    "id": "hard-fish",
+    "title": {
+      "en": "Fish",
+      "ru": "Machhli"
+    },
+    "category": "ocean",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-fish.svg"
+  },
+  {
+    "id": "hard-house",
+    "title": {
+      "en": "House",
+      "ru": "Ghar"
+    },
+    "category": "fairy tale",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-house.svg"
+  },
+  {
+    "id": "hard-car",
+    "title": {
+      "en": "Car",
+      "ru": "Gaari"
+    },
+    "category": "vehicles",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-car.svg"
+  },
+  {
+    "id": "hard-flower",
+    "title": {
+      "en": "Flower",
+      "ru": "Phool"
+    },
+    "category": "nature",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-flower.svg"
+  },
+  {
+    "id": "hard-burger",
+    "title": {
+      "en": "Burger",
+      "ru": "Burger"
+    },
+    "category": "food and restaurant",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-burger.svg"
+  },
+  {
+    "id": "hard-ice-cream",
+    "title": {
+      "en": "Ice cream",
+      "ru": "Ice cream"
+    },
+    "category": "food and restaurant",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-ice-cream.svg"
+  },
+  {
+    "id": "hard-dinosaur",
+    "title": {
+      "en": "Dinosaur",
+      "ru": "Dinosaur"
+    },
+    "category": "dinosaurs",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-dinosaur.svg"
+  },
+  {
+    "id": "hard-rocket",
+    "title": {
+      "en": "Rocket",
+      "ru": "Rocket"
+    },
+    "category": "space",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-rocket.svg"
+  },
+  {
+    "id": "hard-apple",
+    "title": {
+      "en": "Apple",
+      "ru": "Saib"
+    },
+    "category": "fruits and vegetables",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-apple.svg"
+  },
+  {
+    "id": "hard-cow",
+    "title": {
+      "en": "Cow",
+      "ru": "Gaaye"
+    },
+    "category": "farm",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-cow.svg"
+  },
+  {
+    "id": "hard-butterfly",
+    "title": {
+      "en": "Butterfly",
+      "ru": "Titli"
+    },
+    "category": "animals",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-butterfly.svg"
+  },
+  {
+    "id": "hard-cupcake",
+    "title": {
+      "en": "Cupcake",
+      "ru": "Cupcake"
+    },
+    "category": "food and restaurant",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-cupcake.svg"
+  },
+  {
+    "id": "hard-tree",
+    "title": {
+      "en": "Tree",
+      "ru": "Darakht"
+    },
+    "category": "nature",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-tree.svg"
+  },
+  {
+    "id": "hard-teacup",
+    "title": {
+      "en": "Tea cup",
+      "ru": "Chai ka cup"
+    },
+    "category": "food and restaurant",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-teacup.svg"
+  },
+  {
+    "id": "hard-mandala",
+    "title": {
+      "en": "Mandala",
+      "ru": "Mandala"
+    },
+    "category": "patterns and mandalas",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-mandala.svg"
+  },
+  {
+    "id": "hard-plate",
+    "title": {
+      "en": "My plate",
+      "ru": "Meri plate"
+    },
+    "category": "my plate",
+    "level": "hard",
+    "regionCount": 49,
+    "estimatedMinutes": 15,
+    "thumbnail": "hard-plate.svg"
+  }
+]

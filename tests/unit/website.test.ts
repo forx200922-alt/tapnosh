@@ -12,4 +12,10 @@ describe("website data validation", () => {
     expect(WebsiteUpdateSchema.shape.theme.safeParse({ background: "#fff", button: "#D99A2B", accent: "#F0B54A" }).success).toBe(false);
     expect(WebsiteUpdateSchema.shape.social.safeParse([{ platform: "website", url: "http://example.com" }]).success).toBe(false);
   });
+
+  it("accepts cover zoom only within the editor limits", () => {
+    expect(WebsiteUpdateSchema.shape.cover_zoom.safeParse(1).success).toBe(true);
+    expect(WebsiteUpdateSchema.shape.cover_zoom.safeParse(3).success).toBe(true);
+    expect(WebsiteUpdateSchema.shape.cover_zoom.safeParse(3.1).success).toBe(false);
+  });
 });

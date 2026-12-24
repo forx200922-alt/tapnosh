@@ -1,0 +1,147 @@
+{
+  "cards": [
+    {
+      "description": "Burger",
+      "image": {
+        "path": "images/burger.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Burger",
+      "matchAlt": "Burger"
+    },
+    {
+      "description": "Car",
+      "image": {
+        "path": "images/car.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Car",
+      "matchAlt": "Car"
+    },
+    {
+      "description": "Fish",
+      "image": {
+        "path": "images/fish.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Fish",
+      "matchAlt": "Fish"
+    },
+    {
+      "description": "Flower",
+      "image": {
+        "path": "images/flower.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Flower",
+      "matchAlt": "Flower"
+    },
+    {
+      "description": "House",
+      "image": {
+        "path": "images/house.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "House",
+      "matchAlt": "House"
+    },
+    {
+      "description": "Ice cream",
+      "image": {
+        "path": "images/ice-cream.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Ice cream",
+      "matchAlt": "Ice cream"
+    },
+    {
+      "description": "Apple",
+      "image": {
+        "path": "images/apple.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Apple",
+      "matchAlt": "Apple"
+    },
+    {
+      "description": "Butterfly",
+      "image": {
+        "path": "images/butterfly.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Butterfly",
+      "matchAlt": "Butterfly"
+    }
+  ],
+  "l10n": {
+    "cardTurns": "Card turns",
+    "timeSpent": "Time spent",
+    "feedback": "Great work!",
+    "tryAgain": "Play again",
+    "closeLabel": "Close",
+    "label": "Memory Match. Find the matching pictures.",
+    "labelInstructions": "Use arrow keys to move. Press Enter or Space to turn a card.",
+    "done": "All cards found.",
+    "cardPrefix": "Card %num:",
+    "cardUnturned": "Not turned yet. Tap to turn.",
+    "cardTurned": "Turned.",
+    "cardMatched": "Match found.",
+    "cardMatchedA11y": "Your cards match!",
+    "cardNotMatchedA11y": "These cards do not match. Turn another card and try again."
+  },
+  "behaviour": {
+    "useGrid": true,
+    "allowRetry": true
+  },
+  "lookNFeel": {
+    "themeColor": "#D99A2B"
+  }
+}

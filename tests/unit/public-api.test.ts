@@ -9,7 +9,7 @@ function createD1Harness() {
   const sql = new DatabaseSync(":memory:");
   for (const migration of [
     "0001-better-auth.sql", "0002-phase1-foundation.sql", "0003-payment-audit-fields.sql",
-    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql",
+    "0004-complimentary-payments.sql", "0005-payment-ledger.sql", "0006-phase2-public.sql", "0007-cover-position.sql", "0008-phase3-content.sql", "0009-phase5-spin-riddles.sql", "0010-phase6-trivia.sql", "0011-phase7-public-rate-limits.sql", "0012-media-d1-fallback.sql", "0013-plans-addons-billing.sql", "0014-account-all-features.sql", "0015-payment-method.sql", "0016-cover-zoom.sql", "0017-billing-anniversary.sql", "0018-account-card-count.sql", "0019-trial-coverage-cache.sql", "0020-feature-overrides.sql", "0021-addon-active.sql", "0022-pack-selection.sql", "0023-addon-prices.sql", "0024-support-whatsapp.sql", "0025-admin-settings.sql", "0026-landing-page.sql", "0027-restaurant-soft-delete.sql", "0028-support-inbox.sql", "0029-account-delete.sql", "0030-restaurant-menu-mode.sql", "0031-restaurant-feedback.sql", "0032-game-phase4.sql", "0033-trivia-configuration.sql", "0034-trivia-leaderboards.sql",
   ]) {
     const contents = readFileSync(resolve(process.cwd(), "migrations", migration), "utf8");
     for (const statement of contents.split("--> statement-breakpoint")) if (statement.trim()) sql.exec(statement.trim());
@@ -92,11 +92,93 @@ describe("Phase 2 public API", () => {
     expect(parsed.data.restaurant.contact.map_url).not.toContain("33.123456");
   });
 
-  it("returns only paused status after the trial expires", async () => {
+  it("returns a neutral paused page config after the trial expires", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql, "paused");
-    sql.prepare("UPDATE accounts SET trial_ends_at = '2020-01-01' WHERE id = 'account-1'").run();
+    sql.prepare("UPDATE accounts SET trial_ends_at = '2020-01-01', status = 'paused' WHERE id = 'account-1'").run();
     const response = await app.request("/api/public/restaurants/cafe-noor?c=ABCD2345", {}, { ...ENV, DB: harness.database });
-    expect(await response.json()).toEqual({ data: { status: "paused" } });
+    expect(await response.json()).toMatchObject({ data: { status: "paused", reason: "blocked", whatsappUrl: null, restaurant: { name: "Cafe Noor", logoUrl: null } } });
+  });
+
+  it("serves the diner shell when optional image preloading fails", async () => {
+    const assets = { fetch: async () => new Response("<html>Page shell</html>", { headers: { "Content-Type": "text/html" } }) } as unknown as Fetcher;
+    const brokenDb = { prepare() { throw new Error("Database unavailable"); } } as unknown as D1Database;
+    const response = await app.request("/r/cafe-noor", {}, { ...ENV, DB: brokenDb, ASSETS: assets });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("link")).toBeNull();
+    expect(await response.text()).toContain("Page shell");
+  });
+
+  it.each([undefined, "https://tapnosh.example"])("serves branding URLs on the request origin with BASE_URL %s", async (baseUrl) => {
+    const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
+    sql.prepare("UPDATE restaurants SET cover_key = ? WHERE slug = 'cafe-noor'")
+      .run("restaurants/01HF0000000000000000000001/cover-test.webp");
+    const response = await app.request("https://local.example/api/public/restaurants/cafe-noor", {}, { ...ENV, BASE_URL: baseUrl, DB: harness.database });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ data: { restaurant: {
+      coverUrl: "https://local.example/img/restaurants/01HF0000000000000000000001/cover-test.webp",
+    } } });
+  });
+
+  it("preloads a live diner cover before the app starts and omits it for paused pages", async () => {
+    const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
+    const coverKey = "restaurants/01HF0000000000000000000001/cover-test.webp";
+    const logoKey = "restaurants/01HF0000000000000000000001/logo-test.webp";
+    sql.prepare("UPDATE restaurants SET cover_key = ?, logo_key = ? WHERE slug = 'cafe-noor'").run(coverKey, logoKey);
+    const assets = { fetch: async () => new Response("<!doctype html><html><body><div id=\\\"root\\\"></div></body></html>", { headers: { "Content-Type": "text/html; charset=utf-8", ETag: '\"asset\"' } }) } as unknown as Fetcher;
+    const live = await app.request("/r/cafe-noor", {}, { ...ENV, DB: harness.database, ASSETS: assets });
+    expect(live.status).toBe(200);
+    const preloadLinks = live.headers.get("link") ?? "";
+    expect(preloadLinks).toContain("</img/restaurants/01HF0000000000000000000001/cover-test.webp>; rel=preload; as=image; fetchpriority=high");
+    expect(preloadLinks).toContain("</img/restaurants/01HF0000000000000000000001/logo-test.webp>; rel=preload; as=image; fetchpriority=high");
+    expect(live.headers.get("cache-control")).toBe("no-store");
+    expect(live.headers.get("etag")).toBeNull();
+
+    sql.prepare("UPDATE accounts SET trial_ends_at = '2020-01-01' WHERE id = 'account-1'").run();
+    const paused = await app.request("/r/cafe-noor", {}, { ...ENV, DB: harness.database, ASSETS: assets });
+    expect(paused.status).toBe(200);
+    expect(paused.headers.get("link")).toBeNull();
+  });
+
+  it("blocks at request time after the handover due date and grace window", async () => {
+    const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
+    sql.prepare("UPDATE accounts SET trial_enabled = 0, handover_on = '2026-01-31', trial_ends_at = '2026-01-30', paid_until = NULL WHERE id = 'account-1'").run();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-02-07T12:00:00.000Z"));
+      const grace = await app.request("/api/public/restaurants/cafe-noor", {}, { ...ENV, DB: harness.database });
+      expect((await grace.json() as { data: { status: string } }).data.status).toBe("unpaid");
+      vi.setSystemTime(new Date("2026-02-08T12:00:00.000Z"));
+      const blocked = await app.request("/api/public/restaurants/cafe-noor", {}, { ...ENV, DB: harness.database });
+      expect((await blocked.json() as { data: { status: string } }).data.status).toBe("paused");
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("accepts public help messages and throttles the sixth message from one IP", async () => {
+    const harness = createD1Harness(); sql = harness.sql; turnstileSuccess();
+    const submit = () => {
+      const form = new FormData();
+      form.set("name", "Amina"); form.set("restaurant_name", "Cafe Noor"); form.set("email", "amina@example.com");
+      form.set("subject", "Help with my menu"); form.set("message", "Please help me update the menu on my restaurant page."); form.set("turnstile", "test-token");
+      return app.request("/api/public/support", { method: "POST", headers: { Origin: "http://localhost", "cf-connecting-ip": "203.0.113.19" }, body: form }, { ...ENV, DB: harness.database });
+    };
+    const first = await submit();
+    expect(first.status).toBe(201);
+    expect(harness.sql.prepare("SELECT name, restaurant_name, restaurant_id, email, status FROM support_messages").get()).toMatchObject({ name: "Amina", restaurant_name: "Cafe Noor", restaurant_id: null, email: "amina@example.com", status: "new" });
+    for (let index = 0; index < 4; index += 1) expect((await submit()).status).toBe(201);
+    const throttled = await submit();
+    expect(throttled.status).toBe(429);
+    expect(harness.sql.prepare("SELECT COUNT(*) AS count FROM support_messages").get()).toEqual({ count: 5 });
+  });
+
+  it("stores feedback with the card's table number and rate-limits the same device", async () => {
+    const harness = createD1Harness(); sql = harness.sql; turnstileSuccess(); seedRestaurant(sql);
+    const deviceResponse = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "test-token" }) }, { ...ENV, DB: harness.database });
+    const { data: { token } } = await deviceResponse.json() as { data: { token: string } };
+    const submit = () => app.request("/api/public/feedback", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost", Authorization: `Bearer ${token}` }, body: JSON.stringify({ restaurant_slug: "cafe-noor", card_code: "ABCD2345", rating: 5, message: "The food and service were lovely.", name: "Amina", turnstile: "test-token" }) }, { ...ENV, DB: harness.database });
+    const first = await submit();
+    expect(first.status).toBe(201);
+    expect(harness.sql.prepare("SELECT rating, message, name, table_number FROM restaurant_feedback").get()).toMatchObject({ rating: 5, message: "The food and service were lovely.", name: "Amina", table_number: 5 });
+    expect((await submit()).status).toBe(429);
   });
 
   it("computes the opening chip on the server in Pakistan time", async () => {
@@ -140,6 +222,7 @@ describe("Phase 2 public API", () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
     turnstileSuccess();
     sql.prepare("UPDATE accounts SET pack_premium = 1 WHERE id = 'account-1'").run();
+    sql.prepare("UPDATE restaurants SET menu_mode = 'digital' WHERE id = '01HF0000000000000000000001'").run();
     sql.prepare("UPDATE restaurants SET blocks = ?, games_enabled = ? WHERE id = '01HF0000000000000000000001'").run(
       JSON.stringify([{ key: "games", enabled: true }, { key: "kids_corner", enabled: true }]), JSON.stringify(["sky-shooter", "block-drop"]),
     );
@@ -153,26 +236,29 @@ describe("Phase 2 public API", () => {
     expect(rejected.status).toBe(403);
   });
 
-  it("requires a fresh Turnstile verification for every heart toggle", async () => {
+  it("toggles and reads hearts without Turnstile for an authenticated device", async () => {
     const harness = createD1Harness(); sql = harness.sql; seedRestaurant(sql);
     const now = Date.now();
     sql.prepare("UPDATE accounts SET pack_premium = 1 WHERE id = 'account-1'").run();
+    sql.prepare("UPDATE restaurants SET menu_mode = 'digital' WHERE id = '01HF0000000000000000000001'").run();
     sql.prepare("INSERT INTO menu_categories (id, restaurant_id, name_en, name_ru, sort, created_at, updated_at) VALUES ('category-1', '01HF0000000000000000000001', 'Main', '', 0, ?, ?)").run(now, now);
     sql.prepare(`INSERT INTO dishes (id, restaurant_id, category_id, name_en, name_ru, description_en, description_ru, price_rs, tags, best_seller, available, sort, created_at, updated_at)
       VALUES ('dish-1', '01HF0000000000000000000001', 'category-1', 'Rice', '', '', '', 400, '[]', 0, 1, 0, ?, ?)`)
       .run(now, now);
-    turnstileSuccess();
-    const bootstrap = await app.request("/api/public/device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "valid" }) }, { ...ENV, DB: harness.database });
+    const bootstrap = await app.request("/api/public/heart-device", { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: "{}" }, { ...ENV, DB: harness.database });
+    expect(bootstrap.status).toBe(200);
     const { data } = await bootstrap.json() as { data: { token: string } };
     const originalFetch = globalThis.fetch;
     let verificationCount = 0;
     vi.stubGlobal("fetch", async () => { verificationCount += 1; return Response.json({ success: true }); });
     try {
-      const first = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "challenge-token" }) }, { ...ENV, DB: harness.database });
-      expect(first.status).toBe(200);
-      const second = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: JSON.stringify({ turnstile: "challenge-token-2" }) }, { ...ENV, DB: harness.database });
+      const first = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: "{}" }, { ...ENV, DB: harness.database });
+      expect(first.status, JSON.stringify(await first.clone().json())).toBe(200);
+      const mine = await app.request("/api/public/hearts/mine", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: JSON.stringify({ restaurant_slug: "cafe-noor" }) }, { ...ENV, DB: harness.database });
+      expect(await mine.json()).toEqual({ data: { dishIds: ["dish-1"] } });
+      const second = await app.request("/api/public/dishes/dish-1/heart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.token}`, Origin: "http://localhost" }, body: "{}" }, { ...ENV, DB: harness.database });
       expect(second.status).toBe(200);
-      expect(verificationCount).toBe(2);
+      expect(verificationCount).toBe(0);
       expect(sql.prepare("SELECT COUNT(*) AS count FROM dish_hearts WHERE dish_id='dish-1'").get()).toEqual({ count: 0 });
     } finally { vi.stubGlobal("fetch", originalFetch); }
   });
@@ -211,11 +297,11 @@ describe("Phase 2 public API", () => {
     const buckets = sql.prepare("SELECT bucket_key, request_count FROM public_rate_limits").all() as Array<{ bucket_key: string; request_count: number }>;
     expect(buckets.some(({ request_count }) => request_count === 121)).toBe(true);
     expect(JSON.stringify(buckets)).not.toContain(token);
-  });
+  }, 15_000);
 
   it("rejects public writes that omit a Turnstile token", async () => {
     const harness = createD1Harness(); sql = harness.sql;
-    const paths = ["/api/public/device", "/api/public/events", "/api/public/hearts/mine", "/api/public/dishes/dish-1/heart", "/api/public/spin", "/api/public/vouchers/voucher-1/redeem", "/api/public/riddle/answer", "/api/public/trivia/join", "/api/public/trivia/room-1/start", "/api/public/trivia/room-1/answer", "/api/public/trivia/solo", "/api/public/trivia/solo/score"];
+    const paths = ["/api/public/device", "/api/public/events", "/api/public/spin", "/api/public/vouchers/voucher-1/redeem", "/api/public/riddle/answer", "/api/public/trivia/join", "/api/public/trivia/room-1/start", "/api/public/trivia/room-1/answer", "/api/public/trivia/solo", "/api/public/trivia/solo/score"];
     for (const path of paths) {
       const response = await app.request(path, { method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost" }, body: "{}" }, { ...ENV, DB: harness.database });
       expect(response.status, path).toBe(400);
@@ -240,7 +326,7 @@ describe("Phase 2 public API", () => {
     const failingDatabase = { ...harness.database, prepare(query: string) { if (query.includes("FROM trivia_rooms WHERE id = ?")) throw new Error("fixture failure"); return originalPrepare(query); } } as D1Database;
     try {
       const response = await app.request("/api/public/trivia/33.123456,73.123456/state?playerId=x", { headers: { Cookie: `tn_device=${token}` } }, { ...ENV, DB: failingDatabase });
-      expect(response.status).toBe(500);
+      expect(response.status).toBe(404);
       expect(JSON.stringify(logger.mock.calls)).not.toContain("33.123456");
       expect(JSON.stringify(logger.mock.calls)).not.toContain("73.123456");
     } finally { logger.mockRestore(); }

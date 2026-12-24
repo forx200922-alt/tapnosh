@@ -1,5 +1,5 @@
 interface TurnstileClient {
-  render: (element: HTMLElement, options: { sitekey: string; size: "invisible"; callback: (token: string) => void; "error-callback": () => void; "expired-callback": () => void }) => string;
+  render: (element: HTMLElement, options: { sitekey: string; execution: "execute"; appearance: "execute"; callback: (token: string) => void; "error-callback": () => void; "expired-callback": () => void }) => string;
   execute: (widgetId: string) => void;
   remove: (widgetId: string) => void;
 }
@@ -26,7 +26,7 @@ export function getTurnstileToken(siteKey: string): Promise<string> {
       if (token === undefined) reject(new Error("turnstile_failed")); else resolve(token);
     };
     timer = window.setTimeout(() => finish(), 15_000);
-    widgetId = turnstile.render(host, { sitekey: siteKey, size: "invisible", callback: (token) => finish(token), "error-callback": () => finish(), "expired-callback": () => finish() });
+    widgetId = turnstile.render(host, { sitekey: siteKey, execution: "execute", appearance: "execute", callback: (token) => finish(token), "error-callback": () => finish(), "expired-callback": () => finish() });
     turnstile.execute(widgetId);
   })).catch((exception: unknown) => { pending = undefined; throw exception; });
   return pending;

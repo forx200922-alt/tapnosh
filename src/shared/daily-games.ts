@@ -4,6 +4,7 @@ import {
   SPIN_LOCATION_MAX_ACCURACY_METERS,
   WHEEL_MAX_REAL_PRIZES,
   WHEEL_SLOT_COUNT,
+  SPIN_REAL_PRIZE_WEIGHT_WARNING_PERCENT,
 } from "./constants";
 
 export type LocationResult = "ok" | "imprecise" | "too_far";
@@ -21,6 +22,17 @@ export function checkLocation(
 
 export type WheelPrize = { id: string; name: string; isTryAgain: boolean };
 export type WheelSegment = { prizeId: string; label: string };
+
+export function realPrizeProbabilityPercent(prizes: readonly { weight: number; isTryAgain: boolean }[]): number {
+  const totalWeight = prizes.reduce((total, prize) => total + prize.weight, 0);
+  if (totalWeight <= 0) return 0;
+  const realWeight = prizes.reduce((total, prize) => total + (prize.isTryAgain ? 0 : prize.weight), 0);
+  return (realWeight / totalWeight) * 100;
+}
+
+export function shouldWarnRealPrizeProbability(prizes: readonly { weight: number; isTryAgain: boolean }[]): boolean {
+  return realPrizeProbabilityPercent(prizes) > SPIN_REAL_PRIZE_WEIGHT_WARNING_PERCENT;
+}
 
 export function buildWheel(prizes: readonly WheelPrize[], winningPrizeId: string): { segments: WheelSegment[]; winningIndex: number } {
   const real = prizes.filter((prize) => !prize.isTryAgain);

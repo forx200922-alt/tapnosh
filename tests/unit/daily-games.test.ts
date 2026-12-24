@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceStreak, buildWheel, checkLocation, voucherStatus } from "../../src/shared/daily-games";
+import { advanceStreak, buildWheel, checkLocation, realPrizeProbabilityPercent, shouldWarnRealPrizeProbability, voucherStatus } from "../../src/shared/daily-games";
 import { dictionaries } from "../../src/shared/i18n";
 import { errorKey } from "../../src/page/daily-views";
 
@@ -32,6 +32,15 @@ describe("Phase 5 daily game rules", () => {
     expect(voucherStatus(1000, null, 999)).toBe("valid");
     expect(voucherStatus(1000, null, 1000)).toBe("expired");
     expect(voucherStatus(1000, 900, 1100)).toBe("redeemed");
+  });
+
+  it("warns only when real prize odds exceed sixty percent", () => {
+    const atLimit = [{ weight: 60, isTryAgain: false }, { weight: 40, isTryAgain: true }];
+    const overLimit = [{ weight: 61, isTryAgain: false }, { weight: 39, isTryAgain: true }];
+    expect(realPrizeProbabilityPercent(atLimit)).toBe(60);
+    expect(shouldWarnRealPrizeProbability(atLimit)).toBe(false);
+    expect(shouldWarnRealPrizeProbability(overLimit)).toBe(true);
+    expect(shouldWarnRealPrizeProbability([])).toBe(false);
   });
 
   it("maps public spin and riddle errors to clear English and Roman Urdu messages", () => {

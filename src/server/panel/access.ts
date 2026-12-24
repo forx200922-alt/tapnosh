@@ -1,9 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { computeStatus } from "../admin/accounts/status";
+import { accountBillingSnapshot } from "../admin/accounts/billing-repository";
 import { addDaysToDayKey, dayKey } from "../../shared/time";
-import { accounts, payments, phaseOneSchema, restaurants } from "../lib/schema";
+import { accounts, phaseOneSchema, restaurants } from "../lib/schema";
 import type { AccountPacks } from "../../shared/blocks";
+import { loadEnabledAccountFeatures } from "../admin/accounts/feature-repository";
+import type { FeatureKey } from "../../shared/entitlements";
 
 export type PanelActor = { id: string; role: "owner"; accountId: string; mustChangePassword: boolean };
 export type RequiredPack = "basic" | "premium" | "advanced";
@@ -13,7 +15,7 @@ export async function loadOwnedRestaurant(database: D1Database, restaurantId: st
   return db.select({ restaurant: restaurants, account: accounts })
     .from(restaurants)
     .innerJoin(accounts, eq(restaurants.accountId, accounts.id))
-    .where(and(eq(restaurants.id, restaurantId), eq(restaurants.accountId, accountId)))
+    .where(and(eq(restaurants.id, restaurantId), eq(restaurants.accountId, accountId), isNull(restaurants.deletedAt)))
     .get();
 }
 
@@ -21,27 +23,17 @@ export async function getPanelRestaurantAccess(
   database: D1Database,
   restaurantId: string,
   accountId: string,
-  requiredPack?: RequiredPack,
+  requiredPack?: RequiredPack | FeatureKey,
 ) {
   const joined = await loadOwnedRestaurant(database, restaurantId, accountId);
   if (joined === undefined) return { ok: false as const, code: "not_found" };
   const { restaurant, account } = joined;
-  const db = drizzle(database, { schema: phaseOneSchema });
-  const onetimePaid = account.plan === "onetime"
-    ? await db.select({ id: payments.id }).from(payments).where(and(eq(payments.accountId, account.id), eq(payments.kind, "onetime"), isNull(payments.voidedAt))).get()
-    : undefined;
-  const status = computeStatus({
-    plan: account.plan,
-    status: account.status,
-    trialEndsAt: account.trialEndsAt,
-    paidUntil: account.paidUntil,
-    graceDays: account.graceDays,
-    leaveReason: account.leaveReason,
-  }, dayKey(new Date()), onetimePaid !== undefined);
-  if (!status.pageLive || !status.serverFeaturesEnabled) return { ok: false as const, code: "server_features_disabled" };
+  const status = await accountBillingSnapshot(database, account);
+  if (status.status === "blocked" || status.status === "paused_manual" || account.plan === "onetime") return { ok: false as const, code: "server_features_disabled" };
   const packs: AccountPacks = { basic: account.packBasic, premium: account.packPremium, advanced: account.packAdvanced };
-  if (requiredPack !== undefined && !packs[requiredPack]) return { ok: false as const, code: "pack_required" };
-  return { ok: true as const, restaurant, account, packs, status };
+  const features = await loadEnabledAccountFeatures(database, account);
+  if (requiredPack !== undefined && (requiredPack === "basic" || requiredPack === "premium" || requiredPack === "advanced" ? !packs[requiredPack] : !features.has(requiredPack))) return { ok: false as const, code: "pack_required" };
+  return { ok: true as const, restaurant, account, packs, features, status };
 }
 
 export function isRestaurantKeyOwned(key: string, restaurantId: string, kind: string, width: 480 | 960): boolean {

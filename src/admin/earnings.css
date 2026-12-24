@@ -1,0 +1,5 @@
+.earnings-panel { display: grid; gap: 12px; }
+.earnings-periods { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.earnings-periods [aria-pressed="true"] { background: var(--gold-light); color: var(--navy); }
+.earnings-periods .admin-field { flex: 1 1 150px; }
+

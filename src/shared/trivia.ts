@@ -1,4 +1,4 @@
-import { TRIVIA_QUESTIONS_PER_GAME, TRIVIA_QUESTION_SECONDS, TRIVIA_REVEAL_SECONDS } from "./constants";
+import { TRIVIA_CATEGORIES, TRIVIA_QUESTION_COUNTS, TRIVIA_QUESTIONS_PER_GAME, TRIVIA_QUESTION_SECONDS, TRIVIA_REVEAL_SECONDS } from "./constants";
 
 const QUESTION_MS = TRIVIA_QUESTION_SECONDS * 1000;
 const REVEAL_MS = TRIVIA_REVEAL_SECONDS * 1000;
@@ -7,12 +7,12 @@ const CYCLE_MS = QUESTION_MS + REVEAL_MS;
 export type TriviaPhase = "lobby" | "countdown" | "question" | "reveal" | "finished";
 export type TriviaDerivedState = { phase: TriviaPhase; qIndex: number; phaseElapsedMs: number; countdownMs: number };
 
-export function deriveTriviaState(startedAt: number | null, now: number): TriviaDerivedState {
+export function deriveTriviaState(startedAt: number | null, now: number, questionCount = TRIVIA_QUESTIONS_PER_GAME): TriviaDerivedState {
   if (startedAt === null) return { phase: "lobby", qIndex: 0, phaseElapsedMs: 0, countdownMs: 0 };
   if (now < startedAt) return { phase: "countdown", qIndex: 0, phaseElapsedMs: 0, countdownMs: startedAt - now };
   const elapsed = now - startedAt;
   const qIndex = Math.floor(elapsed / CYCLE_MS);
-  if (qIndex >= TRIVIA_QUESTIONS_PER_GAME) return { phase: "finished", qIndex: TRIVIA_QUESTIONS_PER_GAME, phaseElapsedMs: 0, countdownMs: 0 };
+  if (qIndex >= questionCount) return { phase: "finished", qIndex: questionCount, phaseElapsedMs: 0, countdownMs: 0 };
   const withinCycle = elapsed % CYCLE_MS;
   return withinCycle < QUESTION_MS
     ? { phase: "question", qIndex, phaseElapsedMs: withinCycle, countdownMs: 0 }
@@ -40,13 +40,44 @@ export function rankTriviaPlayers(players: readonly TriviaRankInput[]): RankedTr
   });
 }
 
-export type TriviaQuestionBankItem = { id: number; difficulty: "easy" | "medium" | "hard" };
-export function chooseTriviaQuestionSet<T extends TriviaQuestionBankItem>(bank: readonly T[], random: () => number = secureRandomUnit): T[] {
-  const selected = [
-    ...sample(bank.filter(({ difficulty }) => difficulty === "easy"), 4, random),
-    ...sample(bank.filter(({ difficulty }) => difficulty === "medium"), 4, random),
-    ...sample(bank.filter(({ difficulty }) => difficulty === "hard"), 2, random),
-  ];
+export type TriviaQuestionBankItem = { id: number; category?: string; difficulty: "easy" | "medium" | "hard" };
+export type TriviaQuestionSelection = { count?: number; category?: (typeof TRIVIA_CATEGORIES)[number]; difficulty?: TriviaQuestionBankItem["difficulty"] };
+export function chooseTriviaQuestionSet<T extends TriviaQuestionBankItem>(bank: readonly T[], random: () => number = secureRandomUnit, selection: TriviaQuestionSelection = {}): T[] {
+  const count = selection.count ?? TRIVIA_QUESTIONS_PER_GAME;
+  if (!TRIVIA_QUESTION_COUNTS.includes(count as (typeof TRIVIA_QUESTION_COUNTS)[number])) throw new RangeError("unsupported trivia question count");
+  const pool = bank.filter((question) => (selection.category === undefined || question.category === selection.category) && (selection.difficulty === undefined || question.difficulty === selection.difficulty));
+  if (pool.length < count) throw new RangeError("trivia bank has too few questions for the selected filters");
+  const buckets = (["easy", "medium", "hard"] as const).map((difficulty) => ({
+    difficulty,
+    weight: difficulty === "hard" ? 0.2 : 0.4,
+    questions: pool.filter((question) => question.difficulty === difficulty),
+    quota: 0,
+  }));
+  if (selection.difficulty !== undefined) {
+    const bucket = buckets.find(({ difficulty }) => difficulty === selection.difficulty)!;
+    bucket.quota = count;
+  } else {
+    const weightsTotal = buckets.reduce((total, bucket) => total + bucket.weight, 0);
+    buckets.forEach((bucket) => { bucket.quota = Math.floor(count * bucket.weight / weightsTotal); });
+    let remaining = count - buckets.reduce((total, bucket) => total + bucket.quota, 0);
+    for (const bucket of buckets) {
+      if (remaining === 0) break;
+      if (bucket.quota < count * bucket.weight / weightsTotal) { bucket.quota += 1; remaining -= 1; }
+    }
+    for (const bucket of buckets) {
+      const deficit = Math.max(0, bucket.quota - bucket.questions.length);
+      bucket.quota -= deficit;
+      remaining += deficit;
+    }
+    while (remaining > 0) {
+      const available = buckets.filter((bucket) => bucket.quota < bucket.questions.length);
+      if (available.length === 0) throw new RangeError("trivia bank has too few questions for the selected filters");
+      available.sort((left, right) => left.quota / left.weight - right.quota / right.weight || right.questions.length - right.quota - (left.questions.length - left.quota));
+      available[0]!.quota += 1;
+      remaining -= 1;
+    }
+  }
+  const selected = buckets.flatMap((bucket) => sample(bucket.questions, bucket.quota, random));
   return shuffle(selected, random);
 }
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ur">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Match</title></head>
+<body><main id="h5p-container"></main>
+<script src="main.bundle.js"></script>
+<script>
+(() => {
+  const root = window.location.href.slice(0, window.location.href.lastIndexOf("/") + 1);
+  const message = (type) => window.parent.postMessage({ type }, window.location.origin);
+  try {
+    const player = new H5PStandalone.H5P(document.getElementById("h5p-container"), {
+      h5pJsonPath: root,
+      librariesPath: root,
+      contentJsonPath: root + "content/ur-4",
+      frameJs: root + "frame.bundle.js",
+      frameCss: root + "h5p.css",
+      frame: false,
+      copyright: false,
+      export: false,
+      icon: false,
+      fullScreen: false,
+    });
+    player.then(() => message("H5P_MEMORY_READY"), () => message("H5P_MEMORY_ERROR"));
+  } catch {
+    message("H5P_MEMORY_ERROR");
+  }
+})();
+</script></body>
+</html>

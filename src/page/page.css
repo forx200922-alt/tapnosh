@@ -16,6 +16,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .restaurant-logo { width: 88px; height: 88px; flex: 0 0 88px; border: 4px solid var(--diner-bg); border-radius: 50%; object-fit: cover; background: var(--diner-surface); }
 .restaurant-logo-wrap { position: relative; display: block; width: 88px; height: 88px; flex: 0 0 88px; }
 .restaurant-logo-wrap .restaurant-logo { display: block; }
+.restaurant-image-button { display: block; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: zoom-in; }
+.diner-cover > img[role="button"] { cursor: zoom-in; }
 .tap-ripple { position: absolute; inset: 0; border: 2px solid var(--diner-accent); border-radius: 50%; pointer-events: none; animation: logo-ripple 900ms ease-out both; }
 .tap-ripple::before, .tap-ripple::after { position: absolute; inset: -2px; border: 2px solid var(--diner-accent); border-radius: 50%; content: ""; animation: logo-ripple 900ms ease-out both; }
 .tap-ripple::before { animation-delay: 150ms; }.tap-ripple::after { animation-delay: 300ms; }
@@ -58,6 +60,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .wifi-row small, .wifi-row strong { display: block; overflow-wrap: anywhere; }
 .wifi-row small { margin-bottom: 4px; color: #5B6573; font-size: 12px; }
 .wifi-row strong { font-size: 16px; }
+.feedback-form { display: grid; gap: 18px; max-width: 640px; margin: 0 auto; padding: 8px 0 24px; }
+.feedback-rating { display: flex; gap: 8px; border: 0; padding: 0; }
+.feedback-rating legend { margin-bottom: 8px; font-weight: 700; }
+.feedback-star { min-width: 48px; min-height: 48px; border: 1px solid var(--diner-muted); border-radius: 12px; background: var(--diner-surface); color: var(--diner-text); font-size: 28px; }
+.feedback-star.is-selected { color: var(--diner-button); }
+.feedback-field { display: grid; gap: 8px; font-weight: 600; }
+.feedback-field input, .feedback-field textarea { width: 100%; min-height: 46px; border: 1px solid var(--diner-muted); border-radius: 12px; padding: 12px; background: var(--diner-surface); color: var(--diner-text); font: inherit; }
+.feedback-field textarea { min-height: 140px; resize: vertical; }
+.feedback-error { color: #D94A4A; }
+.feedback-success { display: grid; gap: 16px; justify-items: start; }
 .monospace { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .diner-button { min-height: 44px; border: 1px solid var(--diner-button); border-radius: 12px; padding: 10px 16px; background: var(--diner-button); color: var(--diner-button-text); font-weight: 600; }
 .diner-button.secondary { background: white; color: #0E1A2B; }
@@ -77,10 +89,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .language-option[aria-pressed="true"] { border-color: var(--diner-accent); }
 .placeholder-copy { margin-top: 0; color: var(--diner-muted); }
 .premium-view-content { overflow-y: auto; padding-top: 8px; }
-.menu-sticky-title { position: sticky; z-index: 1; top: 60px; margin: 0; padding: 8px 0; background: var(--diner-bg); font-family: Poppins, Inter, sans-serif; font-size: 16px; }
-.category-pills { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 4px 16px 8px; scrollbar-width: none; }
-.category-pills::-webkit-scrollbar { display: none; }
-.category-pills button, .tip-chips button { min-height: 44px; flex: 0 0 auto; border: 1px solid rgb(255 255 255 / 18%); border-radius: 999px; padding: 0 16px; background: var(--diner-surface); color: var(--diner-text); }
+.menu-sticky-title { position: sticky; z-index: 1; top: 0; margin: 0; padding: 8px 0; background: var(--diner-bg); font-family: Poppins, Inter, sans-serif; font-size: 16px; }
+.category-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 4px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--diner-muted) transparent;
+}
+.category-pills > button {
+  max-width: 100%;
+  padding: 8px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  scroll-snap-align: start;
+  scroll-margin-inline: 4px;
+  line-height: 1.25;
+}
+.category-pills button:focus-visible { outline-offset: -3px; }
+.category-pills button, .tip-chips button { min-height: 44px; flex: 0 0 auto; border: 1px solid rgb(255 255 255 / 18%); border-radius: 999px; background: var(--diner-surface); color: var(--diner-text); }
+.tip-chips button { padding: 0 16px; }
 .category-pills button.selected, .tip-chips button.selected, .tag-options button.selected { border-color: var(--diner-button); background: var(--diner-button); color: var(--diner-button-text); }
 .menu-search-row { display: flex; gap: 8px; margin-bottom: 18px; }
 .menu-search-row input, .split-form input { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid rgb(255 255 255 / 20%); border-radius: 22px; padding: 0 16px; background: var(--diner-surface); color: var(--diner-text); font: inherit; }
@@ -99,6 +134,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .dish-card-copy b { font-size: 14px; }
 .heart-chip { position: absolute; z-index: 1; top: 8px; right: 8px; min-height: 32px; border: 0; border-radius: 999px; padding: 0 9px; background: rgb(255 255 255 / 92%); color: #263242; font-size: 12px; }
 .heart-chip.hearted, .heart-large.hearted { color: #C0392B; }
+
+.dish-card-copy {
+  padding: 8px;
+  border-radius: 8px;
+  background: #111827;
+  color: #fff;
+}
+.heart-chip {
+  min-height: 44px;
+  background: #fff;
+  color: #263242;
+}
+.heart-chip.hearted { color: #a52119; }
+.hearted .heart-icon { display: inline-block; animation: heart-pop 220ms ease-out; }
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hearted .heart-icon { animation: none; }
+}
 .dish-badge, .sold-out-pill { position: absolute; z-index: 1; top: 8px; left: 8px; border-radius: 999px; padding: 5px 8px; background: var(--diner-accent); color: #172131; font-size: 10px; font-weight: 700; }
 .loved-badge { top: 38px; }
 .dish-unavailable .dish-card-main > img { filter: grayscale(1); opacity: .6; }
@@ -167,8 +224,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .payment-qr { display: block; width: min(240px, 75vw); max-height: 240px; margin: 8px auto; object-fit: contain; transition: transform 150ms ease-out; }
 .payment-qr.enlarged { transform: scale(1.35); }
 .paused-shell { display: flex; min-height: 100vh; flex-direction: column; justify-content: space-between; }
-.paused-content { display: grid; min-height: 60vh; place-items: center; padding: 32px; text-align: center; }
-.paused-content h1 { max-width: 320px; font-size: 22px; font-weight: 500; }
+.paused-content { display: grid; min-height: 60vh; align-content: center; justify-items: center; gap: 16px; padding: 32px; text-align: center; }
+.paused-content h1 { max-width: 320px; margin: 0; font-size: 22px; font-weight: 600; }
+.paused-content h2 { max-width: 320px; margin: 0; font-size: 18px; font-weight: 600; }
+.paused-content p { margin: 0; color: var(--diner-muted, #667085); font-size: 14px; }
+.paused-logo { width: 80px; height: 80px; border-radius: 16px; object-fit: cover; }
 .offline-banner { position: sticky; z-index: 10; top: 0; padding: 8px 16px; background: #FDF0D8; color: #9A5B00; text-align: center; font-size: 13px; }
 .diner-loading, .diner-error { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: 16px; padding: 24px; background: var(--diner-bg); color: var(--diner-text); text-align: center; }
 .ripple-loader { position: relative; width: 56px; height: 56px; }
@@ -179,8 +239,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @keyframes view-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes logo-ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(2.1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
-.game-screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:auto;background:var(--diner-bg);color:var(--diner-text);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);font-family:Inter,Arial,sans-serif}.game-topbar{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}.game-topbar h1{font-size:18px;flex:1;margin:0}.game-home,.game-sound,.game-primary,.game-secondary,.game-controls button,.game-pad button{min-height:44px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;background:var(--gold);color:var(--navy)}.game-home{font-size:28px;width:48px;padding:0}.game-sound,.game-secondary{background:var(--gold-50);border:1px solid var(--line)}.game-primary{width:100%;min-height:56px}.game-intro{margin:auto;max-width:420px;width:100%;text-align:center;padding:24px}.game-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,480px);margin:auto}.game-tile{display:flex;min-height:145px;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--game-accent) 22%,var(--diner-surface));color:var(--diner-text);font:inherit;font-size:16px}.game-tile-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--game-accent);color:var(--navy);font-size:28px}.game-play{width:min(100%,480px);margin:12px auto 18px;display:flex;flex:1;flex-direction:column;align-items:center;gap:12px;min-height:0}.game-stats{margin:4px 0;font-weight:600}.game-controls,.game-pad{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}.game-controls button{min-width:54px}.game-pad{display:grid;grid-template-columns:repeat(3,56px);justify-content:center}.game-pad button:nth-child(1){grid-column:2}.game-pad button:nth-child(2){grid-column:1;grid-row:2}.game-pad button:nth-child(3){grid-column:2;grid-row:2}.game-pad button:nth-child(4){grid-column:3;grid-row:2}.game-result{padding:12px;text-align:center}.game-pause-overlay{position:fixed;inset:0;z-index:3;display:grid;place-content:center;gap:12px;background:color-mix(in srgb,var(--navy) 88%,transparent);color:var(--white);font-size:24px;text-align:center}.game-rotate{display:none;margin:10px auto;color:var(--ink-muted)}.game-loading{padding:24px}.snake-board{width:min(82vw,380px,45vh);aspect-ratio:1;display:grid;grid-template-columns:repeat(20,1fr);grid-template-rows:repeat(20,1fr);background:var(--diner-surface);border:2px solid var(--line);touch-action:none}.snake-board i{border:1px solid color-mix(in srgb,var(--line) 25%,transparent)}.snake-board .snake-body{background:var(--game-accent);border-radius:3px}.snake-board .snake-food{background:var(--gold);border-radius:50%}.shooter-canvas{width:min(90vw,360px);height:min(64vh,560px);border-radius:16px;border:1px solid var(--line);touch-action:none}.block-layout{display:flex;gap:10px;align-items:flex-start}.block-board{display:grid;grid-template-columns:repeat(10,min(7.6vw,28px));grid-template-rows:repeat(20,min(7.6vw,28px));background:var(--navy);padding:4px;border-radius:8px}.block-board i{border:1px solid color-mix(in srgb,var(--line) 22%,transparent);border-radius:3px}.block-next{display:grid;grid-template-columns:repeat(4,18px);grid-template-rows:repeat(4,18px);gap:2px}.block-next span{grid-column:1/-1}.block-next i{width:18px;height:18px;border-radius:3px}.truth-dare{justify-content:flex-start}.truth-dare .game-controls{margin-top:8px}.truth-dare .game-primary{flex:1}.game-primary.secondary{background:var(--navy);color:var(--gold-light)}.prompt-card{width:100%;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--diner-surface);text-align:center}.prompt-card p{font-size:22px;line-height:1.4}.player-list,.player-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px}.player-list input{min-height:44px}.picture-choose{display:flex;gap:8px;justify-content:center;max-width:100%;overflow:auto}.picture-choose button{width:48px;height:48px;padding:2px;background:var(--diner-surface);border:2px solid var(--line);border-radius:10px}.picture-choose button.selected,.color-palette button.selected,.game-controls button.selected{border:3px solid var(--navy);outline:2px solid var(--game-accent)}.picture-choose img{width:100%;height:100%;object-fit:contain}.coloring-board{width:min(84vw,400px,50vh);aspect-ratio:1;background:var(--white);border:1px solid var(--line);border-radius:12px;touch-action:manipulation}.coloring-board path{cursor:pointer}.color-palette{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.color-palette button{width:44px;height:44px;min-width:44px;border:2px solid var(--line);border-radius:50%;color:var(--navy)}.memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,390px);margin:auto}.memory-card{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:var(--game-accent);color:var(--navy);font-size:28px}.memory-card:not(.revealed)::after{content:"✦"}.memory-card img{width:100%;height:100%;object-fit:contain}.puzzle-grid{display:grid;grid-template-columns:repeat(3,min(27vw,105px));grid-template-rows:repeat(3,min(27vw,105px));gap:3px}.puzzle-piece{border:1px solid var(--line);border-radius:8px;background-size:300% 300%;background-repeat:no-repeat;background-color:var(--game-accent);font-size:0}.puzzle-piece.empty{background:var(--diner-surface);border-style:dashed}.puzzle-grid.peek .puzzle-piece{background-image:none!important;font-size:22px;color:var(--navy)}.doodle-game{min-height:0}.doodle-canvas{width:100%;height:min(54vh,540px);background:var(--white);border:1px solid var(--line);border-radius:14px;touch-action:none}.game-confirm{position:fixed;inset:0;z-index:4;display:grid;place-content:center;gap:12px;padding:24px;background:var(--diner-bg);text-align:center}.memory-card:focus-visible,.game-screen button:focus-visible{outline:3px solid var(--game-accent);outline-offset:2px}@media(orientation:landscape){.game-screen>.game-topbar,.game-screen>.game-play,.game-screen>.game-tile-grid,.game-screen>.game-intro{display:none}.game-screen>.game-rotate{display:block}.game-screen>.game-pause-overlay{display:grid}}
-.game-home{width:56px;min-height:56px}.game-sound,.game-secondary{background:var(--diner-surface)}.block-board{touch-action:none}.coloring-host{width:min(84vw,400px,50vh);aspect-ratio:1}.coloring-board{width:100%;height:100%}.puzzle-grid.peek .puzzle-piece{background-image:var(--puzzle-peek-image)!important;font-size:0;color:transparent}
+.game-screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:auto;background:var(--diner-bg);color:var(--diner-text);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);font-family:Inter,Arial,sans-serif}.game-topbar{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line);margin:0 -16px;padding:0 16px}.game-topbar h1{font-size:18px;flex:1;margin:0}.game-home,.game-sound,.game-primary,.game-secondary,.game-controls button,.game-pad button{min-height:44px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;background:var(--gold);color:var(--navy)}.game-home{font-size:28px;width:48px;padding:0}.game-sound,.game-secondary{background:var(--gold-50);border:1px solid var(--line)}.game-primary{width:100%;min-height:56px}.game-intro{margin:auto;max-width:420px;width:100%;text-align:center;padding:24px}.game-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,480px);margin:auto}.game-tile{display:flex;min-height:145px;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--game-accent) 22%,var(--diner-surface));color:var(--diner-text);font:inherit;font-size:16px}.game-tile-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--game-accent);color:var(--navy);font-size:28px}.game-play{width:min(100%,480px);margin:12px auto 18px;display:flex;flex:1;flex-direction:column;align-items:center;gap:12px;min-height:0}.game-stats{margin:4px 0;font-weight:600}.game-controls,.game-pad{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}.game-controls button{min-width:54px}.game-pad{display:grid;grid-template-columns:repeat(3,56px);justify-content:center}.game-pad button:nth-child(1){grid-column:2}.game-pad button:nth-child(2){grid-column:1;grid-row:2}.game-pad button:nth-child(3){grid-column:2;grid-row:2}.game-pad button:nth-child(4){grid-column:3;grid-row:2}.game-result{padding:12px;text-align:center}.game-pause-overlay{position:fixed;inset:0;z-index:3;display:grid;place-content:center;gap:12px;background:color-mix(in srgb,var(--navy) 88%,transparent);color:var(--white);font-size:24px;text-align:center}.game-rotate{display:none;margin:10px auto;color:var(--ink-muted)}.game-loading{padding:24px}.snake-board{width:min(82vw,380px,45vh);aspect-ratio:1;display:grid;grid-template-columns:repeat(20,1fr);grid-template-rows:repeat(20,1fr);background:var(--diner-surface);border:2px solid var(--line);touch-action:none}.snake-board i{border:1px solid color-mix(in srgb,var(--line) 25%,transparent)}.snake-board .snake-body{background:var(--game-accent);border-radius:3px}.snake-board .snake-food{background:var(--gold);border-radius:50%}.shooter-canvas{width:min(90vw,360px);height:min(64vh,560px);border-radius:16px;border:1px solid var(--line);touch-action:none}.block-layout{display:flex;gap:10px;align-items:flex-start}.block-board{display:grid;grid-template-columns:repeat(10,min(7.6vw,28px));grid-template-rows:repeat(20,min(7.6vw,28px));background:var(--navy);padding:4px;border-radius:8px}.block-board i{border:1px solid color-mix(in srgb,var(--line) 22%,transparent);border-radius:3px}.block-next{display:grid;grid-template-columns:repeat(4,18px);grid-template-rows:repeat(4,18px);gap:2px}.block-next span{grid-column:1/-1}.block-next i{width:18px;height:18px;border-radius:3px}.truth-dare{justify-content:flex-start}.truth-dare .game-controls{margin-top:8px}.truth-dare .game-primary{flex:1}.game-primary.secondary{background:var(--navy);color:var(--gold-light)}.prompt-card{width:100%;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--diner-surface);text-align:center}.prompt-card p{font-size:22px;line-height:1.4}.player-list,.player-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px}.player-list input{min-height:44px}.picture-choose{display:flex;gap:8px;justify-content:center;max-width:100%;overflow:auto}.picture-choose button{width:48px;height:48px;padding:2px;background:var(--diner-surface);border:2px solid var(--line);border-radius:10px}.picture-choose button.selected,.color-palette button.selected,.game-controls button.selected{border:3px solid var(--navy);outline:2px solid var(--game-accent)}.picture-choose img{width:100%;height:100%;object-fit:contain}.coloring-board{width:min(84vw,400px,50vh);aspect-ratio:1;background:var(--white);border:1px solid var(--line);border-radius:12px;touch-action:manipulation}.coloring-board path{cursor:pointer}.color-palette{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.color-palette button{width:44px;height:44px;min-width:44px;border:2px solid var(--line);border-radius:50%;color:var(--navy)}.memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,390px);margin:auto}.memory-card{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:var(--game-accent);color:var(--navy);font-size:28px}.memory-card:not(.revealed)::after{content:"✦"}.memory-card img{width:100%;height:100%;object-fit:contain}.puzzle-grid{display:grid;grid-template-columns:repeat(3,min(27vw,105px));grid-template-rows:repeat(3,min(27vw,105px));gap:3px}.puzzle-piece{border:1px solid var(--line);border-radius:8px;background-size:300% 300%;background-repeat:no-repeat;background-color:var(--game-accent);font-size:0}.puzzle-piece.empty{background:var(--diner-surface);border-style:dashed}.puzzle-grid.peek .puzzle-piece{background-image:none!important;font-size:22px;color:var(--navy)}.doodle-game{min-height:0}.doodle-canvas{width:100%;height:min(54vh,540px);background:var(--white);border:1px solid var(--line);border-radius:14px;touch-action:none}.game-confirm{position:fixed;inset:0;z-index:4;display:grid;place-content:center;gap:12px;padding:24px;background:var(--diner-bg);text-align:center}.memory-card:focus-visible,.game-screen button:focus-visible{outline:3px solid var(--game-accent);outline-offset:2px}@media(orientation:landscape) and (max-width:900px) and (max-height:500px){.game-screen>.game-topbar,.game-screen>.game-play,.game-screen>.game-tile-grid,.game-screen>.game-intro{display:none}.game-screen>.game-rotate{display:block}.game-screen>.game-pause-overlay{display:grid}}
+.game-home{width:56px;min-height:56px}.game-sound,.game-secondary{background:var(--diner-surface);color:var(--diner-text)}.block-board{touch-action:none}.coloring-host{width:min(84vw,400px,50vh);aspect-ratio:1}.coloring-board{width:100%;height:100%}.puzzle-grid.peek .puzzle-piece{background-image:var(--puzzle-peek-image)!important;font-size:0;color:transparent}
+.arcade-canvas{width:min(90vw,340px);height:min(62vh,480px);border-radius:16px;border:1px solid var(--line);touch-action:none;background:#0E1A2B}.arcade-canvas.square{width:min(86vw,360px);height:min(86vw,360px)}.merge-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(86vw,340px);aspect-ratio:1;padding:10px;border-radius:16px;background:var(--navy);touch-action:none}.merge-cell{display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:22px;transition:transform .1s ease}.mine-grid{display:grid;gap:4px;width:min(90vw,360px);aspect-ratio:1}.mine-cell{min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--diner-surface);color:var(--diner-text);font-weight:700;font-size:15px;padding:0}.mine-cell.revealed{background:color-mix(in srgb,var(--game-accent) 16%,var(--diner-bg))}.mine-cell.mine{background:#E11D48;color:#fff}.word-grid{display:grid;gap:6px;width:min(86vw,300px)}.word-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.word-tile{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-weight:700;font-size:20px;background:var(--diner-surface);color:var(--diner-text)}.word-tile.exact,.word-key.exact{background:#17794E;border-color:#17794E;color:#fff}.word-tile.present,.word-key.present{background:#D99A2B;border-color:#D99A2B;color:#0E1A2B}.word-tile.absent,.word-key.absent{background:#334155;border-color:#334155;color:#cbd5e1}.word-kb{display:grid;gap:6px;width:min(96vw,380px)}.word-kb-row{display:flex;gap:4px;justify-content:center}.word-key{min-height:42px;min-width:28px;flex:1;border:0;border-radius:8px;background:var(--diner-surface);color:var(--diner-text);font-weight:600;font-size:13px;padding:0 4px}.prompt-flip{animation:prompt-pop .22s ease}.player-chip{padding:4px 10px;border-radius:999px;background:var(--gold-50);border:1px solid var(--line);font-size:13px}.os-game-play{width:100%;max-width:480px;gap:8px}.os-game-frame{width:100%;height:min(70vh,620px);border:1px solid var(--line);border-radius:14px;background:#0E1A2B}.game-screen.is-fullscreen .os-game-frame{height:calc(100vh - 140px);border-radius:8px}.game-fs-btn{min-width:44px;padding:0 10px;font-size:18px}.game-active-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:480px;margin:0 auto 24px}.game-guide{width:100%;max-width:480px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--diner-surface);color:var(--diner-text);text-align:start;font-size:13px;line-height:1.45}.game-guide strong{display:block;margin-bottom:4px;font-size:14px;color:var(--gold)}.game-guide p{margin:0;opacity:.92}@keyframes prompt-pop{from{transform:scale(.95);opacity:.6}to{transform:scale(1);opacity:1}}
 .daily-view-content { gap: 16px; }
 .daily-spin-count, .streak-chip { align-self: flex-start; margin: 0; padding: 8px 12px; border-radius: 999px; background: var(--diner-surface); color: var(--diner-text); font-weight: 600; }
 .location-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--diner-accent); border-radius: 16px; background: var(--diner-surface); }
@@ -217,10 +278,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .trivia-card { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--diner-surface); color: var(--diner-text); }
 .trivia-card h2, .trivia-card h3 { margin: 0; }
 .trivia-nickname-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trivia-name-input { width: 100%; min-height: 48px; margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--diner-border); border-radius: 12px; background: var(--diner-surface); color: var(--diner-text); font: inherit; }
+.trivia-setting { display: grid; gap: 6px; margin: 12px 0; font-weight: 600; }
+.trivia-setting select { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--diner-border); border-radius: 12px; background: var(--diner-surface); color: var(--diner-text); font: inherit; }
 .trivia-nickname, .trivia-player-chip { min-height: 44px; padding: 8px 12px; border: 1px solid var(--diner-accent); border-radius: 999px; background: transparent; color: var(--diner-text); }
 .trivia-nickname.selected, .trivia-option.trivia-selected { background: var(--diner-accent); }
 .trivia-player-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .trivia-solo-button { min-height: 52px; }
+.trivia-offline-note { margin: 0; color: var(--diner-muted); font-size: 0.875rem; line-height: 1.5; }
 .trivia-center { min-height: 220px; place-content: center; text-align: center; }
 .trivia-progress, .trivia-answer-count { margin: 0; color: var(--diner-muted); }
 .trivia-question { margin: 4px 0 8px !important; font-size: 20px; font-weight: 600; }
@@ -232,3 +297,203 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .trivia-scoreboard li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 44px; }
 .trivia-scoreboard li small { color: var(--diner-muted); }
 .trivia-scoreboard.compact { font-size: 14px; }
+.trivia-current-player { border-radius: 8px; outline: 2px solid var(--diner-accent); background: color-mix(in srgb, var(--diner-accent) 12%, var(--diner-surface)); }
+.trivia-you { display: inline-block; margin-inline-start: 6px; border-radius: 999px; padding: 2px 6px; color: var(--diner-text); background: var(--diner-accent); font-size: 11px; font-weight: 700; }
+.trivia-restaurant-leaderboards { display: grid; gap: 16px; margin-block: 18px; }
+.trivia-restaurant-leaderboards section { display: grid; gap: 8px; }
+.trivia-restaurant-leaderboards h3 { margin: 0; }
+.game-help { display: grid; width: 100%; max-width: 480px; gap: 8px; margin-top: 8px; }
+.game-help details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--diner-surface); color: var(--diner-text); text-align: start; font-size: 13px; line-height: 1.45; }
+.game-help summary { min-height: 24px; color: var(--gold); font-size: 14px; font-weight: 700; cursor: pointer; }
+.game-help p { margin: 8px 0 0; opacity: .92; }
+.offline-games-tools { display: grid; gap: 8px; margin: 0 0 14px; padding: 14px; border: 1px solid var(--game-accent); border-radius: 14px; background: var(--diner-surface); color: var(--diner-text); }
+.offline-games-tools p { margin: 0; color: var(--diner-muted); font-size: 13px; line-height: 1.45; }
+.offline-games-tools [role="status"] { color: var(--diner-text); font-weight: 600; }
+.offline-games-tools [role="alert"] { color: #A63F32; font-weight: 600; }
+.memory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 380px); }
+.memory-card { min-width: 0; padding: 4px; }
+.memory-card img { display: block; }
+.memory-emoji { display: grid; width: 100%; height: 100%; place-items: center; font-size: clamp(24px, 8vw, 42px); }
+.memory-difficulty { max-width: 390px; }
+  .h5p-memory-player { width: min(100%, 620px); min-height: 280px; margin: 0 auto; color: var(--diner-text); }
+  .h5p-memory-player iframe { display: block; width: 100%; height: min(64vh, 620px); min-height: 420px; border: 0; }
+.memory-difficulty button { min-height: 44px; }
+.memory-win { width: 100%; border: 1px solid var(--game-accent); border-radius: 12px; padding: 12px; background: var(--diner-surface); text-align: center; }
+.memory-win p { margin: 6px 0 0; }
+.puzzle-grid { max-width: 100%; background-repeat: no-repeat; touch-action: none; }
+.puzzle-grid.peek .puzzle-piece { background-color: transparent; color: transparent; }
+.puzzle-sizes { max-width: 390px; }
+.picture-choose { width: 100%; }
+.puzzle-photo-label { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.puzzle-photo-label input { width: 1px; height: 1px; position: absolute; opacity: 0; }
+.doodle-rush { display: grid; min-height: 44px; place-items: center; text-align: center; }
+.game-source-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.offline-auto-status {
+  flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px;
+  padding: 6px 12px; background: var(--diner-surface); color: var(--diner-text);
+  font-size: 13px; line-height: 1.4;
+}
+.offline-auto-status p { margin: 0; }
+.offline-auto-status .diner-button { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+
+.game-tile-grid .game-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--diner-text) 25%, var(--diner-bg));
+  border-radius: 16px;
+  background: var(--diner-surface);
+  color: var(--diner-text);
+  text-align: start;
+  cursor: pointer;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.game-tile-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 100 / 72;
+  overflow: hidden;
+  background: #182c45;
+}
+.game-tile-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 180ms ease-out;
+}
+.game-tile-caption {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.game-tile-caption small { color: var(--diner-muted); }
+.game-tile-grid .game-tile:focus-visible {
+  outline: 2px solid var(--diner-accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .game-tile-grid .game-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--diner-accent);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 20%);
+  }
+  .game-tile:hover .game-tile-art img { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-tile-grid .game-tile, .game-tile-art img { transition: none; }
+  .game-tile-grid .game-tile:hover, .game-tile:hover .game-tile-art img { transform: none; }
+}
+
+/* Daily Challenge and Trivia share clear controls and readable content surfaces. */
+.daily-view-content .riddle-card, .trivia-content .trivia-card {
+  background: #ffffff;
+  color: #172437;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgb(15 27 43 / 12%);
+}
+.daily-view-content .riddle-card h2, .trivia-content .trivia-card h2 {
+  color: #172437;
+  font-size: 21px;
+  line-height: 1.35;
+}
+.daily-view-content .riddle-option, .trivia-content .trivia-option,
+.trivia-content .trivia-nickname {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #a9b8ca;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #172437;
+  text-align: start;
+  font-weight: 600;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.daily-view-content .riddle-option[aria-pressed="true"],
+.trivia-content .trivia-option.trivia-selected,
+.trivia-content .trivia-nickname.selected {
+  background: #dbeafe;
+  color: #173e75;
+  border: 2px solid #2563eb;
+}
+.daily-view-content .riddle-option.riddle-correct, .trivia-content .trivia-option.trivia-correct {
+  background: #dcfce7; color: #14532d; border-color: #15803d;
+}
+.daily-view-content .riddle-option.riddle-wrong {
+  background: #fee2e2; color: #7f1d1d; border-color: #b91c1c;
+}
+.daily-view-content .text-button {
+  min-height: 44px; color: #174c9c; text-decoration: underline;
+  font-weight: 600; background: #e8f0ff; border-radius: 8px;
+}
+.trivia-content .trivia-setting { margin: 4px 0; }
+.trivia-content .trivia-name-input, .trivia-content .trivia-setting select {
+  background: #fff; color: #172437; border-color: #a9b8ca;
+}
+.trivia-content .trivia-solo-button {
+  background: #e8f0ff; color: #174c9c; border: 1px solid #8eafe3;
+  font-weight: 600; border-radius: 10px;
+}
+.trivia-content .trivia-card .trivia-offline-note,
+.trivia-content .trivia-card .trivia-progress,
+.trivia-content .trivia-card .trivia-answer-count { color: #475569; }
+.daily-view-content .diner-button, .trivia-content .diner-button {
+  background: #2455a5; color: #fff; border: 1px solid #17438a;
+  min-height: 48px; border-radius: 10px; font-weight: 700;
+}
+.daily-view-content button:focus-visible, .trivia-content button:focus-visible,
+.trivia-content input:focus-visible, .trivia-content select:focus-visible {
+  outline: 2px solid #2563eb; outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .daily-view-content .riddle-option:not(:disabled):hover,
+  .trivia-content .trivia-option:not(:disabled):hover,
+  .trivia-content .trivia-nickname:hover { border-color: #2563eb; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-view-content .riddle-option, .trivia-content .trivia-option,
+  .trivia-content .trivia-nickname { transition: none; }
+}
+
+.daily-view-content, .trivia-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.daily-view-content .panel-secondary, .trivia-content .panel-secondary {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid #91add5;
+  border-radius: 10px;
+  background: #e8f0ff;
+  color: #174c9c;
+  font-weight: 700;
+}
+.daily-view-content .panel-secondary:hover, .trivia-content .panel-secondary:hover {
+  background: #d7e6ff;
+}
+.trivia-content .trivia-name-input, .trivia-content .trivia-setting select {
+  border: 1px solid #8296ad;
+  border-radius: 10px;
+  min-height: 48px;
+}
+.trivia-content .trivia-setting select { cursor: pointer; }
+.daily-view-content .diner-button:disabled, .trivia-content .diner-button:disabled,
+.daily-view-content .panel-secondary:disabled, .trivia-content .panel-secondary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Game artwork has an immediate local icon while its cover loads. */
+.game-tile-art { position: relative; display: grid; place-items: center; overflow: hidden; }
+.game-tile-art > svg { color: #172437; }
+.game-tile-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.game-tile-art > img[hidden] { display: none; }

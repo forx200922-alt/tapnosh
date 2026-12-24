@@ -29,9 +29,12 @@ export function accountStateRecompute(database: D1Database, accountId: string, t
   return database.prepare(`
     UPDATE accounts SET
       paid_until = (SELECT MAX(covers_to) FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind IN ('first', 'renewal', 'complimentary')),
-      pack_basic = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'basic'),
-      pack_premium = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'premium'),
-      pack_advanced = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'advanced'),
+      pack_basic = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'basic')
+        AND COALESCE((SELECT enabled FROM account_pack_selection WHERE account_id = accounts.id AND pack_key = 'basic'), 1),
+      pack_premium = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'premium')
+        AND COALESCE((SELECT enabled FROM account_pack_selection WHERE account_id = accounts.id AND pack_key = 'premium'), 1),
+      pack_advanced = EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'pack' AND pack_key = 'advanced')
+        AND COALESCE((SELECT enabled FROM account_pack_selection WHERE account_id = accounts.id AND pack_key = 'advanced'), 1),
       status = CASE
         WHEN plan = 'onetime' THEN CASE
           WHEN EXISTS (SELECT 1 FROM payments WHERE account_id = ? AND voided_at IS NULL AND kind = 'onetime') THEN 'active'

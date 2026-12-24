@@ -1,0 +1,16 @@
+[
+  {
+    "question_en": "What has keys but cannot open a lock?",
+    "question_ru": "Kis cheez ke paas keys hoti hain magar woh tala nahin khol sakti?",
+    "options_en": ["A piano", "A window", "A book", "A clock"],
+    "options_ru": ["Piano", "Khirkhi", "Kitab", "Ghadi"],
+    "correct_index": 0,
+    "hint_en": "You can play music on it.",
+    "hint_ru": "Is par music bajaya ja sakta hai.",
+    "explanation_en": "A piano has musical keys, not lock keys.",
+    "explanation_ru": "Piano ki keys music ke liye hoti hain, talay ke liye nahin.",
+    "category": "general",
+    "difficulty": "easy",
+    "active": true
+  }
+]

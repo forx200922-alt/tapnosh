@@ -53,6 +53,8 @@ Three zones, kept apart:
 4. Feature access is checked on the server by pack and plan (`pack_required`, `server_features_disabled`). Hiding a button in the page is not security.
 5. Required tests: for each owner endpoint, a test where owner A tries to read and change owner B's data and fails.
 
+`tests/unit/route-authorization.test.ts` enumerates registered `/api/admin/*` and `/api/panel/*` routes and asserts that requests without a session are rejected before reaching handlers.
+
 ## 5. Input validation and injection
 
 1. Every request body, query and header value is validated with Zod. Unknown fields are rejected or dropped. Lengths are limited as in the spec.
@@ -64,7 +66,7 @@ Three zones, kept apart:
 
 ## 6. Public endpoint abuse
 
-1. Every public write (heart, spin, riddle answer, trivia join and start) requires a valid device token and a Turnstile token verified on the server.
+1. Every public write (heart, spin, riddle answer and restart, Trivia join/start/answer/solo scoring) requires a valid device token and a Turnstile token verified on the server.
 2. Rate limits (per device and per IP): hearts 30 per minute, events 60 per minute, spin 5 per minute, trivia answers 60 per minute, login as in section 3. Return `rate_limited`.
 3. The device token is a random 128-bit value. The server stores only a hash. A missing or invalid token gets a new one and never reveals whether another existed.
 4. Device tokens identify a browser, not a person. They are a fairness tool, not a security boundary, and they can be cleared. Prize caps and the 48 hour voucher expiry are what limit the damage; keep both.
@@ -75,11 +77,11 @@ Three zones, kept apart:
 
 1. Location is requested only when a feature needs it, after an explanation (see UX-RULES.md).
 2. The server computes pass or fail. It MUST NOT store, log or return coordinates or accuracy. Error responses do not include the distance.
-3. The only things stored about a diner are: the hashed device token, hearts, spin and riddle records, vouchers, streak and anonymous events. No names, no phone numbers, no emails.
-4. Trivia nicknames come from a fixed list. No free text from diners is ever stored or shown to others.
-5. Nothing in the Kids' Corner sends data other than a `game_play` event with the game name.
+3. Diner records include a hashed device token, hearts, spin and riddle records, vouchers, streak and anonymous events. Trivia also stores filtered 2–20 character display names, scores and play dates for its restaurant top-ten board; no phone numbers or emails are collected.
+4. Trivia display names are server-filtered for profanity before being stored or shown to other players. Never accept a client score or answer key as authoritative.
+5. Kids' games send only a `game_play` event with the game name. Cartoons load YouTube thumbnails and, after a tap, a privacy-enhanced YouTube player. Do not add tracking or analytics for cartoons. The player can contact YouTube under its policies.
 6. The Privacy and Terms page states exactly this, in plain language, and is linked from every page. If the product ever collects something new, the page is updated first.
-7. Data retention: events older than 12 months are deleted; trivia rooms are deleted after 24 hours; expired vouchers are kept for 30 days for support, then deleted. A deleted account's restaurants, cards, dishes and photos are deleted (cards are retired and keep no restaurant link).
+7. Data retention: events older than 12 months are deleted; trivia rooms are deleted after 24 hours; top-ten leaderboard entries remain for all-time rankings and are deleted with their restaurant; expired vouchers are kept for 30 days for support, then deleted. A deleted account's restaurants, cards, dishes and photos are deleted (cards are retired and keep no restaurant link).
 
 ## 8. NFC cards and the printed address
 
@@ -111,7 +113,7 @@ Three zones, kept apart:
 Set these on every response from the Worker:
 
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com https://h5p.org https://html-classic.itch.zone https://www.youtube-nocookie.com; img-src 'self' data: blob: https://i.ytimg.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin

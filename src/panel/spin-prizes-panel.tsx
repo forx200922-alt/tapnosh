@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
 import { useEffect, useState, type FormEvent } from "react";
+import { realPrizeProbabilityPercent, shouldWarnRealPrizeProbability } from "../shared/daily-games";
 
 type Prize = { id: string; name: string; weight: number; daily_cap: number | null; is_try_again: boolean; active: boolean; sort: number };
 type Api = <T = unknown>(url: string, init?: RequestInit) => Promise<T>;
 
-export function SpinPrizesPanel({ restaurantId, t, toast, api }: { restaurantId: string; t: (key: string) => string; toast: (message: string) => void; api: Api }) {
+export function SpinPrizesPanel({ restaurantId, t, toast, api }: { restaurantId: string; t: (key: string, values?: Record<string, string>) => string; toast: (message: string) => void; api: Api }) {
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState(""); const [weight, setWeight] = useState(1); const [dailyCap, setDailyCap] = useState(""); const [busy, setBusy] = useState(false);
@@ -25,6 +26,8 @@ export function SpinPrizesPanel({ restaurantId, t, toast, api }: { restaurantId:
   const edit = (prize: Prize) => { setEditing(prize.id); setName(prize.name); setWeight(prize.weight); setDailyCap(prize.daily_cap === null ? "" : String(prize.daily_cap)); };
   const remove = async (prize: Prize) => { if (!window.confirm(t("confirmDelete"))) return; try { await api(`/api/panel/restaurants/${encodeURIComponent(restaurantId)}/spin-prizes/${encodeURIComponent(prize.id)}`, { method: "DELETE" }); await load(); } catch { toast(t(prize.is_try_again ? "tryAgainRequired" : "prizeHasVouchers")); } };
   const active = prizes.filter(({ active: enabled }) => enabled);
+  const totalWeight = active.reduce((sum, item) => sum + item.weight, 0);
+  const warningPrizes = active.map(({ weight: itemWeight, is_try_again }) => ({ weight: itemWeight, isTryAgain: is_try_again }));
   return <section><h2>{t("spinPrizes")}</h2><p>{t("spinPrizesHint")}</p>
     <form className="panel-card panel-form" onSubmit={(event) => void add(event)}>
       <label className="panel-field">{t("spinPrizeName")}<input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></label>
@@ -33,6 +36,6 @@ export function SpinPrizesPanel({ restaurantId, t, toast, api }: { restaurantId:
       <button className="panel-primary" disabled={busy || name.trim() === ""}>{busy ? t("saving") : t(editing === null ? "addSpinPrize" : "saveChanges")}</button>
       {editing !== null && <button type="button" className="panel-secondary" onClick={() => { setEditing(null); setName(""); setDailyCap(""); setWeight(1); }}>{t("cancel")}</button>}
     </form>
-    <article className="panel-card"><p>{t("activeSpinPrizes")}: {active.length}/8</p>{prizes.map((prize) => <div className="panel-list-row" key={prize.id}><span><strong>{prize.is_try_again ? t("tryAgain") : prize.name}</strong><small>{t("spinPrizeProbability")}: {active.reduce((sum, item) => sum + item.weight, 0) === 0 ? 0 : Math.round(prize.weight * 100 / active.reduce((sum, item) => sum + item.weight, 0))}%</small></span><label className="panel-switch"><input type="checkbox" checked={prize.active} disabled={prize.is_try_again} onChange={() => void toggle(prize)} /><span /></label>{!prize.is_try_again && <><button className="panel-secondary" type="button" onClick={() => edit(prize)}>{t("edit")}</button><button className="panel-danger" type="button" onClick={() => void remove(prize)}>{t("delete")}</button></>}</div>)}</article>
+    <article className="panel-card"><p>{t("activeSpinPrizes")}: {active.length}/8</p>{shouldWarnRealPrizeProbability(warningPrizes) && <p role="status" className="panel-warning">{t("spinRealPrizeProbabilityWarning", { percent: String(Math.round(realPrizeProbabilityPercent(warningPrizes))) })}</p>}{prizes.map((prize) => <div className="panel-list-row" key={prize.id}><span><strong>{prize.is_try_again ? t("tryAgain") : prize.name}</strong><small>{t("spinPrizeProbability")}: {totalWeight === 0 ? 0 : Math.round(prize.weight * 100 / totalWeight)}%</small></span><label className="panel-switch"><input type="checkbox" checked={prize.active} disabled={prize.is_try_again} onChange={() => void toggle(prize)} /><span /></label>{!prize.is_try_again && <><button className="panel-secondary" type="button" onClick={() => edit(prize)}>{t("edit")}</button><button className="panel-danger" type="button" onClick={() => void remove(prize)}>{t("delete")}</button></>}</div>)}</article>
   </section>;
 }

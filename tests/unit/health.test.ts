@@ -19,3 +19,15 @@ describe("GET /api/health", () => {
     expect(await response.json()).toEqual({ error: { code: "server_error" } });
   });
 });
+
+describe("vendored game asset policy", () => {
+  it("allows the same-origin game frame while blocking outside requests", async () => {
+    const ASSETS = { fetch: async () => new Response("<html></html>", { headers: { "Content-Type": "text/html" } }) };
+    const response = await app.request("/page/games/parity/index.html", {}, { ASSETS } as unknown as Env);
+    const policy = response.headers.get("Content-Security-Policy") ?? "";
+    expect(response.status).toBe(200);
+    expect(policy).toContain("frame-ancestors 'self'");
+    expect(policy).toContain("connect-src 'none'");
+    expect(policy).toContain("script-src 'self' 'unsafe-inline'");
+  });
+});

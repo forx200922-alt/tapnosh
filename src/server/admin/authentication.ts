@@ -8,6 +8,11 @@ import { createAuth } from "../lib/auth";
 import { accountRoutes } from "./accounts/routes";
 import { adminRoutes } from "./routes";
 import { websiteRoutes } from "./website";
+import { adminSettingsRoutes } from "./settings";
+import { adminLandingRoutes } from "./landing";
+import { adminSupportRoutes } from "./support";
+import { adminRiddleRoutes } from "./riddles";
+import { adminCartoonRoutes } from "./cartoons";
 
 export type AdminActor = {
   id: string;
@@ -63,8 +68,13 @@ adminApi.use("*", async (context, next) => {
 adminApi.use("*", sameOriginMutation);
 
 adminApi.route("/accounts", accountRoutes);
+adminApi.route("/settings", adminSettingsRoutes);
+adminApi.route("/support", adminSupportRoutes);
+adminApi.route("/", adminRiddleRoutes);
+adminApi.route("/", adminCartoonRoutes);
 adminApi.route("/", adminRoutes);
 adminApi.route("/", websiteRoutes);
+adminApi.route("/", adminLandingRoutes);
 
 adminApi.get("/session", (context) => {
   const actor = context.get("actor");

@@ -1,0 +1,20 @@
+.help-page { min-height: 100vh; padding: 20px 16px 48px; color: var(--navy); background: var(--cream); }
+.help-header { display: flex; justify-content: space-between; align-items: center; width: min(100%, 760px); margin: 0 auto 24px; }
+.help-brand { color: var(--navy); font-size: 1.35rem; font-weight: 800; text-decoration: none; }
+.help-language, .help-form input, .help-form textarea { border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; color: var(--navy); background: white; font: inherit; }
+.help-language { max-width: 150px; }
+.help-card { width: min(100%, 760px); margin: auto; border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 5vw, 36px); background: white; box-shadow: 0 12px 38px rgb(15 27 43 / 8%); }
+.help-card h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+.help-intro { margin: 0 0 24px; color: var(--muted); }
+.help-form { display: grid; gap: 14px; }
+.help-form label { display: grid; gap: 6px; font-weight: 650; }
+.help-form textarea { resize: vertical; }
+.help-contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.help-hint { margin: -10px 0 0; color: var(--muted); font-size: .9rem; }
+.help-form input[type=file] { font-size: .92rem; font-weight: 400; }
+.help-submit { min-height: 48px; border: 0; border-radius: 9px; padding: 12px 18px; color: white; background: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
+.help-submit:disabled { cursor: wait; opacity: .65; }
+.help-error { margin: 0; color: var(--danger); }
+.help-success { border: 1px solid #b6ddca; border-radius: 10px; padding: 16px; color: #145b38; background: #eef9f2; }
+.help-back { display: inline-block; margin-top: 20px; color: var(--navy); }
+@media (max-width: 560px) { .help-contact-fields { grid-template-columns: 1fr; } }

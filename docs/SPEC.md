@@ -34,10 +34,10 @@ All amounts are Pakistani rupees (rs). Every price is a setting in the database 
 | --- | --- |
 | Core (every plan) | Branding (logo, cover photo, restaurant name, tagline, welcome message, daily opening hours, location), 6 social icons and contact details, Google review button, language switch (English / Roman Urdu), the NFC card with QR code, Powered by Tapnosh footer |
 | Basic | One-tap Wi-Fi, pic menu (photos of the printed menu), feedback and complaints button (opens WhatsApp or Instagram DM) |
-| Premium | Digital menu (categories, dishes, photos, search, filters, best sellers, public hearts, personal favourites), Find Your Taste quiz, Today's deals, testimonials, split bill calculator, payment details (display only), Kids' Corner (4 games), 2 adult games chosen by the owner |
-| Advanced | Daily spin with vouchers, Daily Challenge (riddle with streak), Table Trivia, all 4 adult games |
+| Premium | Digital menu (categories, dishes, photos, search, filters, best sellers, public hearts, personal favourites), Find Your Taste quiz, Today's deals, testimonials, split bill calculator, payment details (display only), Kids' Corner (4 games), 2 adult games chosen by the owner (from 12) |
+| Advanced | Daily spin with vouchers, Daily Challenge (riddle with streak), Table Trivia, all 12 adult games |
 
-Dependencies: Find Your Taste needs the digital menu. If a restaurant has both Basic and Premium, the digital menu is shown and the pic menu is hidden.
+Dependencies: Find Your Taste needs the digital menu. When both Basic and Premium are available, the owner chooses whether guests see the Digital Product Menu or Digital Picture Menu. Switching preserves the other menu's content.
 
 ### 2.4 Out of scope for version 1
 
@@ -170,7 +170,7 @@ Store every timestamp in UTC. The business day is Asia/Karachi (UTC+5, no daylig
 2. Every request body is validated with Zod; every query uses bound parameters.
 3. Passwords are hashed by the auth library. Login attempts are limited to 5 failures per username, then a 15 minute lock. Minimum password length 10.
 4. Sessions use httpOnly, secure, SameSite=Lax cookies.
-5. Public write endpoints (heart, spin, riddle answer, trivia join) require a valid device token and a Turnstile token, and are rate limited.
+5. Public write endpoints require a valid device token and are rate limited. Spin, riddle answer, trivia join and other protected actions also require a Turnstile token. Heart toggles and heart-state reads are exempt from Turnstile by request. The same-origin, rate-limited heart-device bootstrap can issue an anonymous device without Turnstile; the regular device bootstrap and other protected actions retain verification.
 6. Chip passwords are encrypted with AES-GCM using a Worker secret (CHIP\_KEY). Revealing one needs the admin to re-enter their password and writes an audit log entry.
 7. Uploaded images are checked for type (JPEG, PNG, WebP), size (3 MB after compression) and are never served with executable types.
 8. Owners can read and change only rows belonging to their own account (check account\_id on every query).
@@ -181,14 +181,15 @@ Store every timestamp in UTC. The business day is Asia/Karachi (UTC+5, no daylig
 
 - Diner page first load: initial JavaScript at most 120 KB gzipped; usable within 3 seconds on a slow mobile connection.
 - Photos are uploaded in two sizes made in the browser (480 and 960 pixels wide, WebP). The page loads the 480 size in lists and 960 in detail views, with lazy loading.
-- Games are separate lazy-loaded chunks. After the first load the games work with no connection (service worker cache).
+- Games are separate lazy-loaded chunks. The service worker caches local game chunks and assets; after a successful online load or explicit offline preparation, local games work with no connection. Remote game frames are not part of the offline game experience.
+- The first successful online visit prepares the app, local games and public restaurant images for offline use. Restaurant images are saved during preparation only, up to the shared image limit. Other images remain excluded. Image responses use `no-store` where Tapnosh controls the response. Missing images use colours and emoji fallbacks. YouTube thumbnails and playback require an internet connection.
 - The menu loads in one request and search, filters and favourites run in the browser.
 
 ### 3.8 Privacy
 
 - A device is identified by a random 128-bit token kept in a cookie, localStorage and IndexedDB. The server stores only a hash of it.
 - Location is used only to compute a pass or fail. Never store coordinates or accuracy. Store only the pass or fail result.
-- No personal data is collected about children. The Kids' Corner has no ads, no outside links and no tracking beyond the anonymous page-open event.
+- Tapnosh collects no personal data about children. Kids' games have no ads or outside links. Cartoons use YouTube thumbnails and a privacy-enhanced player loaded after a tap. YouTube may process data under its own policies.
 - A Privacy and Terms page is linked from the footer of the diner page.
 
 ### 3.9 AGENTS.md (rules file for the agent)
@@ -335,7 +336,7 @@ States for every screen: loading skeleton, friendly error with Retry, and an off
 
 **S10 Payment details.** Sections for Bank transfer (bank, account title, account number, IBAN), Easypaisa and JazzCash, each field with a Copy button, and a payment QR image that enlarges on tap. Footer note: Please check the account name before you send money.
 
-**S11 Kids' Corner.** A 2 x 2 grid of large tiles (Colouring, Memory match, Puzzle, Doodle) with the line No ads. No sign-ups. Safe for kids. Games are full screen with large controls, sound off by default (toggle), and New game and Home buttons 56 px high.
+**S11 Kids' Corner.** A 2 x 2 grid of large game tiles (Colouring, Memory match, Puzzle, Doodle). A Cartoons card appears when the central admin list contains active, available videos. The card opens a thumbnail grid and loads one privacy-enhanced YouTube player only after a tap. Cartoons require an internet connection. Games are full screen with large controls, sound off by default (toggle), and New game and Home buttons 56 px high.
 
 **S12 Games hub.** 2 x 2 tiles for the enabled adult games, each showing the best score kept on the phone.
 
@@ -345,7 +346,7 @@ States for every screen: loading skeleton, friendly error with Retry, and an off
 
 **S14 Daily Challenge.** Header with a streak chip (Streak 3). A question card (18 px 600), four option buttons (56 px), and a Hint link that reveals the hint. After answering: the chosen option turns green or red, the explanation appears, and the line Come back tomorrow for a new riddle. A collapsed Yesterday's answer card. When the location is not verified: Play anywhere. Your streak counts when you play at the restaurant. with an Allow location button.
 
-**S15 Table Trivia.** Lobby: title Table 5, player chips with nicknames, a nickname picker (grid of the fixed names, auto-assigned by default), Start game (primary), Play solo (secondary) and the hint Others at your table can tap the card or scan the QR code to join. Question screen: a full-width timer bar (20 seconds, shrinking), question 20 px 600, four answer buttons, and a counter of how many players have answered. Reveal screen (4 seconds): correct option highlighted and a mini scoreboard. End screen: podium for the top 3, the full list, and Play again.
+**S15 Table Trivia.** Lobby: title Table 5, player chips with unique 2–20 character profanity-filtered nicknames, question-count/category/difficulty settings, Start game, Play solo, and the hint Others at your table can tap the card or scan the QR code to join. Question screen: a full-width timer bar (20 seconds, shrinking), question 20 px 600, four answer buttons, and a counter of how many players have answered. Reveal screen (4 seconds): correct option highlighted and a mini scoreboard. End screen: podium, the full list, restaurant top 10 today and all time with the current player highlighted, and Play again.
 
 **S16 Paused page.** Restaurant name if known and the message This page is taking a short break. Please ask a team member for the menu. No features. Footer as usual.
 
@@ -424,6 +425,9 @@ It returns { status, pageLive (trial, active or unpaid), serverFeaturesEnabled (
 
 All require the owner role and are scoped to the account. When the account has several restaurants, a branch selector appears in the header.
 
+- **Website:** owners can edit restaurant branding, description, address, prize radius, theme and available feature blocks, and upload a logo or cover. Apply the same validation and pack rules as the Admin Website tab.
+- **Menu display:** owners select Digital Picture Menu or Digital Product Menu when entitled. Switching retains both menus. Product dishes may reference up to eight related dishes from the same restaurant.
+
 - **Menu:** createCategory, updateCategory, reorderCategories, deleteCategory (refused while it holds dishes), createDish, updateDish, deleteDish, reorderDishes, setAvailability (one tap), setBestSeller. Validation: price is an integer from 1 to 100000; name up to 60 characters; description up to 200; tags from the fixed list, at most 6; at most 300 dishes per restaurant.
 - **Pic menu:** add, remove and reorder images, at most 12 (Basic pack).
 - **Hours and Wi-Fi:** updateHours; updateWifi (name up to 32 characters, password up to 63).
@@ -482,36 +486,46 @@ Prize selection: load the active prizes. For each real prize that has a daily\_c
 
 ### 7.6 Daily Challenge (riddle)
 
-- **GET /api/public/riddle/today** returns the riddle with index (dayNumber(today) mod N) + 1, without the correct index, together with this device's attempt state, yesterday's riddle with its answer and explanation, and the device's streak.
-- **POST /api/public/riddle/answer** { choice, restaurant\_slug, lat, lng, accuracy\_m, turnstile }: one attempt per device per day (already\_answered). at\_restaurant is true when the restaurant page is live, the Advanced pack is owned and checkLocation is ok; location is optional, so the riddle can be played anywhere.
+- **GET /api/public/riddle/today?restaurant_slug&c** returns an active riddle without the correct index, plus this device's attempt, any riddle attempted yesterday, and the device's streak. The server records each shown riddle and keeps the same daily selection after refresh. It skips riddles already shown to the device or at the resolved active card's restaurant table.
+- If the active bank has no unseen riddles, return `riddle_bank_empty`; show a friendly message and offer a restart. **POST /api/public/riddle/restart** requires the device and Turnstile, resolves the table from the card code, and clears the exhausted device/table deck only after the bank is exhausted.
+- **POST /api/public/riddle/answer** { riddle_id, choice, restaurant\_slug, lat, lng, accuracy\_m, turnstile }: the id must have been served to this device today; one attempt per device per day (`already_answered`). `at_restaurant` is true when the restaurant page is live, the Advanced pack is owned and `checkLocation` is ok; location is optional, so the riddle can be played anywhere.
 - **Streak:** only when at\_restaurant. If last\_counted\_day is empty or more than STREAK\_MAX\_GAP\_DAYS ago (setting, default 7), current becomes 1. If it is the same day, nothing changes. Otherwise current increases by 1. best is the maximum; last\_counted\_day is today. Any answer given at the restaurant counts, right or wrong. Response: { correct, correctIndex, explanation, streak, counted }.
 
 ### 7.7 Table Trivia
 
-Constants (settings): QUESTION\_SECONDS 20, REVEAL\_SECONDS 4, QUESTIONS\_PER\_GAME 10, MAX\_PLAYERS 8, ROOM\_TTL 2 hours, POLL\_MS 1500.
+Constants (settings): QUESTION\_SECONDS 20, REVEAL\_SECONDS 4, question counts 10, 20, 30, 40 or 100, MAX\_PLAYERS 8, ROOM\_TTL 2 hours, POLL\_MS 1500.
 
-- **POST /api/public/trivia/join** { slug, table, nickname, turnstile }: finds the room for that restaurant and table that is in lobby or playing and not expired, otherwise creates a lobby. Adds the device as a player (a device rejoining keeps its player). Nicknames come from the fixed list in src/shared/constants.ts (for example Spicy Falcon, Lucky Biryani) and are unique in the room; if the choice is taken, assign another. Errors: room\_full.
-- **POST /api/public/trivia/:roomId/start**: only in lobby, any player. Picks 10 questions (4 easy, 4 medium, 2 hard), none repeated in the room, and sets started\_at to now plus 3 seconds.
+- **POST /api/public/trivia/join** { slug, table, nickname, questionCount, category, difficulty, turnstile }: finds the room for that restaurant and table that is in lobby or playing and not expired, otherwise creates a lobby. Adds the device as a player (a device rejoining keeps its player). Nicknames are 2–20 characters, profanity filtered, and unique in the room; if the choice is taken, the server assigns a suffix. Errors: `room_full`.
+- **POST /api/public/trivia/:roomId/start**: only in lobby, any player. The server picks the requested number of unique matching questions from D1 (balanced easy, medium, hard by default), none repeated in the room, and sets `started_at` to now plus 3 seconds. If the question pool is too small, return `question_pool_empty`.
 - **GET /api/public/trivia/:roomId/state?playerId=** is called every POLL\_MS. The state is derived from timestamps, so no timers or background workers are needed: elapsed = now - started\_at; cycle = QUESTION\_SECONDS + REVEAL\_SECONDS; qIndex = floor(elapsed / cycle); within the cycle the first 20 seconds are answering and the rest is reveal; when qIndex is 10 or more the room is finished (persist status finished). The answering phase never returns the correct option.
 - **POST /api/public/trivia/:roomId/answer** { playerId, qIndex, choice }: accepted only inside the answering window of that qIndex, once per player per question. Score for a correct answer is 100 + round(50 x (1 - secondsUsed / 20)); wrong is 0.
-- **Ranking:** score, then total answer time; equal values share a rank. **Play again** creates a new lobby for the same table.
-- **Solo mode:** GET /api/public/trivia/solo returns 10 random questions with answers and is scored in the browser. No prizes are attached to trivia.
-- A daily cron deletes rooms older than 24 hours. Turnstile is required on join and start only.
+- **Ranking:** score, then total answer time; equal values share a rank. Finished games add to that restaurant's top 10 today and all-time boards. The all-time board keeps nickname, score, date and anonymous game identifiers after room cleanup; the current player is highlighted. **Play again** creates a new lobby for the same table.
+- **Solo mode:** a Turnstile-protected POST starts a requested filtered round; answer choices are submitted for server scoring. No prizes are attached to Trivia.
+- **Offline practice:** an unranked, single-device number round generates its own questions locally, uses no server question bank or write endpoint, and keeps its score on the device. It does not support table multiplayer, server leaderboard entries, or category filters; the difficulty and round length still apply.
+- A daily cron deletes rooms older than 24 hours. A scheduled Worker syncs Open Trivia DB content into D1; player requests never call that service. Turnstile is required on every Trivia write.
 
 ### 7.8 Games (all in the browser, lazy loaded)
 
 | Game | Rules and controls | Scoring and notes |
 | --- | --- | --- |
-| Snake | 20 x 20 grid, starts at length 3, 8 moves per second, +1 speed every 5 food up to 16. Swipe or on-screen arrows. Wall or self hit ends the game. | 10 points per food. Best score in localStorage. Pauses when the tab is hidden. |
-| Sky Shooter | Portrait canvas. Drag left and right to move; the ship fires every 300 ms. Waves of enemies descend (wave n has 5 + 2n). 3 lives. | 10 points per enemy. Frame loop capped at 60 per second. |
-| Block Drop | 10 x 20 board, 7 standard piece shapes in our own colours. Tap to rotate, swipe to move, swipe down to drop fast, next piece preview. Do not use the name Tetris or its logo. | Lines cleared: 100, 300, 500, 800 times the level. Level up every 10 lines. |
-| Truth and Dare | A deck of 100 prompts per language (50 truths and 50 dares). Buttons Truth and Dare, one Skip per turn. Optional player names (up to 8, kept in memory only) with a Who is next picker that never repeats the last player. | No repeats until the deck is used up. |
+| Snake | 20 x 20 canvas grid, starts at length 3, 8 moves per second, +1 speed every 5 food up to 16. Progressive levels every 50 points with obstacles & golden bonus food, particle bursts, Web Audio SFX. Swipe or on-screen arrows. | 10 points per food (+30 bonus food). Best score in localStorage. Pauses when the tab is hidden. |
+| Sky Shooter | Portrait canvas. Drag left and right to move; the ship fires every 300 ms. Waves of enemies descend (wave n has 5 + 2n) with enemy types, power-up shields/rapid fire, starfield parallax, explosions & SFX. 3 lives. | 10 points per enemy (25 for armored). Frame loop capped at 60 per second. |
+| Block Drop | 10 x 20 board, 7 standard piece shapes in our own colours, ghost landing preview, line-clear flash & SFX. Tap to rotate, swipe to move, swipe down to drop fast, next piece preview. Do not use the name Tetris or its logo. | Lines cleared: 100, 300, 500, 800 times the level. Level up every 10 lines. |
+| Truth and Dare | A deck of prompts per language with Spice/Party intensity levels (Mild, Party, Bold), animated card flip & SFX. Buttons Truth and Dare, one Skip per turn. Optional player names (up to 8, kept in memory only) with a Who is next picker that never repeats the last player. | No repeats until the deck is used up. |
+| 2048 | Vendored from `gabrielecirulli/2048` (MIT) under `/page/games/2048/`. Original 4×4 sliding number merge game. | Saved inside game frame. |
+| 3D Stack Tower | Isometric 3D perspective blocks with overhang slicing, falling 3D debris, 5x perfect streak widen, and camera pan. | +10 per floor (+25 perfect). Best score in localStorage. |
+| Astray 3D Maze | Vendored from `wwwtyro/Astray` (Unlicense) under `/page/games/astray-3d/`. WebGL 3D maze built with Three.js + Box2dWeb. | Level progression inside game. |
+| Parity | Vendored from `abejfehr/parity` (MIT) under `/page/games/parity/`. Number grid puzzle with 40+ levels. | Level progression inside game. |
+| Sudoku | Vendored from `baruchel/sudoku-js` (MIT) under `/page/games/sudoku/`. Mobile-friendly Sudoku with difficulty levels. | Local progress inside game. |
+| Asteroids | Vendored from `dmcinnes/HTML5-Asteroids` (MIT) under `/page/games/asteroids/`. Classic HTML5 canvas Asteroids with levels. | Local score inside game. |
+| Prism | Vendored from `Zolmeister/prism` (MIT) under `/page/games/prism/`. Color-matching puzzle game. | Local progress inside game. |
+| Zop | Vendored from `Zolmeister/zop` (MIT) under `/page/games/zop/`. Color-connecting puzzle game. | Local progress inside game. |
 | Colouring (kids) | 6 original SVG pictures (fish, house, car, flower, burger, ice cream; no licensed characters), 12 colours, tap a region to fill, Undo and Reset. | No saving or sharing. |
-| Memory Match (kids) | 6 pairs on a 3 x 4 grid using up to 6 dish photos from the menu (480 size); fill with built-in food illustrations when fewer than 6 dishes have photos. A mismatch flips back after 800 ms. | Moves counter. |
-| Sliding Puzzle (kids) | 3 x 3 using the cover photo or a dish photo cropped square. Shuffle by making random valid moves from the solved state so it is always solvable. Peek button. | Moves counter. |
-| Doodle Pad (kids) | Full-screen canvas, 6 colours, 3 brush sizes, eraser, Clear with confirmation. | No saving or sharing. |
+| Memory Match (kids) | 4, 6 or 8 pairs on a grid; local best-move records, timer, restart and win state. | Moves and time. |
+| Sliding Puzzle (kids) | 3 x 3 or 4 x 4; built-in/restaurant photos or a device photo processed locally. Shuffle by valid moves, with touch, drag and keyboard controls. | Moves, timer and local best. |
+| Doodle Pad (kids) | Full-screen canvas, palette, 3 brush sizes, eraser, undo/redo, clear, PNG save and timed Doodle Rush. | Local drawing only; no upload. |
 
-All game logic runs in the browser. The only thing sent to the server is a game\_play event with the game name. Sound is off by default. No game has outside links. The service worker caches all game files for offline play. In the Premium pack the owner picks 2 of the 4 adult games (games\_enabled); Advanced enables all 4. Kids' Corner is in Premium and Advanced.
+Browser games are lazy loaded and cached by the service worker for offline play. Kids' games keep progress on-device. Table Trivia and Daily Challenge need a connection for shared play, scoring, and server no-repeat rules; Trivia also has local number-practice mode offline. Sound is off by default. Kids' Corner games do not load ads or external game frames. In the Premium pack the owner picks 2 adult games; Advanced enables all 12. Kids' Corner is in Premium and Advanced.
 
 ### 7.9 Other blocks
 
@@ -622,3 +636,11 @@ These are settings or assumptions the build must support but that are not finall
 10. **Login:** confirm that Better Auth supports username sign-in; if not, use a synthetic internal email per user.
 11. **Legal:** business registration, tax on invoices and a lawyer's review of the agreement and of the Privacy and Terms text.
 12. **Prices:** every price, fee and limit comes from the settings table so the two-year price rise needs no code change.
+
+## 12. Public landing page
+
+- **Audience and tone:** Restaurant owners. English copy with light Roman Urdu touches (`"Ustaad / Enjoy kar!"`), no language switcher, no "Sign in" / "Panel login" button, and **no prices or amounts** anywhere on the public page, meta tags, or structured data. Pricing is discussed on WhatsApp.
+- **3D scroll story:** Pinned 5-scene GSAP + ScrollTrigger sequence with CSS 3D transforms (lazy-loaded): (1) floating blank PVC card with desktop pointer tilt, (2) 3D flip into the navy/gold Tapnosh table card (`tapnosh-logo-reversed.svg`, `Table No. 001`, `"Ustaad / Enjoy kar!"`, curved tap ring, non-scannable placeholder QR graphic), (3) drop onto a stylised restaurant table, (4) phone slide-in and tap with expanding ripples, (5) crisp HTML demo restaurant page with staggered feature buttons. `prefers-reduced-motion: reduce` falls back to a static stacked sequence.
+- **Post-story sections:** How it works (3 steps), Feature showcase, Why restaurants love it, Get started (`Start 7-day free trial` + `WhatsApp us`), FAQ (no amounts), Final CTA band, sticky mini CTA bar, and footer (`© Tapnosh`, `Powered by Craftivance` link editable in Admin, Privacy/Terms).
+- **CMS & caching:** All copy, CTA links, Craftivance link, FAQ, feature cards, section order, visibility toggles, and demo images are stored in `landing_content` (D1), validated by `LandingContentSchema` (Zod, `https://` and `wa.me` only), served from `GET /api/public/landing` with edge caching (`Cache-Control: public, max-age=60`), and edited from the Admin **Landing Page** tab with live preview and per-section reset.
+- **Analytics:** `POST /api/public/landing/cta` records anonymous `whatsapp` and `trial` tap counts in `landing_cta_events` (no PII or cookies) and surfaces 7-day totals on the Admin Dashboard.

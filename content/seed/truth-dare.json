@@ -1,142 +1,1122 @@
 [
   {
-    "id": "t01",
+    "id": "fun-truth-01",
+    "category": "fun",
     "type": "truth",
     "text_en": "What food always makes you smile?",
-    "text_ru": "Kaunsa khana aap ko hamesha muskura deta hai?",
-    "placeholder": true
+    "text_ru": "Kaunsa khana aap ko hamesha muskura deta hai?"
   },
   {
-    "id": "t02",
-    "type": "truth",
-    "text_en": "What is the funniest name for a sandwich?",
-    "text_ru": "Sandwich ke liye sab se mazedaar naam kya ho sakta hai?",
-    "placeholder": true
-  },
-  {
-    "id": "t03",
-    "type": "truth",
-    "text_en": "If you could invent a dessert, what would it be?",
-    "text_ru": "Agar aap nayi mithai bana sakte, to woh kya hoti?",
-    "placeholder": true
-  },
-  {
-    "id": "t04",
-    "type": "truth",
-    "text_en": "Which fruit would make the best superhero?",
-    "text_ru": "Kaunsa phal sab se acha superhero ban sakta hai?",
-    "placeholder": true
-  },
-  {
-    "id": "t05",
+    "id": "fun-truth-02",
+    "category": "fun",
     "type": "truth",
     "text_en": "What silly word makes you laugh?",
-    "text_ru": "Kaunsa ajeeb sa lafz aap ko hansa deta hai?",
-    "placeholder": true
+    "text_ru": "Kaunsa ajeeb sa lafz aap ko hansa deta hai?"
   },
   {
-    "id": "t06",
+    "id": "fun-truth-03",
+    "category": "fun",
     "type": "truth",
-    "text_en": "Would you rather eat a tiny meal or a giant snack?",
-    "text_ru": "Aap chhota khana pasand karein ge ya bohat bara snack?",
-    "placeholder": true
+    "text_en": "Which fruit would make the best superhero?",
+    "text_ru": "Kaunsa phal sab se acha superhero ban sakta hai?"
   },
   {
-    "id": "t07",
+    "id": "fun-truth-04",
+    "category": "fun",
     "type": "truth",
     "text_en": "What would you name a friendly robot chef?",
-    "text_ru": "Dostana robot bawarchi ka naam kya rakhein ge?",
-    "placeholder": true
+    "text_ru": "Dostana robot bawarchi ka naam kya rakhein ge?"
   },
   {
-    "id": "t08",
-    "type": "truth",
-    "text_en": "Which food has the best shape?",
-    "text_ru": "Kis khane ki shakal sab se achi lagti hai?",
-    "placeholder": true
-  },
-  {
-    "id": "t09",
+    "id": "fun-truth-05",
+    "category": "fun",
     "type": "truth",
     "text_en": "What is your funniest made-up food combination?",
-    "text_ru": "Aap ka banaya hua sab se mazedaar food combination kya hai?",
-    "placeholder": true
+    "text_ru": "Aap ka banaya hua sab se mazedaar food combination kya hai?"
   },
   {
-    "id": "t10",
+    "id": "fun-truth-06",
+    "category": "fun",
     "type": "truth",
     "text_en": "If your plate could talk, what would it say?",
-    "text_ru": "Agar aap ki plate bol sakti, to kya kehti?",
-    "placeholder": true
+    "text_ru": "Agar aap ki plate bol sakti, to kya kehti?"
   },
   {
-    "id": "d01",
+    "id": "fun-truth-07",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "Which sound makes you laugh every time?",
+    "text_ru": "Kaunsi awaaz aap ko har baar hansa deti hai?"
+  },
+  {
+    "id": "fun-truth-08",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What is a small thing that made your day better?",
+    "text_ru": "Aaj kis chhoti si baat ne aap ka din acha banaya?"
+  },
+  {
+    "id": "fun-truth-09",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What would you call a new ice-cream flavour?",
+    "text_ru": "Naye ice cream flavour ka kya naam rakhein ge?"
+  },
+  {
+    "id": "fun-truth-10",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "Which animal would be the funniest restaurant helper?",
+    "text_ru": "Kaunsa janwar restaurant ka sab se mazedaar helper hoga?"
+  },
+  {
+    "id": "fun-truth-11",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What is your favourite thing to draw?",
+    "text_ru": "Aap ko sab se zyada kya banana pasand hai?"
+  },
+  {
+    "id": "fun-truth-12",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "If you could invent a dessert, what would it be?",
+    "text_ru": "Agar aap nayi mithai bana sakte, to woh kya hoti?"
+  },
+  {
+    "id": "fun-truth-13",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "If a vegetable had a theme song, which one would you pick?",
+    "text_ru": "Agar kisi sabzi ka theme song hota to kaunsa chunte?"
+  },
+  {
+    "id": "fun-truth-14",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What would your superhero snack be called?",
+    "text_ru": "Aap ke superhero snack ka kya naam hota?"
+  },
+  {
+    "id": "fun-truth-15",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "Which food would make the silliest hat?",
+    "text_ru": "Kaunsa khana sab se mazedaar topi ban sakta hai?"
+  },
+  {
+    "id": "fun-truth-16",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What would you put on a menu for tiny dragons?",
+    "text_ru": "Chhotay dragons ke menu mein kya rakhein ge?"
+  },
+  {
+    "id": "fun-truth-17",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "Which dessert would win a dance contest?",
+    "text_ru": "Kaunsi mithai dance muqabla jeet sakti hai?"
+  },
+  {
+    "id": "fun-truth-18",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What funny name would you give a pet potato?",
+    "text_ru": "Aloo ke pet ka kya mazedaar naam rakhein ge?"
+  },
+  {
+    "id": "fun-truth-19",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "Which kitchen tool would make a funny superhero?",
+    "text_ru": "Kaunsa kitchen tool mazedaar superhero ban sakta hai?"
+  },
+  {
+    "id": "fun-truth-20",
+    "category": "fun",
+    "type": "truth",
+    "text_en": "What would a pancake say before a big flip?",
+    "text_ru": "Palatne se pehle pancake kya kehta?"
+  },
+  {
+    "id": "fun-dare-01",
+    "category": "fun",
     "type": "dare",
     "text_en": "Name five foods in ten seconds.",
-    "text_ru": "Das second mein paanch khanon ke naam batayein.",
-    "placeholder": true
+    "text_ru": "Das second mein paanch khanon ke naam batayein."
   },
   {
-    "id": "d02",
+    "id": "fun-dare-02",
+    "category": "fun",
     "type": "dare",
     "text_en": "Describe a banana like a sports commentator.",
-    "text_ru": "Kelay ko sports commentator ki tarah bayan karein.",
-    "placeholder": true
+    "text_ru": "Kelay ko sports commentator ki tarah bayan karein."
   },
   {
-    "id": "d03",
+    "id": "fun-dare-03",
+    "category": "fun",
     "type": "dare",
     "text_en": "Make up a two-line song about soup.",
-    "text_ru": "Soup ke bare mein do misron ka gana banayein.",
-    "placeholder": true
+    "text_ru": "Soup ke bare mein do misron ka gana banayein."
   },
   {
-    "id": "d04",
+    "id": "fun-dare-04",
+    "category": "fun",
     "type": "dare",
     "text_en": "Say your favourite snack in a robot voice.",
-    "text_ru": "Apne pasandeeda snack ka naam robot ki awaz mein kahein.",
-    "placeholder": true
+    "text_ru": "Apne pasandeeda snack ka naam robot ki awaz mein kahein."
   },
   {
-    "id": "d05",
-    "type": "dare",
-    "text_en": "Pretend to host a one-sentence cooking show.",
-    "text_ru": "Aik jumlay ka cooking show host karne ki acting karein.",
-    "placeholder": true
-  },
-  {
-    "id": "d06",
+    "id": "fun-dare-05",
+    "category": "fun",
     "type": "dare",
     "text_en": "Give an imaginary pizza a royal title.",
-    "text_ru": "Tasawwurati pizza ko shahi laqab dein.",
-    "placeholder": true
+    "text_ru": "Tasawwurati pizza ko shahi laqab dein."
   },
   {
-    "id": "d07",
+    "id": "fun-dare-06",
+    "category": "fun",
     "type": "dare",
     "text_en": "Name three crunchy foods with a dramatic voice.",
-    "text_ru": "Purjosh awaz mein teen kurkuray khanon ke naam batayein.",
-    "placeholder": true
+    "text_ru": "Purjosh awaz mein teen kurkuray khanon ke naam batayein."
   },
   {
-    "id": "d08",
+    "id": "fun-dare-07",
+    "category": "fun",
     "type": "dare",
     "text_en": "Invent a silly new name for a spoon.",
-    "text_ru": "Chamach ke liye aik naya mazedaar naam banayein.",
-    "placeholder": true
+    "text_ru": "Chamach ke liye aik naya mazedaar naam banayein."
   },
   {
-    "id": "d09",
+    "id": "fun-dare-08",
+    "category": "fun",
     "type": "dare",
     "text_en": "Give a ten-second weather report for your plate.",
-    "text_ru": "Apni plate ke liye das second ki mausam report dein.",
-    "placeholder": true
+    "text_ru": "Apni plate ke liye das second ki mausam report dein."
   },
   {
-    "id": "d10",
+    "id": "fun-dare-09",
+    "category": "fun",
     "type": "dare",
     "text_en": "Describe your drink using only three words.",
-    "text_ru": "Apne mashroob ko sirf teen alfaaz mein bayan karein.",
-    "placeholder": true
+    "text_ru": "Apne mashroob ko sirf teen alfaaz mein bayan karein."
+  },
+  {
+    "id": "fun-dare-10",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Pretend to host a one-sentence cooking show.",
+    "text_ru": "Aik jumlay ka cooking show host karne ki acting karein."
+  },
+  {
+    "id": "fun-dare-11",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Make a tiny drumroll with your fingertips on the table.",
+    "text_ru": "Ungliyon se table par chhota sa drumroll karein."
+  },
+  {
+    "id": "fun-dare-12",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Name four colours without looking away from your plate.",
+    "text_ru": "Plate se nazar hataye baghair chaar rang batayein."
+  },
+  {
+    "id": "fun-dare-13",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Pretend your napkin is a royal flag for five seconds.",
+    "text_ru": "Paanch second ke liye napkin ko shahi jhanda samjhein."
+  },
+  {
+    "id": "fun-dare-14",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Make up a silly name for today's meal.",
+    "text_ru": "Aaj ke khane ka mazedaar naam banayein."
+  },
+  {
+    "id": "fun-dare-15",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Show how a sleepy penguin would sit.",
+    "text_ru": "Dikhayein ke neend mein penguin kaise baithta."
+  },
+  {
+    "id": "fun-dare-16",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Say one sentence as a cheerful cartoon chef.",
+    "text_ru": "Khush cartoon chef ban kar aik jumla kahein."
+  },
+  {
+    "id": "fun-dare-17",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Make a quiet sound effect for a flying sandwich.",
+    "text_ru": "Urte hue sandwich ki halki si awaaz nikaalein."
+  },
+  {
+    "id": "fun-dare-18",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Invent a two-word name for a new fruit.",
+    "text_ru": "Naye phal ke liye do alfaaz ka naam banayein."
+  },
+  {
+    "id": "fun-dare-19",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Pretend your spoon is conducting a tiny orchestra.",
+    "text_ru": "Chamach se chhota orchestra chalane ki acting karein."
+  },
+  {
+    "id": "fun-dare-20",
+    "category": "fun",
+    "type": "dare",
+    "text_en": "Give your drink a dramatic introduction.",
+    "text_ru": "Apne mashroob ka purjosh taaruf karayein."
+  },
+  {
+    "id": "friends-truth-01",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What activity can make any group laugh?",
+    "text_ru": "Kaunsi activity kisi bhi group ko hansa sakti hai?"
+  },
+  {
+    "id": "friends-truth-02",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What new rule would you add to a party game?",
+    "text_ru": "Party game mein kaunsa naya rule shamil karenge?"
+  },
+  {
+    "id": "friends-truth-03",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "Which fictional character would be a great quiz teammate?",
+    "text_ru": "Kaunsa fictional kirdar quiz mein acha teammate hoga?"
+  },
+  {
+    "id": "friends-truth-04",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What silly talent would you add to a team?",
+    "text_ru": "Team mein kaunsi mazedaar salahiyat shamil karenge?"
+  },
+  {
+    "id": "friends-truth-05",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What would you call a team that loves desserts?",
+    "text_ru": "Mithai pasand karne wali team ka kya naam rakhen ge?"
+  },
+  {
+    "id": "friends-truth-06",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "Which board game could you explain to a new player?",
+    "text_ru": "Naye khilari ko kaunsa board game samjha sakte hain?"
+  },
+  {
+    "id": "friends-truth-07",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What friendly challenge would you enjoy with friends?",
+    "text_ru": "Doston ke saath kaunsa dostana challenge pasand karenge?"
+  },
+  {
+    "id": "friends-truth-08",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "If your friend group had a mascot, what would it be?",
+    "text_ru": "Aap ke doston ke group ka mascot kya ho sakta hai?"
+  },
+  {
+    "id": "friends-truth-09",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What is a fun way to choose a game together?",
+    "text_ru": "Mil kar game chunne ka mazedaar tareeqa kya hai?"
+  },
+  {
+    "id": "friends-truth-10",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What made-up award should your group create?",
+    "text_ru": "Aap ke group ko kaunsa naya award banana chahiye?"
+  },
+  {
+    "id": "friends-truth-11",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What trip memory could you describe in one sentence?",
+    "text_ru": "Safar ki kaunsi yaad aik jumlay mein suna sakte hain?"
+  },
+  {
+    "id": "friends-truth-12",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What would you name a snack invented by your group?",
+    "text_ru": "Aap ke group ke banaye snack ka kya naam hoga?"
+  },
+  {
+    "id": "friends-truth-13",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What is a kind thing a friend did that you remember?",
+    "text_ru": "Dost ki kaunsi achi baat aap ko yaad hai?"
+  },
+  {
+    "id": "friends-truth-14",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What game do you enjoy playing with friends?",
+    "text_ru": "Doston ke saath kaunsa game khelna pasand hai?"
+  },
+  {
+    "id": "friends-truth-15",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What makes a group activity fun for you?",
+    "text_ru": "Aap ke liye group activity kis baat se mazedaar banti hai?"
+  },
+  {
+    "id": "friends-truth-16",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What is a funny memory you are happy to share?",
+    "text_ru": "Kaunsi mazedaar yaad aap khushi se share karenge?"
+  },
+  {
+    "id": "friends-truth-17",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "Which skill would you like to learn with a friend?",
+    "text_ru": "Dost ke saath kaunsi skill seekhna chahenge?"
+  },
+  {
+    "id": "friends-truth-18",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What is a good way to cheer up a friend?",
+    "text_ru": "Dost ka mood acha karne ka acha tareeqa kya hai?"
+  },
+  {
+    "id": "friends-truth-19",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What song makes a road trip feel fun?",
+    "text_ru": "Kaunsa gana safar ko mazedaar bana deta hai?"
+  },
+  {
+    "id": "friends-truth-20",
+    "category": "friends",
+    "type": "truth",
+    "text_en": "What is your favourite way to celebrate a small win?",
+    "text_ru": "Chhoti kamyabi manane ka aap ka pasandeeda tareeqa kya hai?"
+  },
+  {
+    "id": "friends-dare-01",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Act out a five-second silent movie about finding dessert.",
+    "text_ru": "Mithai dhoondhne par paanch second ki khamosh acting karein."
+  },
+  {
+    "id": "friends-dare-02",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Use three words from the group to make a silly sentence.",
+    "text_ru": "Group ke diye hue teen alfaaz se mazedaar jumla banayein."
+  },
+  {
+    "id": "friends-dare-03",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Make a five-second team cheer using only your voice.",
+    "text_ru": "Sirf apni awaaz se paanch second ka team cheer karein."
+  },
+  {
+    "id": "friends-dare-04",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Name three games in ten seconds.",
+    "text_ru": "Das second mein teen games ke naam batayein."
+  },
+  {
+    "id": "friends-dare-05",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Describe a spoon as if it were a famous trophy.",
+    "text_ru": "Chamach ko mashhoor trophy samajh kar bayan karein."
+  },
+  {
+    "id": "friends-dare-06",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Find two things at your place that share a colour.",
+    "text_ru": "Apni jagah par aik rang ki do cheezein dhoondein."
+  },
+  {
+    "id": "friends-dare-07",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Tell a one-line joke about the weather.",
+    "text_ru": "Mausam ke bare mein aik jumlay ka lateefa sunayein."
+  },
+  {
+    "id": "friends-dare-08",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Make a short clapping rhythm with your own hands.",
+    "text_ru": "Apne haathon se chhoti si taali ki rhythm banayein."
+  },
+  {
+    "id": "friends-dare-09",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Invent a friendly team name from two foods.",
+    "text_ru": "Do khanon ke naam se dostana team name banayein."
+  },
+  {
+    "id": "friends-dare-10",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Give the group a kind, funny award title.",
+    "text_ru": "Group ko acha aur mazedaar award ka laqab dein."
+  },
+  {
+    "id": "friends-dare-11",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Write an imaginary sports headline about soup in the air.",
+    "text_ru": "Hawa mein soup ke bare mein tasawwurati sports headline likhein."
+  },
+  {
+    "id": "friends-dare-12",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Draw a tiny shape in the air and let the group guess it.",
+    "text_ru": "Hawa mein chhoti si shakal banayein aur group ko guess karne dein."
+  },
+  {
+    "id": "friends-dare-13",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Give the player on your left a friendly compliment.",
+    "text_ru": "Apne baen taraf khilari ki achi baat batayein."
+  },
+  {
+    "id": "friends-dare-14",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Invent a team name with the people at your table.",
+    "text_ru": "Apni table ke logon ke saath team ka naam banayein."
+  },
+  {
+    "id": "friends-dare-15",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Describe your group as a weather forecast.",
+    "text_ru": "Apne group ko mausam ki report ki tarah bayan karein."
+  },
+  {
+    "id": "friends-dare-16",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Name three things a good teammate does.",
+    "text_ru": "Acha teammate kya karta hai, teen baatein batayein."
+  },
+  {
+    "id": "friends-dare-17",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Make a short cheer for your table team.",
+    "text_ru": "Apni table team ke liye chhota cheer banayein."
+  },
+  {
+    "id": "friends-dare-18",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Ask another player which game they like, then share yours.",
+    "text_ru": "Kisi khilari se pasandeeda game pooch kar apna batayein."
+  },
+  {
+    "id": "friends-dare-19",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Give someone at the table a silly award title.",
+    "text_ru": "Table par kisi ko mazedaar award ka laqab dein."
+  },
+  {
+    "id": "friends-dare-20",
+    "category": "friends",
+    "type": "dare",
+    "text_en": "Make up a friendly handshake using only your own hands.",
+    "text_ru": "Sirf apne haathon se dostana handshake banayein."
+  },
+  {
+    "id": "family-truth-01",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which family story do you enjoy hearing again?",
+    "text_ru": "Ghar ki kaunsi kahani dobara sunna pasand hai?"
+  },
+  {
+    "id": "family-truth-02",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which food would you pack for an imaginary picnic?",
+    "text_ru": "Tasawwurati picnic ke liye kaunsa khana pack karenge?"
+  },
+  {
+    "id": "family-truth-03",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What skill from a family member would you like to learn?",
+    "text_ru": "Ghar ke kisi fard se kaunsi skill seekhna chahenge?"
+  },
+  {
+    "id": "family-truth-04",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What would you name a family spaceship?",
+    "text_ru": "Family ke spaceship ka kya naam rakhen ge?"
+  },
+  {
+    "id": "family-truth-05",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which song at home can make you smile?",
+    "text_ru": "Ghar mein kaunsa gana aap ko muskura deta hai?"
+  },
+  {
+    "id": "family-truth-06",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What is a board game you like playing at home?",
+    "text_ru": "Ghar par kaunsa board game khelna pasand hai?"
+  },
+  {
+    "id": "family-truth-07",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What colour would you choose for a family flag?",
+    "text_ru": "Family ke jhande ke liye kaunsa rang chunein ge?"
+  },
+  {
+    "id": "family-truth-08",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What home activity could you teach someone?",
+    "text_ru": "Ghar ki kaunsi activity kisi ko sikha sakte hain?"
+  },
+  {
+    "id": "family-truth-09",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What funny title would you give a family recipe?",
+    "text_ru": "Ghar ki recipe ko kya mazedaar laqab dein ge?"
+  },
+  {
+    "id": "family-truth-10",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which happy photo moment would you recreate?",
+    "text_ru": "Khushi wali tasveer ka kaunsa lamha dobara banayenge?"
+  },
+  {
+    "id": "family-truth-11",
+    "category": "family",
+    "type": "truth",
+    "text_en": "If your home had a friendly mascot, what animal would it be?",
+    "text_ru": "Agar ghar ka friendly mascot hota to kaunsa janwar hota?"
+  },
+  {
+    "id": "family-truth-12",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What simple activity would make a nice family tradition?",
+    "text_ru": "Kaunsi sada activity family ki achi riwayat ban sakti hai?"
+  },
+  {
+    "id": "family-truth-13",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What meal reminds you of a happy family day?",
+    "text_ru": "Kaunsa khana khushgawar ghar ke din ki yaad dilata hai?"
+  },
+  {
+    "id": "family-truth-14",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which family game do you enjoy most?",
+    "text_ru": "Ghar walon ke saath kaunsa game sab se zyada pasand hai?"
+  },
+  {
+    "id": "family-truth-15",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What is a funny family saying you can share?",
+    "text_ru": "Ghar ki kaunsi mazedaar baat aap share kar sakte hain?"
+  },
+  {
+    "id": "family-truth-16",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What is something you learned from a family member?",
+    "text_ru": "Ghar ke kisi fard se aap ne kya seekha?"
+  },
+  {
+    "id": "family-truth-17",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which family recipe would you like to learn?",
+    "text_ru": "Ghar ki kaunsi recipe seekhna chahenge?"
+  },
+  {
+    "id": "family-truth-18",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What is a kind family tradition you like?",
+    "text_ru": "Ghar ki kaunsi achi riwayat aap ko pasand hai?"
+  },
+  {
+    "id": "family-truth-19",
+    "category": "family",
+    "type": "truth",
+    "text_en": "What activity makes a family afternoon fun?",
+    "text_ru": "Ghar walon ke saath dopahar ko kya karna mazedaar hai?"
+  },
+  {
+    "id": "family-truth-20",
+    "category": "family",
+    "type": "truth",
+    "text_en": "Which story from home makes you smile?",
+    "text_ru": "Ghar ki kaunsi kahani aap ko muskura deti hai?"
+  },
+  {
+    "id": "family-dare-01",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Describe a family meal like a ten-second sports event.",
+    "text_ru": "Family meal ko das second ke sports event ki tarah bayan karein."
+  },
+  {
+    "id": "family-dare-02",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Tap a gentle beat with your own fingertips.",
+    "text_ru": "Apni ungliyon se halki si beat banayein."
+  },
+  {
+    "id": "family-dare-03",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Give a weather forecast for an imaginary family picnic.",
+    "text_ru": "Tasawwurati family picnic ke liye mausam ki report dein."
+  },
+  {
+    "id": "family-dare-04",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Make a sentence using mango, moon, and spoon.",
+    "text_ru": "Aam, chaand aur chamach ke alfaaz se jumla banayein."
+  },
+  {
+    "id": "family-dare-05",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Announce that an imaginary dinner is ready in a cheerful voice.",
+    "text_ru": "Khush awaz mein elan karein ke tasawwurati dinner tayyar hai."
+  },
+  {
+    "id": "family-dare-06",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Name five fruits in ten seconds.",
+    "text_ru": "Das second mein paanch phalon ke naam batayein."
+  },
+  {
+    "id": "family-dare-07",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Create a three-word motto for your family team.",
+    "text_ru": "Family team ke liye teen alfaaz ka motto banayein."
+  },
+  {
+    "id": "family-dare-08",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Narrate reaching for your cup like a nature documentary.",
+    "text_ru": "Apna cup uthane ko nature documentary ki tarah bayan karein."
+  },
+  {
+    "id": "family-dare-09",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Say the days of the week in reverse order.",
+    "text_ru": "Haftay ke din ulte tartib se batayein."
+  },
+  {
+    "id": "family-dare-10",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Name one ingredient that made a favourite dish memorable.",
+    "text_ru": "Pasandeeda dish ko yaadgar banane wala aik ingredient batayein."
+  },
+  {
+    "id": "family-dare-11",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Describe an imaginary picnic using three cheerful words.",
+    "text_ru": "Tasawwurati picnic ko teen khushgawar alfaaz mein bayan karein."
+  },
+  {
+    "id": "family-dare-12",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Pretend to host a quiet family game-show finale.",
+    "text_ru": "Khamosh family game-show ke final ki mezbani ki acting karein."
+  },
+  {
+    "id": "family-dare-13",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Name a favourite family meal and one ingredient in it.",
+    "text_ru": "Pasandeeda ghar ke khane aur us ka aik ingredient batayein."
+  },
+  {
+    "id": "family-dare-14",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Say one kind thing you appreciate about your family.",
+    "text_ru": "Ghar walon ki aik achi baat batayein jo aap ko pasand hai."
+  },
+  {
+    "id": "family-dare-15",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Make a quiet rhythm by tapping your own knees.",
+    "text_ru": "Apne ghutnon par halki si rhythm banayein."
+  },
+  {
+    "id": "family-dare-16",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Describe a family picnic in three cheerful words.",
+    "text_ru": "Family picnic ko teen khushgawar alfaaz mein bayan karein."
+  },
+  {
+    "id": "family-dare-17",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Invent a safe, silly name for a family team.",
+    "text_ru": "Family team ke liye mehfooz mazedaar naam banayein."
+  },
+  {
+    "id": "family-dare-18",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Share one hobby you could try with a family member.",
+    "text_ru": "Aik hobby batayein jo ghar ke kisi fard ke saath karna chahenge."
+  },
+  {
+    "id": "family-dare-19",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Give a one-line thank-you for a meal you enjoyed.",
+    "text_ru": "Pasandeeda khane ke liye aik jumlay mein shukriya kahein."
+  },
+  {
+    "id": "family-dare-20",
+    "category": "family",
+    "type": "dare",
+    "text_en": "Pretend to announce a family board-game final.",
+    "text_ru": "Family board game final ka elan karne ki acting karein."
+  },
+  {
+    "id": "spicy-truth-01",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which menu item would make the funniest mascot?",
+    "text_ru": "Menu ki kaunsi cheez sab se mazedaar mascot banegi?"
+  },
+  {
+    "id": "spicy-truth-02",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which food deserves its own fan club?",
+    "text_ru": "Kaunsa khana apna fan club deserve karta hai?"
+  },
+  {
+    "id": "spicy-truth-03",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What colour would make a dessert look dramatic?",
+    "text_ru": "Mithai ko dramatic dikhane ke liye kaunsa rang hoga?"
+  },
+  {
+    "id": "spicy-truth-04",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What playful title would you choose as a taste tester?",
+    "text_ru": "Taste tester ke liye kaunsa dilchasp laqab chunein ge?"
+  },
+  {
+    "id": "spicy-truth-05",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which topping would you enter in a pretend food contest?",
+    "text_ru": "Tasawwurati food contest mein kaunsi topping bhejein ge?"
+  },
+  {
+    "id": "spicy-truth-06",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What style would your meal's theme song have?",
+    "text_ru": "Aap ke khane ke theme song ka style kaisa hoga?"
+  },
+  {
+    "id": "spicy-truth-07",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which fruit would win a tiny fashion show?",
+    "text_ru": "Kaunsa phal chhota fashion show jeet sakta hai?"
+  },
+  {
+    "id": "spicy-truth-08",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What restaurant would you invent for friendly pets?",
+    "text_ru": "Dostana pets ke liye kaisa restaurant banayenge?"
+  },
+  {
+    "id": "spicy-truth-09",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which dish would you give a funny new name?",
+    "text_ru": "Kaunsi dish ko mazedaar naya naam dein ge?"
+  },
+  {
+    "id": "spicy-truth-10",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What harmless food opinion would start a friendly debate?",
+    "text_ru": "Khanay ki kaunsi be-zarar rai dostana behas shuru kar sakti hai?"
+  },
+  {
+    "id": "spicy-truth-11",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which snack would be the star of a pretend cooking show?",
+    "text_ru": "Tasawwurati cooking show ka star snack kaunsa hoga?"
+  },
+  {
+    "id": "spicy-truth-12",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What would you name a dessert made for astronauts?",
+    "text_ru": "Astronauts ke liye bani mithai ka kya naam hoga?"
+  },
+  {
+    "id": "spicy-truth-13",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What harmless opinion about food would you defend?",
+    "text_ru": "Khanay ke bare mein apni kaunsi be-zarar rai par qaim rahenge?"
+  },
+  {
+    "id": "spicy-truth-14",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What is the boldest colour you would wear?",
+    "text_ru": "Aap sab se numaya kaunsa rang pehnen ge?"
+  },
+  {
+    "id": "spicy-truth-15",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which unusual but tasty topping would you try?",
+    "text_ru": "Kaunsi anokhi magar mazedaar topping azmayenge?"
+  },
+  {
+    "id": "spicy-truth-16",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What is a small challenge you would like to try?",
+    "text_ru": "Aap kaunsa chhota challenge azmana chahenge?"
+  },
+  {
+    "id": "spicy-truth-17",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What funny award would you give yourself?",
+    "text_ru": "Apne aap ko kaunsa mazedaar award dein ge?"
+  },
+  {
+    "id": "spicy-truth-18",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What is the most dramatic way to order your favourite snack?",
+    "text_ru": "Pasandeeda snack mangwane ka sab se dramatic tareeqa kya hoga?"
+  },
+  {
+    "id": "spicy-truth-19",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "Which food pairing sounds odd but might work?",
+    "text_ru": "Khanon ka kaunsa ajeeb jora shayad acha lage?"
+  },
+  {
+    "id": "spicy-truth-20",
+    "category": "spicy",
+    "type": "truth",
+    "text_en": "What bold but kind compliment would you give this table?",
+    "text_ru": "Is table ko kaunsi purjosh aur achi tareef dein ge?"
+  },
+  {
+    "id": "spicy-dare-01",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Pitch a plain cracker like it is a hidden treasure.",
+    "text_ru": "Saday cracker ko chhupa khazana samajh kar pesh karein."
+  },
+  {
+    "id": "spicy-dare-02",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Make a playful advertisement for a glass of water.",
+    "text_ru": "Aik glass pani ka dilchasp ishtihar banayein."
+  },
+  {
+    "id": "spicy-dare-03",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Say the word crispy in three different silly voices.",
+    "text_ru": "Crispy ka lafz teen mazedaar awazon mein kahein."
+  },
+  {
+    "id": "spicy-dare-04",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Invent a high-energy menu title for a bowl of rice.",
+    "text_ru": "Chawal ki piyali ke liye purjosh menu title banayein."
+  },
+  {
+    "id": "spicy-dare-05",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Tell the made-up story behind an imaginary sauce.",
+    "text_ru": "Tasawwurati sauce ki banawati kahani sunayein."
+  },
+  {
+    "id": "spicy-dare-06",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Give a five-star review to an imaginary napkin.",
+    "text_ru": "Tasawwurati napkin ko five-star review dein."
+  },
+  {
+    "id": "spicy-dare-07",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Create a funny slogan for a spoon.",
+    "text_ru": "Chamach ke liye mazedaar slogan banayein."
+  },
+  {
+    "id": "spicy-dare-08",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Name a pretend food festival for one fruit.",
+    "text_ru": "Aik phal ke liye tasawwurati food festival ka naam rakhein."
+  },
+  {
+    "id": "spicy-dare-09",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Describe a dessert using only sound effects.",
+    "text_ru": "Mithai ko sirf awaazon se bayan karein."
+  },
+  {
+    "id": "spicy-dare-10",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Announce an imaginary contest where everyone stays seated.",
+    "text_ru": "Tasawwurati muqable ka elan karein jismein sab baithe rahen."
+  },
+  {
+    "id": "spicy-dare-11",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Pitch a vegetable as a superhero in one sentence.",
+    "text_ru": "Aik jumlay mein sabzi ko superhero ki tarah pesh karein."
+  },
+  {
+    "id": "spicy-dare-12",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Describe an invisible sandwich like a news reporter.",
+    "text_ru": "Ghair-maujood sandwich ko news reporter ki tarah bayan karein."
+  },
+  {
+    "id": "spicy-dare-13",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Pitch your favourite snack like it is a grand invention.",
+    "text_ru": "Pasandeeda snack ko azeem ijad ki tarah pesh karein."
+  },
+  {
+    "id": "spicy-dare-14",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Give your meal a five-star review in a dramatic voice.",
+    "text_ru": "Apne khane ka dramatic awaz mein five-star review dein."
+  },
+  {
+    "id": "spicy-dare-15",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Name a pretend restaurant with a very bold menu.",
+    "text_ru": "Bohat purjosh menu wale tasawwurati restaurant ka naam batayein."
+  },
+  {
+    "id": "spicy-dare-16",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Say one sentence as a confident food critic.",
+    "text_ru": "Pur-aitemad food critic ban kar aik jumla kahein."
+  },
+  {
+    "id": "spicy-dare-17",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Describe a simple sandwich as a luxury dish.",
+    "text_ru": "Sada sandwich ko mehnga dish samajh kar bayan karein."
+  },
+  {
+    "id": "spicy-dare-18",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Invent a playful slogan for your favourite dessert.",
+    "text_ru": "Pasandeeda mithai ke liye dilchasp slogan banayein."
+  },
+  {
+    "id": "spicy-dare-19",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Name three flavours for a pretend spicy-free sauce.",
+    "text_ru": "Tasawwurati baghair mirch sauce ke teen flavours batayein."
+  },
+  {
+    "id": "spicy-dare-20",
+    "category": "spicy",
+    "type": "dare",
+    "text_en": "Give the table a playful award for good taste.",
+    "text_ru": "Achi choice par table ko mazedaar award dein."
   }
 ]

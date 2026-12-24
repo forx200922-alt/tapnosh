@@ -8,7 +8,7 @@ export const panelSpinPrizeRoutes = new Hono<SpinPanelEnvironment>();
 const PrizeInputSchema = z.strictObject({ name: z.string().trim().min(1).max(80), weight: z.number().int().min(1).max(100), daily_cap: z.number().int().min(1).max(200).nullable(), is_try_again: z.boolean(), active: z.boolean() });
 
 panelSpinPrizeRoutes.get("/:restaurantId/spin-prizes", async (context) => {
-  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "advanced");
+  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "daily_spin");
   if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
   await ensureTryAgain(context.env.DB, access.restaurant.id);
   const result = await context.env.DB.prepare("SELECT id, name, weight, daily_cap, is_try_again, active, sort FROM spin_prizes WHERE restaurant_id = ? ORDER BY sort, created_at")
@@ -19,7 +19,7 @@ panelSpinPrizeRoutes.get("/:restaurantId/spin-prizes", async (context) => {
 panelSpinPrizeRoutes.post("/:restaurantId/spin-prizes", async (context) => {
   const parsed = PrizeInputSchema.safeParse(await json(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
-  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "advanced");
+  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "daily_spin");
   if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
   const counts = await activeCounts(context.env.DB, access.restaurant.id);
   if ((parsed.data.active && counts.total >= 8) || (parsed.data.active && !parsed.data.is_try_again && counts.real >= 4)) return apiError("prize_limit_reached", 409);
@@ -33,7 +33,7 @@ panelSpinPrizeRoutes.post("/:restaurantId/spin-prizes", async (context) => {
 panelSpinPrizeRoutes.put("/:restaurantId/spin-prizes/:id", async (context) => {
   const parsed = PrizeInputSchema.safeParse(await json(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
-  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "advanced");
+  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "daily_spin");
   if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
   const id = context.req.param("id");
   const existing = await context.env.DB.prepare("SELECT id, is_try_again, active FROM spin_prizes WHERE id = ? AND restaurant_id = ?").bind(id, access.restaurant.id).first<PrizeRecord>();
@@ -51,7 +51,7 @@ panelSpinPrizeRoutes.put("/:restaurantId/spin-prizes/:id", async (context) => {
 });
 
 panelSpinPrizeRoutes.delete("/:restaurantId/spin-prizes/:id", async (context) => {
-  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "advanced");
+  const access = await getPanelRestaurantAccess(context.env.DB, context.req.param("restaurantId"), context.get("actor").accountId, "daily_spin");
   if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
   const id = context.req.param("id");
   const prize = await context.env.DB.prepare("SELECT id, is_try_again FROM spin_prizes WHERE id = ? AND restaurant_id = ?").bind(id, access.restaurant.id).first<PrizeRecord>();

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { DAY_HOURS_SCHEMA } from "../../shared/opening-hours-schema";
 import { exceedsLiveDealLimit } from "../../shared/deals";
 import { dayKey } from "../../shared/time";
+import { PIC_MENU_IMAGE_LIMIT } from "../../shared/constants";
 import { createUlid } from "../../shared/ids";
 import { en } from "../../shared/i18n/en";
 import { deals, paymentDetails, phaseOneSchema, picMenuImages, testimonials } from "../lib/schema";
@@ -19,9 +20,9 @@ panelContentRoutes.get("/:restaurantId/essentials", async (context) => {
   if (access instanceof Response) return access;
   return context.json({ data: {
     hours: parseJson(access.restaurant.hours),
-    wifiName: access.packs.basic ? access.restaurant.wifiName : null,
-    wifiPassword: access.packs.basic ? access.restaurant.wifiPassword : null,
-    wifiLocked: !access.packs.basic,
+    wifiName: access.features.has("wifi") ? access.restaurant.wifiName : null,
+    wifiPassword: access.features.has("wifi") ? access.restaurant.wifiPassword : null,
+    wifiLocked: !access.features.has("wifi"),
   } });
 });
 
@@ -31,7 +32,7 @@ panelContentRoutes.put("/:restaurantId/essentials", async (context) => {
   const parsed = EssentialsSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
   const hasWifiUpdate = parsed.data.wifiName !== undefined || parsed.data.wifiPassword !== undefined;
-  if (hasWifiUpdate && !access.packs.basic) return apiError("pack_required", 403);
+  if (hasWifiUpdate && !access.features.has("wifi")) return apiError("pack_required", 403);
   const statements = [context.env.DB.prepare("UPDATE restaurants SET hours = ? WHERE id = ?").bind(JSON.stringify(parsed.data.hours), access.restaurant.id)];
   if (hasWifiUpdate) statements.push(context.env.DB.prepare("UPDATE restaurants SET wifi_name = ?, wifi_password = ? WHERE id = ?")
     .bind(parsed.data.wifiName ?? access.restaurant.wifiName, parsed.data.wifiPassword ?? access.restaurant.wifiPassword, access.restaurant.id));
@@ -40,7 +41,7 @@ panelContentRoutes.put("/:restaurantId/essentials", async (context) => {
 });
 
 panelContentRoutes.get("/:restaurantId/pic-menu", async (context) => {
-  const access = await getAccess(context, "basic");
+  const access = await getAccess(context, "pic_menu");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const items = await db.select().from(picMenuImages).where(eq(picMenuImages.restaurantId, access.restaurant.id)).orderBy(asc(picMenuImages.sort)).all();
@@ -48,20 +49,20 @@ panelContentRoutes.get("/:restaurantId/pic-menu", async (context) => {
 });
 
 panelContentRoutes.post("/:restaurantId/pic-menu", async (context) => {
-  const access = await getAccess(context, "basic");
+  const access = await getAccess(context, "pic_menu");
   if (access instanceof Response) return access;
   const parsed = PicMenuInputSchema.safeParse(await body(context.req.raw));
   if (!parsed.success || !isRestaurantKeyOwned(parsed.data?.key480 ?? "", access.restaurant.id, "pic_menu", 480) || !isRestaurantKeyOwned(parsed.data?.key960 ?? "", access.restaurant.id, "pic_menu", 960)) return apiError("invalid_image", 400);
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const current = await db.select({ sort: picMenuImages.sort }).from(picMenuImages).where(eq(picMenuImages.restaurantId, access.restaurant.id)).orderBy(asc(picMenuImages.sort)).all();
-  if (current.length >= 12) return apiError("image_limit_reached", 409);
+  if (current.length >= PIC_MENU_IMAGE_LIMIT) return apiError("image_limit_reached", 409);
   const now = Date.now(); const id = createUlid(now);
   await db.insert(picMenuImages).values({ id, restaurantId: access.restaurant.id, key480: parsed.data.key480, key960: parsed.data.key960, sort: current.length, createdAt: new Date(now) }).run();
   return context.json({ data: { id } }, 201);
 });
 
 panelContentRoutes.delete("/:restaurantId/pic-menu/:imageId", async (context) => {
-  const access = await getAccess(context, "basic");
+  const access = await getAccess(context, "pic_menu");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const image = await db.select().from(picMenuImages).where(and(eq(picMenuImages.id, context.req.param("imageId")), eq(picMenuImages.restaurantId, access.restaurant.id))).get();
@@ -73,7 +74,7 @@ panelContentRoutes.delete("/:restaurantId/pic-menu/:imageId", async (context) =>
 });
 
 panelContentRoutes.post("/:restaurantId/pic-menu/reorder", async (context) => {
-  const access = await getAccess(context, "basic");
+  const access = await getAccess(context, "pic_menu");
   if (access instanceof Response) return access;
   const parsed = ReorderSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -86,7 +87,7 @@ panelContentRoutes.post("/:restaurantId/pic-menu/reorder", async (context) => {
 });
 
 panelContentRoutes.get("/:restaurantId/payment-details", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "payment_details");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const row = await db.select().from(paymentDetails).where(eq(paymentDetails.restaurantId, access.restaurant.id)).get();
@@ -94,7 +95,7 @@ panelContentRoutes.get("/:restaurantId/payment-details", async (context) => {
 });
 
 panelContentRoutes.put("/:restaurantId/payment-details", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "payment_details");
   if (access instanceof Response) return access;
   const parsed = PaymentDetailsSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -109,7 +110,7 @@ panelContentRoutes.put("/:restaurantId/payment-details", async (context) => {
 });
 
 panelContentRoutes.get("/:restaurantId/testimonials", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "testimonials");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const items = await db.select().from(testimonials).where(eq(testimonials.restaurantId, access.restaurant.id)).orderBy(asc(testimonials.sort)).all();
@@ -117,7 +118,7 @@ panelContentRoutes.get("/:restaurantId/testimonials", async (context) => {
 });
 
 panelContentRoutes.post("/:restaurantId/testimonials", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "testimonials");
   if (access instanceof Response) return access;
   const parsed = TestimonialInputSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -130,7 +131,7 @@ panelContentRoutes.post("/:restaurantId/testimonials", async (context) => {
 });
 
 panelContentRoutes.put("/:restaurantId/testimonials/:testimonialId", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "testimonials");
   if (access instanceof Response) return access;
   const parsed = TestimonialInputSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -142,7 +143,7 @@ panelContentRoutes.put("/:restaurantId/testimonials/:testimonialId", async (cont
 });
 
 panelContentRoutes.delete("/:restaurantId/testimonials/:testimonialId", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "testimonials");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const result = await db.delete(testimonials).where(and(eq(testimonials.id, context.req.param("testimonialId")), eq(testimonials.restaurantId, access.restaurant.id))).run();
@@ -151,7 +152,7 @@ panelContentRoutes.delete("/:restaurantId/testimonials/:testimonialId", async (c
 });
 
 panelContentRoutes.get("/:restaurantId/deals", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "deals");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const items = await db.select().from(deals).where(eq(deals.restaurantId, access.restaurant.id)).orderBy(asc(deals.startsOn), asc(deals.title)).all();
@@ -159,7 +160,7 @@ panelContentRoutes.get("/:restaurantId/deals", async (context) => {
 });
 
 panelContentRoutes.post("/:restaurantId/deals", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "deals");
   if (access instanceof Response) return access;
   const parsed = DealInputSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -172,7 +173,7 @@ panelContentRoutes.post("/:restaurantId/deals", async (context) => {
 });
 
 panelContentRoutes.put("/:restaurantId/deals/:dealId", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "deals");
   if (access instanceof Response) return access;
   const parsed = DealInputSchema.safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -188,7 +189,7 @@ panelContentRoutes.put("/:restaurantId/deals/:dealId", async (context) => {
 });
 
 panelContentRoutes.patch("/:restaurantId/deals/:dealId/active", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "deals");
   if (access instanceof Response) return access;
   const parsed = z.strictObject({ active: z.boolean() }).safeParse(await body(context.req.raw));
   if (!parsed.success) return apiError("invalid_request", 400);
@@ -201,7 +202,7 @@ panelContentRoutes.patch("/:restaurantId/deals/:dealId/active", async (context) 
 });
 
 panelContentRoutes.delete("/:restaurantId/deals/:dealId", async (context) => {
-  const access = await getAccess(context, "premium");
+  const access = await getAccess(context, "deals");
   if (access instanceof Response) return access;
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const deal = await db.select().from(deals).where(and(eq(deals.id, context.req.param("dealId")), eq(deals.restaurantId, access.restaurant.id))).get();
@@ -211,7 +212,7 @@ panelContentRoutes.delete("/:restaurantId/deals/:dealId", async (context) => {
   return context.json({ data: { deleted: true } });
 });
 
-async function getAccess(context: Context<PanelEnvironment>, pack?: "basic" | "premium") {
+async function getAccess(context: Context<PanelEnvironment>, pack?: "pic_menu" | "payment_details" | "testimonials" | "deals") {
   const restaurantId = context.req.param("restaurantId");
   if (restaurantId === undefined) return apiError("not_found", 404);
   const access = await getPanelRestaurantAccess(context.env.DB, restaurantId, context.get("actor").accountId, pack);

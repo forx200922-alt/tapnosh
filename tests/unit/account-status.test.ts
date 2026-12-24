@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeStatus, type AccountStatusInput } from "../../src/server/admin/accounts/status";
+import { computeBillingStatus, computeStatus, type AccountStatusInput } from "../../src/server/admin/accounts/status";
 
 const baseAccount: AccountStatusInput = {
   plan: "monthly",
@@ -80,5 +80,17 @@ describe("computeStatus", () => {
 
   it("rejects malformed grace dates instead of calculating a wrong status", () => {
     expect(() => computeStatus({ ...baseAccount, paidUntil: "not-a-date" }, "2026-02-01")).toThrow();
+  });
+});
+
+describe("computeBillingStatus", () => {
+  it("reports due during grace and overdue after grace", () => {
+    expect(computeBillingStatus({ ...baseAccount, paidUntil: "2026-01-31" }, "2026-02-07")).toBe("due");
+    expect(computeBillingStatus({ ...baseAccount, paidUntil: "2026-01-31" }, "2026-02-08")).toBe("overdue");
+  });
+
+  it("reports expired trials as overdue and cancellation as paused", () => {
+    expect(computeBillingStatus(baseAccount, "2026-01-09")).toBe("overdue");
+    expect(computeBillingStatus({ ...baseAccount, status: "cancelled" }, "2026-01-01")).toBe("paused");
   });
 });

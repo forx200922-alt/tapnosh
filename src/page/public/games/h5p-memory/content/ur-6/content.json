@@ -1,0 +1,117 @@
+{
+  "cards": [
+    {
+      "description": "Burger",
+      "image": {
+        "path": "images/burger.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Burger",
+      "matchAlt": "Burger"
+    },
+    {
+      "description": "Gaari",
+      "image": {
+        "path": "images/car.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Gaari",
+      "matchAlt": "Gaari"
+    },
+    {
+      "description": "Machhli",
+      "image": {
+        "path": "images/fish.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Machhli",
+      "matchAlt": "Machhli"
+    },
+    {
+      "description": "Phool",
+      "image": {
+        "path": "images/flower.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Phool",
+      "matchAlt": "Phool"
+    },
+    {
+      "description": "Ghar",
+      "image": {
+        "path": "images/house.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Ghar",
+      "matchAlt": "Ghar"
+    },
+    {
+      "description": "Ice cream",
+      "image": {
+        "path": "images/ice-cream.svg",
+        "mime": "image/svg+xml",
+        "copyright": {
+          "license": "U",
+          "author": "Tapnosh"
+        },
+        "width": 512,
+        "height": 512
+      },
+      "imageAlt": "Ice cream",
+      "matchAlt": "Ice cream"
+    }
+  ],
+  "l10n": {
+    "cardTurns": "Card palatne ki tadaad",
+    "timeSpent": "Laga hua waqt",
+    "feedback": "Shabash!",
+    "tryAgain": "Dobara khelein",
+    "closeLabel": "Band karein",
+    "label": "Memory Match. Milti tasveerein dhoondein.",
+    "labelInstructions": "Cards tak jane ke liye arrow keys. Card palatne ke liye Enter ya Space dabayein.",
+    "done": "Tamam cards mil gaye.",
+    "cardPrefix": "Card %num:",
+    "cardUnturned": "Abhi nahi palta. Palatne ke liye tap karein.",
+    "cardTurned": "Palat diya.",
+    "cardMatched": "Jor mil gaya.",
+    "cardMatchedA11y": "Cards ka jor mil gaya!",
+    "cardNotMatchedA11y": "Yeh cards match nahi huay. Doosra card palat kar koshish karein."
+  },
+  "behaviour": {
+    "useGrid": true,
+    "allowRetry": true
+  },
+  "lookNFeel": {
+    "themeColor": "#D99A2B"
+  }
+}

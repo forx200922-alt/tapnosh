@@ -2,14 +2,39 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
-import { DISH_TAGS } from "../../shared/constants";
+import { DISH_TAGS, RELATED_DISH_LIMIT } from "../../shared/constants";
+import { MenuModeSchema } from "../../shared/entitlements";
 import { createUlid } from "../../shared/ids";
 import { en } from "../../shared/i18n/en";
-import { dishes, menuCategories, phaseOneSchema } from "../lib/schema";
+import { dishes, dishRelated, menuCategories, phaseOneSchema, restaurants } from "../lib/schema";
 import { getPanelRestaurantAccess, isRestaurantKeyOwned } from "./access";
 import type { PanelEnvironment } from "./routes";
 
 export const panelMenuRoutes = new Hono<PanelEnvironment>();
+
+panelMenuRoutes.get("/:restaurantId/menu-mode", async (context) => {
+  const restaurantId = context.req.param("restaurantId");
+  const access = await getPanelRestaurantAccess(context.env.DB, restaurantId, context.get("actor").accountId);
+  if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
+  return context.json(MenuModeResponseSchema.parse({ data: {
+    menuMode: access.restaurant.menuMode,
+    canPictureMenu: access.features.has("pic_menu"),
+    canDigitalMenu: access.features.has("menu"),
+  } }));
+});
+
+panelMenuRoutes.put("/:restaurantId/menu-mode", async (context) => {
+  const restaurantId = context.req.param("restaurantId");
+  const access = await getPanelRestaurantAccess(context.env.DB, restaurantId, context.get("actor").accountId);
+  if (!access.ok) return apiError(access.code, access.code === "not_found" ? 404 : 403);
+  const parsed = MenuModeInputSchema.safeParse(await body(context.req.raw));
+  if (!parsed.success) return apiError("invalid_request", 400);
+  const entitlement = parsed.data.menuMode === "picture" ? "pic_menu" : "menu";
+  if (!access.features.has(entitlement)) return apiError("pack_required", 403);
+  await drizzle(context.env.DB, { schema: phaseOneSchema }).update(restaurants)
+    .set({ menuMode: parsed.data.menuMode }).where(eq(restaurants.id, access.restaurant.id)).run();
+  return context.json({ data: { menuMode: parsed.data.menuMode } });
+});
 
 panelMenuRoutes.get("/:restaurantId/menu", async (context) => {
   const access = await getAccess(context, "premium");
@@ -17,9 +42,12 @@ panelMenuRoutes.get("/:restaurantId/menu", async (context) => {
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   const categories = await db.select().from(menuCategories).where(eq(menuCategories.restaurantId, access.restaurant.id)).orderBy(asc(menuCategories.sort)).all();
   const itemRows = await db.select().from(dishes).where(eq(dishes.restaurantId, access.restaurant.id)).orderBy(asc(dishes.sort)).all();
+  const relatedRows = await db.select().from(dishRelated).where(sql`${dishRelated.dishId} IN (SELECT id FROM dishes WHERE restaurant_id = ${access.restaurant.id})`).orderBy(asc(dishRelated.sort)).all();
+  const relatedByDish = new Map<string, string[]>();
+  for (const relation of relatedRows) relatedByDish.set(relation.dishId, [...(relatedByDish.get(relation.dishId) ?? []), relation.relatedDishId]);
   const response = MenuResponseSchema.parse({ data: {
     categories: categories.map(({ id, nameEn, nameRu, sort }) => ({ id, nameEn, nameRu, sort })),
-    dishes: itemRows.map((item) => ({ ...item, tags: parseTags(item.tags) })),
+    dishes: itemRows.map((item) => ({ ...item, tags: parseTags(item.tags), relatedDishIds: relatedByDish.get(item.id) ?? [] })),
   } });
   return context.json(response);
 });
@@ -88,11 +116,14 @@ panelMenuRoutes.post("/:restaurantId/dishes", async (context) => {
   const count = await db.select({ count: sql<number>`count(*)` }).from(dishes).where(eq(dishes.restaurantId, access.restaurant.id)).get();
   if (Number(count?.count ?? 0) >= 300) return apiError("dish_limit_reached", 409);
   if (!photoKeysBelong(parsed.data, access.restaurant.id)) return apiError("invalid_image", 400);
+  if (!await relatedDishesBelong(context.env.DB, parsed.data.relatedDishIds, access.restaurant.id)) return apiError("invalid_request", 400);
   const now = Date.now();
   const categoryItems = await db.select({ sort: dishes.sort }).from(dishes)
     .where(and(eq(dishes.restaurantId, access.restaurant.id), eq(dishes.categoryId, parsed.data.categoryId))).orderBy(asc(dishes.sort)).all();
   const id = createUlid(now);
-  await db.insert(dishes).values({ id, restaurantId: access.restaurant.id, ...parsed.data, tags: JSON.stringify(parsed.data.tags), sort: categoryItems.length, createdAt: new Date(now), updatedAt: new Date(now) }).run();
+  const { relatedDishIds, ...dishInput } = parsed.data;
+  await db.insert(dishes).values({ id, restaurantId: access.restaurant.id, ...dishInput, tags: JSON.stringify(parsed.data.tags), sort: categoryItems.length, createdAt: new Date(now), updatedAt: new Date(now) }).run();
+  await replaceRelatedDishes(context.env.DB, id, relatedDishIds);
   return context.json({ data: { id } }, 201);
 });
 
@@ -104,9 +135,14 @@ panelMenuRoutes.put("/:restaurantId/dishes/:dishId", async (context) => {
   const db = drizzle(context.env.DB, { schema: phaseOneSchema });
   if (!await categoryBelongs(context.env.DB, parsed.data.categoryId, access.restaurant.id)) return apiError("invalid_category", 400);
   if (!photoKeysBelong(parsed.data, access.restaurant.id)) return apiError("invalid_image", 400);
-  const result = await db.update(dishes).set({ ...parsed.data, tags: JSON.stringify(parsed.data.tags), updatedAt: new Date() })
+  const relatedDishIds = parsed.data.relatedDishIds;
+  if (relatedDishIds?.includes(context.req.param("dishId")) || (relatedDishIds !== undefined && !await relatedDishesBelong(context.env.DB, relatedDishIds, access.restaurant.id))) return apiError("invalid_request", 400);
+  const dishInput = { ...parsed.data };
+  delete dishInput.relatedDishIds;
+  const result = await db.update(dishes).set({ ...dishInput, tags: JSON.stringify(parsed.data.tags), updatedAt: new Date() })
     .where(and(eq(dishes.id, context.req.param("dishId")), eq(dishes.restaurantId, access.restaurant.id))).run();
   if (result.meta.changes === 0) return apiError("not_found", 404);
+  if (relatedDishIds !== undefined) await replaceRelatedDishes(context.env.DB, context.req.param("dishId"), relatedDishIds);
   return context.json({ data: { saved: true } });
 });
 
@@ -153,7 +189,7 @@ async function updateDishFlag(context: Parameters<typeof getAccess>[0], field: "
 async function getAccess(context: Context<PanelEnvironment>, pack: "premium") {
   const restaurantId = context.req.param("restaurantId");
   if (restaurantId === undefined) return apiError("not_found", 404);
-  const access = await getPanelRestaurantAccess(context.env.DB, restaurantId, context.get("actor").accountId, pack);
+  const access = await getPanelRestaurantAccess(context.env.DB, restaurantId, context.get("actor").accountId, pack === "premium" ? "menu" : pack);
   if (access.ok) return access;
   const status = access.code === "not_found" ? 404 : 403;
   const messages: Record<string, string> = { not_found: en.notFound, pack_required: en.packRequired, server_features_disabled: en.serverFeaturesDisabled };
@@ -195,11 +231,28 @@ const DishInputSchema = z.strictObject({
   priceRs: z.number().int().min(1).max(100000),
   photoKey480: z.string().max(300).nullable(), photoKey960: z.string().max(300).nullable(),
   tags: z.array(z.enum(DISH_TAGS)).max(6), bestSeller: z.boolean(), available: z.boolean(),
+  relatedDishIds: z.array(z.string().min(1)).max(RELATED_DISH_LIMIT).refine((ids) => new Set(ids).size === ids.length).optional(),
 });
 const ReorderSchema = z.strictObject({ ids: z.array(z.string().min(1)).max(300) });
 const DishReorderSchema = z.strictObject({ categoryId: z.string().min(1), ids: z.array(z.string().min(1)).max(300) });
+const MenuModeInputSchema = z.strictObject({ menuMode: MenuModeSchema });
+const MenuModeResponseSchema = z.object({ data: z.object({ menuMode: MenuModeSchema, canPictureMenu: z.boolean(), canDigitalMenu: z.boolean() }) });
 const CategoryResponseSchema = z.object({ data: z.object({ id: z.string(), restaurantId: z.string(), nameEn: z.string(), nameRu: z.string(), sort: z.number(), createdAt: z.date(), updatedAt: z.date() }) });
 const MenuResponseSchema = z.object({ data: z.object({
   categories: z.array(z.object({ id: z.string(), nameEn: z.string(), nameRu: z.string(), sort: z.number() })),
-  dishes: z.array(z.object({ id: z.string(), restaurantId: z.string(), categoryId: z.string(), nameEn: z.string(), nameRu: z.string(), descriptionEn: z.string(), descriptionRu: z.string(), priceRs: z.number(), photoKey480: z.string().nullable(), photoKey960: z.string().nullable(), tags: z.array(z.string()), bestSeller: z.boolean(), available: z.boolean(), sort: z.number(), createdAt: z.date(), updatedAt: z.date() })),
+  dishes: z.array(z.object({ id: z.string(), restaurantId: z.string(), categoryId: z.string(), nameEn: z.string(), nameRu: z.string(), descriptionEn: z.string(), descriptionRu: z.string(), priceRs: z.number(), photoKey480: z.string().nullable(), photoKey960: z.string().nullable(), tags: z.array(z.string()), bestSeller: z.boolean(), available: z.boolean(), relatedDishIds: z.array(z.string()), sort: z.number(), createdAt: z.date(), updatedAt: z.date() })),
 }) });
+
+async function relatedDishesBelong(database: D1Database, ids: readonly string[] | undefined, restaurantId: string): Promise<boolean> {
+  if (ids === undefined || ids.length === 0) return true;
+  const db = drizzle(database, { schema: phaseOneSchema });
+  const rows = await Promise.all(ids.map((id) => db.select({ id: dishes.id }).from(dishes).where(and(eq(dishes.id, id), eq(dishes.restaurantId, restaurantId))).get()));
+  return rows.every((row) => row !== undefined);
+}
+
+async function replaceRelatedDishes(database: D1Database, dishId: string, ids: readonly string[] | undefined): Promise<void> {
+  if (ids === undefined) return;
+  const statements = [database.prepare("DELETE FROM dish_related WHERE dish_id = ?").bind(dishId),
+    ...ids.map((id, sort) => database.prepare("INSERT INTO dish_related (dish_id, related_dish_id, sort) VALUES (?, ?, ?)").bind(dishId, id, sort))];
+  await database.batch(statements);
+}
