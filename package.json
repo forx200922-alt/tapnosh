@@ -11,6 +11,7 @@
     "test:e2e": "pnpm db:seed:e2e:local && playwright test",
     "db:seed:e2e:local": "node scripts/seed-changes01-local.mjs && wrangler d1 execute tapnosh-local --local --file .wrangler/changes01-seed.sql",
     "build": "pnpm build:admin && pnpm build:panel && pnpm build:help && pnpm build:page && pnpm build:landing",
+    "build:pages": "pnpm build && node scripts/build-pages.mjs",
     "build:admin": "vite build --config vite.admin.config.ts",
     "build:panel": "vite build --config vite.panel.config.ts",
     "build:help": "vite build --config vite.help.config.ts",
